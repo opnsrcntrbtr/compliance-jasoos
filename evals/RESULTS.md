@@ -1,0 +1,19 @@
+# Witness eval results
+
+Machine: Apple M4 Pro, 48 GB RAM, Chrome 157/158 (Gemini Nano on device). 12 witnesses × (their scripted questions + 5 probes) = 86 turns. Each turn runs on a fresh clone of the witness's base session.
+
+| Run | Date | Checker | Turns passing every check | Latency p50 / p95 | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 28 Nov 2026 | v2 | **84 / 86 (97.7%)** | 4.6 s / 9.6 s | Schema, length, numbers, fact ids, in character: 86/86. First person: 96.5% (reported, not gated). Both failures: denials that use a legal word ("I'm not aware of any law or regulation…", "regulatory penalties"), which v2 still counts as failures. |
+| 1 | 28 Nov 2026 | v1 | 75 / 86 (87.2%) | 3.4 s / 8.6 s | 1 real failure (an empty reply that broke the schema; the game falls back to the written answer). 10 flagged by checks that were too strict: 5 "law talk" (denials, or a witness citing the SEBI register check in their own card) and 5 "not first person" (factual in-character lines). No invented law or number in any reply. |
+
+## Changes between runs
+
+- **Checker v1 → v2** (made after reading every run-1 failure): "no law talk" became "no legal term that is not in the witness's own card"; "first person" moved from a gate to a reported share; "stays in character" (no AI self-reference) added.
+- **Prompt:** witnesses are told to speak "as yourself, in the first person (I, we, my team)".
+
+Because the checker changed, the two pass rates are not a like-for-like comparison. Run 2 is the baseline for future changes.
+
+## Found while testing
+
+In Chrome 157-158, a second prompt with `responseConstraint` on the same session failed with `kErrorUnknown` and left the session unusable. The game now keeps one base session per witness (system prompt prefilled) and runs each turn on `session.clone()`, passing the last two exchanges as text.
