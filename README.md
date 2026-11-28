@@ -37,7 +37,7 @@ Desktop Chrome 148 or later on Windows, macOS, Linux or Chromebook Plus, 16 GB R
 
 - **Score per case:** 100, minus 25 per wrong accusation, minus 10 per hint (max 2), minus 10 for a partial-credit rule, plus 5 if every pinned card is relevant and 5 if you pinned every key card (max 110). A live meter on the case screen shows what the next correct accusation is worth; the debrief shows the tally.
 - **Clean solve:** no wrong accusations and no hints. Clean solves drive streaks and badges.
-- **Codenames:** generated from word lists (for example *Saffron Heron 42*); reroll until your first score posts.
+- **Codenames:** Hinglish, from word lists: an Indian word from the monsoon, the street or detective slang plus an Indian bird or animal (for example *Khufiya Falcon 58*, khufiya: undercover); reroll until your first score posts. Ranks: Khabri (Informant), Hawaldar (Constable), Jasoos (Detective), Daroga (Inspector), Bada Jasoos (Chief Detective).
 - **Leaderboard:** best scores post automatically (switch off in Settings). The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays each case log with the game's engine and refuses scores the log does not produce. Boards: all-time, this week (resets Monday 00:00 IST), and a podium per case. That proves a score is possible, not that nobody looked up an answer; hints are self-reported.
 - **Profile and badges:** a profile page with stats and rank history; six badges.
 - **Case of the week:** one featured case each week (rotates Monday, IST) with its own weekly mini-board.

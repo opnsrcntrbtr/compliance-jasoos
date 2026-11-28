@@ -75,17 +75,18 @@ export function paperFor(title: string): string {
 }
 
 // ---------- the city map ----------
-// Coined districts of a fictional harbour city. Positions are in a 800 x 440 viewBox.
+// Coined districts of a fictional harbour city, named like old bazaars and bunders
+// (kagaz: paper, laltain: lantern, namak: salt, taamba: copper, siyahi: ink, lehar: wave, peetal: brass, kinara: shore). Positions are in a 800 x 440 viewBox.
 const SPOTS: Record<number, { x: number; y: number; district: string }> = {
-  1: { x: 150, y: 120, district: 'Ledger Quay' },
-  2: { x: 330, y: 85, district: 'Lantern Market' },
-  3: { x: 520, y: 130, district: 'Saltmarsh Row' },
-  4: { x: 680, y: 210, district: 'Copperwire Heights' },
-  5: { x: 250, y: 300, district: 'Inkwell Bund' },
-  6: { x: 470, y: 330, district: 'Tidegate Colony' },
-  7: { x: 640, y: 370, district: 'Brassbell Exchange' },
+  1: { x: 150, y: 120, district: 'Kagaz Bunder' },
+  2: { x: 330, y: 85, district: 'Laltain Bazaar' },
+  3: { x: 520, y: 130, district: 'Namak Galli' },
+  4: { x: 680, y: 210, district: 'Taamba Pahadi' },
+  5: { x: 250, y: 300, district: 'Siyahi Bund' },
+  6: { x: 470, y: 330, district: 'Lehar Colony' },
+  7: { x: 640, y: 370, district: 'Peetal Chowk' },
 };
-const LOCKED = { x: 95, y: 370, district: 'Harbour Wards', label: 'Insurance cases: in review' };
+const LOCKED = { x: 95, y: 370, district: 'Kinara Ward', label: 'Insurance cases: in review' };
 
 export function cityMap(cases: Case[], progress: Progress, open: (id: string) => void, featured?: string): SVGSVGElement {
   const svg = s('svg', { viewBox: '0 0 800 440', class: 'city', role: 'group', 'aria-label': 'City map of case files' });

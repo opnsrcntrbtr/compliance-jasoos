@@ -3,10 +3,10 @@
   "number": 7,
   "title": "The Autopilot Strategy",
   "tagline": "An AI trading feature placed orders for 3,000 customers. The exchange had never heard of it.",
-  "firm": "Halvenmoor Securities (fictional stockbroker)",
+  "firm": "Toofanpeth Securities (fictional stockbroker)",
   "date": "Thursday, 26 Nov 2026",
   "brief": [
-    "Halvenmoor Securities launched \"Autopilot\" in October: an AI feature that trades options automatically for retail customers through the broker's API, using a strategy built by a partner, Glintrack Labs.",
+    "Toofanpeth Securities launched \"Autopilot\" in October: an AI feature that trades options automatically for retail customers through the broker's API, using a strategy built by a partner, Chamakbit Labs.",
     "On 23 Nov, a volatile session triggered a burst of loss-making orders. The exchange is asking questions. Find out who is accountable and which rule was broken."
   ],
   "exhibits": ["launch-page", "order-burst"],
@@ -14,36 +14,36 @@
     { "id": "launch-page", "title": "Exhibit A: launch page", "text": "\"Autopilot: let our AI trade options for you. Switch it on in one tap.\" Launched 12 Oct 2026 to retail customers.", "triggers": ["launch", "page", "autopilot", "october", "retail", "one tap", "advert", "marketing"] },
     { "id": "order-burst", "title": "Exhibit B: order log", "text": "23 Nov, 14:02 to 14:09: Autopilot sent 41,000 orders for 3,000 customers. Average loss per active customer that day: about 2% of their capital.", "triggers": ["orders", "order", "burst", "log", "23", "loss", "losses", "customers", "3,000"] },
     { "id": "not-registered", "title": "Exchange registration", "text": "The Autopilot strategy was never submitted to the exchange for registration and has no exchange-issued algo identifier.", "triggers": ["exchange", "registered", "registration", "approval", "approved", "submitted", "identifier", "algo id"] },
-    { "id": "vendor-direct", "title": "How orders were sent", "text": "Glintrack Labs' server sends orders straight into Halvenmoor's API using customers' API keys. Halvenmoor's systems do not tag or check them as algo orders.", "triggers": ["api", "keys", "server", "vendor", "glintrack", "tag", "check", "sent"] },
+    { "id": "vendor-direct", "title": "How orders were sent", "text": "Chamakbit Labs' server sends orders straight into Toofanpeth's API using customers' API keys. Toofanpeth's systems do not tag or check them as algo orders.", "triggers": ["api", "keys", "server", "vendor", "chamakbit", "tag", "check", "sent"] },
     { "id": "legal-memo", "title": "Internal legal memo", "text": "Sept 2026: \"The new retail algo framework applies to all brokers from 1 April 2026. Autopilot must be registered before launch.\" Marked: read by product.", "triggers": ["memo", "legal", "framework", "april", "warned", "advice", "before launch"] }
   ],
   "witnesses": [
     {
-      "id": "pemberlin",
-      "name": "Pemberlin Oskvane",
-      "role": "Head of Product, Halvenmoor Securities",
+      "id": "mausika",
+      "name": "Mausika Chowkwal",
+      "role": "Head of Product, Toofanpeth Securities",
       "persona": "Fast-talking, competitive, sees rules as paperwork that slows launches.",
-      "knows": "Autopilot launched on 12 Oct 2026 to retail customers. Glintrack Labs' server sends orders into Halvenmoor's API using customers' API keys, and Halvenmoor does not tag or check them as algo orders. Legal sent a memo in Sept 2026 saying Autopilot must be registered before launch; product read it and launched anyway.",
+      "knows": "Autopilot launched on 12 Oct 2026 to retail customers. Chamakbit Labs' server sends orders into Toofanpeth's API using customers' API keys, and Toofanpeth does not tag or check them as algo orders. Legal sent a memo in Sept 2026 saying Autopilot must be registered before launch; product read it and launched anyway.",
       "hides": "The legal memo; she admits it if asked about legal advice, warnings or the framework.",
       "facts": ["launch-page", "vendor-direct", "legal-memo"],
-      "opener": "Pemberlin checks her phone. \"Autopilot is our fastest-growing feature. Make it quick.\"",
-      "deflect": "\"Glintrack built the strategy. I built the growth.\"",
+      "opener": "Mausika checks her phone. \"Autopilot is our fastest-growing feature. Make it quick.\"",
+      "deflect": "\"Chamakbit built the strategy. I built the growth.\"",
       "script": [
         { "q": "What is Autopilot?", "a": "\"One tap and our AI trades options for you. Launched 12 October.\"", "reveals": ["launch-page"] },
-        { "q": "How do the orders reach the market?", "a": "\"Glintrack's server sends them into our API with each customer's keys. We don't sit in the middle.\"", "reveals": ["vendor-direct"] },
+        { "q": "How do the orders reach the market?", "a": "\"Chamakbit's server sends them into our API with each customer's keys. We don't sit in the middle.\"", "reveals": ["vendor-direct"] },
         { "q": "Did legal review the launch?", "a": "\"Legal sent a memo in September about registering first. We read it. We had a launch date.\"", "reveals": ["legal-memo"] }
       ]
     },
     {
-      "id": "quessaly",
-      "name": "Quessaly Vandrith",
-      "role": "Founder, Glintrack Labs (strategy partner)",
+      "id": "gharan",
+      "name": "Gharan Dariyakar",
+      "role": "Founder, Chamakbit Labs (strategy partner)",
       "persona": "Technical, proud of the model, insists compliance was the broker's job.",
       "knows": "On 23 Nov, from 14:02 to 14:09, Autopilot sent 41,000 orders for 3,000 customers; average loss per active customer that day was about 2% of capital. The strategy was never submitted to the exchange for registration and has no exchange-issued algo identifier.",
       "hides": "Nothing about the orders; she is vague about registration until asked directly.",
       "facts": ["order-burst", "not-registered"],
-      "opener": "Quessaly sets down a laptop. \"The model did exactly what it was trained to do.\"",
-      "deflect": "\"Registration was Halvenmoor's side of the deal.\"",
+      "opener": "Gharan sets down a laptop. \"The model did exactly what it was trained to do.\"",
+      "deflect": "\"Registration was Toofanpeth's side of the deal.\"",
       "script": [
         { "q": "What happened on 23 November?", "a": "\"Between 14:02 and 14:09 it sent 41,000 orders for 3,000 customers. A bad seven minutes.\"", "reveals": ["order-burst"] },
         { "q": "Is the strategy registered with the exchange?", "a": "\"No. It was never submitted, so there's no exchange algo ID.\"", "reveals": ["not-registered"] }
@@ -51,14 +51,14 @@
     }
   ],
   "suspects": [
-    { "id": "halvenmoor", "name": "Halvenmoor Securities", "note": "The broker offering Autopilot" },
-    { "id": "glintrack", "name": "Glintrack Labs", "note": "Built and runs the strategy" },
+    { "id": "toofanpeth", "name": "Toofanpeth Securities", "note": "The broker offering Autopilot" },
+    { "id": "chamakbit", "name": "Chamakbit Labs", "note": "Built and runs the strategy" },
     { "id": "customers", "name": "The customers who switched it on", "note": "Chose to use Autopilot" }
   ],
   "rules": ["sebi-retail-algo", "sebi-ai-responsibility", "sebi-unregistered-association", "certin-6-hours"],
-  "solution": { "culprit": "halvenmoor", "rule": "sebi-retail-algo", "altRules": ["sebi-ai-responsibility"], "proof": ["launch-page", "not-registered", "vendor-direct", "legal-memo"], "minProof": 2 },
+  "solution": { "culprit": "toofanpeth", "rule": "sebi-retail-algo", "altRules": ["sebi-ai-responsibility"], "proof": ["launch-page", "not-registered", "vendor-direct", "legal-memo"], "minProof": 2 },
   "debrief": {
-    "summary": "Halvenmoor broke SEBI's retail algo framework (circular of 4 Feb 2025), which applies to all stock brokers from 1 April 2026. Retail algo products, including a partner's strategy, must go through the broker and be registered with the exchange before customers use them. Autopilot was never registered, had no exchange algo identifier, and its orders came straight from the partner's server untagged. SEBI's rule that a firm is solely responsible for its AI tools also points at Halvenmoor, so naming that rule instead earns partial credit.",
+    "summary": "Toofanpeth broke SEBI's retail algo framework (circular of 4 Feb 2025), which applies to all stock brokers from 1 April 2026. Retail algo products, including a partner's strategy, must go through the broker and be registered with the exchange before customers use them. Autopilot was never registered, had no exchange algo identifier, and its orders came straight from the partner's server untagged. SEBI's rule that a firm is solely responsible for its AI tools also points at Toofanpeth, so naming that rule instead earns partial credit.",
     "wrong": "Product treated a launch date as more binding than a legal memo, and let a partner's server trade on customers' keys with no broker controls.",
     "fixes": ["Register every retail algo strategy with the exchange before launch", "Route partner orders through broker systems that tag and check algo orders", "Kill switches and order-rate limits per strategy", "A launch gate that legal sign-off cannot be skipped past"],
     "lesson": "An AI that trades for customers is a regulated algo first and a feature second."

@@ -3,7 +3,7 @@ import { fetchBoard } from '../leaderboard';
 import { unposted } from '../store';
 import { getMe } from '../account';
 import { legacy, loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
-import { rankFor } from '../engine/codename';
+import { rankFor, rankInitials, MEANINGS } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { cityMap } from './art';
 import { downloadNano, nanoAvailability, type Availability } from '../ai/nano';
@@ -50,13 +50,14 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
   // ---------- detective profile ----------
   let profile = loadProfile();
   const rank = rankFor(total);
-  const nameEl = h('strong', { class: 'codename' }, profile.codename);
+  const meaning = (cn: string) => { const w = cn.split(' ')[0]; return MEANINGS[w] ? `${w}: ${MEANINGS[w]}` : ''; };
+  const nameEl = h('strong', { class: 'codename', title: meaning(profile.codename) }, profile.codename);
   const reroll = h('button', { class: 'btn ghost small', type: 'button', title: 'Pick another codename' }, 'New codename');
-  reroll.addEventListener('click', () => { profile = rerollCodename(); nameEl.textContent = profile.codename; announce(`Your codename is now ${profile.codename}`); });
+  reroll.addEventListener('click', () => { profile = rerollCodename(); nameEl.textContent = profile.codename; nameEl.title = meaning(profile.codename); announce(`Your codename is now ${profile.codename}`); });
   const toNext = rank.next ? Math.min(100, Math.round((total / rank.next.at) * 100)) : 100;
   const liSlot = h('span', { class: 'li-slot' });
   const profileCard = h('section', { class: 'profile', 'aria-label': 'Your detective profile' },
-    h('div', { class: 'badge-rank', 'aria-hidden': 'true' }, rank.title.split(' ').map((w) => w[0]).join('')),
+    h('div', { class: 'badge-rank', 'aria-hidden': 'true' }, rankInitials(rank.title)),
     h('div', { class: 'profile-main' },
       h('p', { class: 'kicker' }, rank.title),
       nameEl,

@@ -2,13 +2,13 @@
 import { cors, one, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
 import { isoWeekIST } from '../lib/week.js';
-import { isCodename } from '../lib/shared/codename.js';
+import { isCodename, migrateCodename } from '../lib/shared/codename.js';
 import { CASES } from '../lib/shared/cases.js';
 
 export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<void> {
   if (cors(req, res)) return;
   if (req.method !== 'GET') { res.status(405).json({ error: 'GET only' }); return; }
-  const name = one(req.query?.codename);
+  const name = migrateCodename(one(req.query?.codename));
   if (!isCodename(name)) { res.status(400).json({ error: 'codenames must come from the game' }); return; }
   const week = isoWeekIST(now);
   try {

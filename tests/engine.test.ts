@@ -3,7 +3,7 @@ import { accuse, allowedNumbers, factsForTurn, inventsNumbers, matchesTriggers, 
 import { CASES } from '../src/content';
 
 const c1 = CASES[0];
-const ovrin = c1.witnesses.find((w) => w.id === 'ovrin')!;
+const meghant = c1.witnesses.find((w) => w.id === 'meghant')!;
 
 describe('triggers', () => {
   test('whole-word match, not substring', () => {
@@ -15,30 +15,30 @@ describe('triggers', () => {
 
 describe('fact gating', () => {
   test('model proposals need a matching question', () => {
-    expect(factsForTurn(c1, ovrin, 'Did you switch off any filter?', ['no-guardrail'])).toEqual(['no-guardrail']);
-    expect(factsForTurn(c1, ovrin, 'Nice weather today', ['no-guardrail'])).toEqual([]);
+    expect(factsForTurn(c1, meghant, 'Did you switch off any filter?', ['no-guardrail'])).toEqual(['no-guardrail']);
+    expect(factsForTurn(c1, meghant, 'Nice weather today', ['no-guardrail'])).toEqual([]);
   });
   test('model cannot reveal facts the witness does not know', () => {
-    expect(factsForTurn(c1, ovrin, 'What does the vendor contract say?', ['vendor-contract'])).toEqual([]);
+    expect(factsForTurn(c1, meghant, 'What does the vendor contract say?', ['vendor-contract'])).toEqual([]);
   });
   test('chips unlock their facts directly', () => {
-    expect(factsForTurn(c1, ovrin, 'x', [], ['kpi'])).toEqual(['kpi']);
+    expect(factsForTurn(c1, meghant, 'x', [], ['kpi'])).toEqual(['kpi']);
   });
 });
 
 describe('scripted answers', () => {
   test('free text finds the closest scripted question', () => {
-    const r = scriptedAnswer(c1, ovrin, 'were the safety filters turned off?');
+    const r = scriptedAnswer(c1, meghant, 'were the safety filters turned off?');
     expect(r.reveals).toContain('no-guardrail');
   });
   test('off-topic gets the deflection', () => {
-    expect(scriptedAnswer(c1, ovrin, 'what is your favourite film').a).toBe(ovrin.deflect);
+    expect(scriptedAnswer(c1, meghant, 'what is your favourite film').a).toBe(meghant.deflect);
   });
 });
 
 describe('number guard', () => {
   test('flags numbers not in the witness card', () => {
-    const allowed = allowedNumbers(c1, ovrin);
+    const allowed = allowedNumbers(c1, meghant);
     expect(inventsNumbers('Conversions rose 31% last month.', allowed)).toBe(false);
     expect(inventsNumbers('Conversions rose 45% last month.', allowed)).toBe(true);
   });

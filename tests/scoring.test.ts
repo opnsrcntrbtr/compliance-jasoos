@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CASES } from '../src/content';
 import { accuse, discover, newState, replay, MAX_CASE_SCORE } from '../src/engine/engine';
-import { isCodename, randomCodename, rankFor } from '../src/engine/codename';
+import { isCodename, migrateCodename, randomCodename, rankFor, rankInitials, CODE_A, MEANINGS } from '../src/engine/codename';
 
 describe('scoring', () => {
   test('perfect solve with exact proof earns the maximum', () => {
@@ -37,7 +37,7 @@ describe('replay (leaderboard check)', () => {
     const c = CASES[6];
     const s = newState(c);
     discover(s, c.solution.proof);
-    accuse(c, s, 'glintrack', c.solution.rule, c.solution.proof);
+    accuse(c, s, 'chamakbit', c.solution.rule, c.solution.proof);
     accuse(c, s, c.solution.culprit, c.solution.rule, c.solution.proof.slice(0, 2));
     const r = replay(c, s.found, s.attempts);
     expect(r.solved).toBe(true);
@@ -66,10 +66,21 @@ describe('codenames and ranks', () => {
     for (const bad of ['Ian Pinto', 'Saffron Heron 7', 'Saffron Heron 420', 'saffron heron 42', 'Saffron Unicorn 42', '<b>Saffron</b> Heron 42', 42])
       expect(isCodename(bad)).toBe(false);
   });
+  test('old codenames map one-to-one onto the Hinglish lists', () => {
+    expect(migrateCodename('Hushed Falcon 58')).toBe('Khufiya Falcon 58');
+    expect(migrateCodename('Saffron Raven 07'.replace('07', '17'))).toBe('Palash Drongo 17');
+    expect(migrateCodename('Khufiya Falcon 58')).toBe('Khufiya Falcon 58');
+    expect(isCodename('Saffron Heron 42')).toBe(false);
+    expect(isCodename(migrateCodename('Saffron Heron 42'))).toBe(true);
+  });
+  test('every Indian word has a meaning and the rank badge uses the Indian title', () => {
+    for (const w of CODE_A) expect(MEANINGS[w], w).toBeTruthy();
+    expect(rankInitials('Bada Jasoos (Chief Detective)')).toBe('BJ');
+  });
   test('rank titles rise with the total', () => {
-    expect(rankFor(0).title).toBe('Rookie');
-    expect(rankFor(260).title).toBe('Inspector');
-    expect(rankFor(770).title).toBe('Chief Examiner');
+    expect(rankFor(0).title).toBe('Khabri (Informant)');
+    expect(rankFor(260).title).toBe('Jasoos (Detective)');
+    expect(rankFor(770).title).toBe('Bada Jasoos (Chief Detective)');
     expect(rankFor(770).next).toBeUndefined();
   });
 });

@@ -13,7 +13,7 @@ description: Author a new Compliance Detective case grounded in a real Indian ru
 
 ## 2. Design the failure
 - An AI feature that a product team could plausibly ship, failing in a way the rule catches.
-- Fictional firm and people with coined names: invent first names, last names and firm names that are not common anywhere (no Rohan Mehra, no Banyan Capital). Search SEBI and RBI registers and the web to make sure no name is a real entity.
+- Fictional firm and people with coined Indian-inspired names built from monsoon, landscape, street and nature words (e.g. Meghant Kinarwal, Kinaraghat Mutual Fund). Never a common real name, a religious word or deity name, or a famous person. Search SEBI and RBI registers and the web to make sure no name is a real entity.
 
 ## 3. Write the facts
 - 4 to 6 facts. 2 are exhibits visible from the start. Each fact: `id`, `title`, `text` (concrete, with the numbers the debrief relies on), `triggers` (lower-case words a player would type).

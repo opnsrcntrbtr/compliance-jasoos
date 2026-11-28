@@ -4,7 +4,8 @@
 import { cors, one, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
 import { isoWeekIST } from '../lib/week.js';
-import { isCodename } from '../lib/shared/codename.js';
+import { isCodename, migrateCodename } from '../lib/shared/codename.js';
+import { ensureMigrated } from '../lib/migrate.js';
 import { CASES } from '../lib/shared/cases.js';
 import { namesFor } from '../lib/users.js';
 
@@ -19,12 +20,13 @@ const toRows = (flat: unknown, start: number): Row[] => {
 export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<void> {
   if (cors(req, res)) return;
   if (req.method !== 'GET') { res.status(405).json({ error: 'GET only' }); return; }
+  try { await ensureMigrated(fetchImpl); } catch { /* boards still answer */ }
   const board = one(req.query?.board) || 'total';
   if (board === 'league') { await leagueBoard(req, res, fetchImpl); return; }
   const isCase = CASES.some((c) => c.id === board);
   if (board !== 'total' && board !== 'week' && !isCase) { res.status(400).json({ error: 'unknown board' }); return; }
   const limit = Math.min(100, Math.max(1, Number(one(req.query?.limit)) || 50));
-  const me = one(req.query?.me);
+  const me = migrateCodename(one(req.query?.me));
   const week = isoWeekIST(now);
   const weekCase = one(req.query?.case);
   if (weekCase && (board !== 'week' || !CASES.some((c) => c.id === weekCase))) { res.status(400).json({ error: 'unknown case' }); return; }
@@ -78,7 +80,7 @@ async function leagueBoard(req: Req, res: Res, f: typeof fetch): Promise<void> {
       .sort((a, b) => b.score - a.score || a.codename.localeCompare(b.codename)).map((r, i) => ({ ...r, rank: i + 1 }));
     const names = await namesFor(ms, f);
     rows.forEach((x) => Object.assign(x, names[x.codename] ?? {}));
-    const me = one(req.query?.me);
+    const me = migrateCodename(one(req.query?.me));
     const mine = rows.find((r) => r.codename === me);
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({ board: 'league', league: { id, name: ((meta as string[]) ?? [])[0] }, week: isoWeekIST(), count: rows.length, rows, me: mine ? { rank: mine.rank, score: mine.score } : null, around: [] });

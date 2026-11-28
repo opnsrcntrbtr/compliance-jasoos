@@ -4,7 +4,8 @@ import { cors, clientIp, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
 import { isoWeekIST } from '../lib/week.js';
 import { replay, isClean, MAX_STRIKES, type Attempt } from '../lib/shared/engine.js';
-import { isCodename } from '../lib/shared/codename.js';
+import { isCodename, migrateCodename } from '../lib/shared/codename.js';
+import { ensureMigrated } from '../lib/migrate.js';
 import { CASES } from '../lib/shared/cases.js';
 import { currentUser } from '../lib/auth.js';
 
@@ -20,7 +21,8 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
   try { body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {}) as Record<string, unknown>; } catch { return bad(res, 400, 'bad JSON'); }
   if (JSON.stringify(body).length > 8000) return bad(res, 413, 'payload too large');
 
-  const { v, codename, caseId, score, found, attempts, hints } = body;
+  const { v, caseId, score, found, attempts, hints } = body;
+  const codename = typeof body.codename === 'string' ? migrateCodename(body.codename) : body.codename;
   if (v !== 1) return bad(res, 400, 'unsupported version');
   if (!isCodename(codename)) return bad(res, 400, 'codenames must come from the game');
   const c = CASES.find((x) => x.id === caseId);
@@ -31,6 +33,7 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
   const ip = clientIp(req);
   const minute = Math.floor(now.getTime() / 60000);
   try {
+    await ensureMigrated(fetchImpl);
     const [count] = await pipeline([['INCR', `rl:${ip}:${minute}`], ['EXPIRE', `rl:${ip}:${minute}`, 120]], fetchImpl);
     if (Number(count) > RATE_PER_MIN) return bad(res, 429, 'too many submissions; try again in a minute');
 

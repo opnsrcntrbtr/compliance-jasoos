@@ -3,46 +3,46 @@
   "number": 6,
   "title": "The Borrowed Face",
   "tagline": "Forty accounts passed video KYC. None of the faces were real.",
-  "firm": "Ombrevale Small Finance Bank (fictional)",
+  "firm": "Kohrakinara Small Finance Bank (fictional)",
   "date": "Tuesday, 24 Nov 2026",
   "brief": [
-    "Ombrevale Small Finance Bank opened savings accounts through video KYC run by an outside partner, Kalvetric Verify. Last week, payment-fraud monitoring flagged 40 new accounts receiving money from scam victims within days of opening.",
+    "Kohrakinara Small Finance Bank opened savings accounts through video KYC run by an outside partner, Suraagly Verify. Last week, payment-fraud monitoring flagged 40 new accounts receiving money from scam victims within days of opening.",
     "A review found the faces on those calls were AI-generated. Find out how they got through, who is accountable, and which rule was broken."
   ],
   "exhibits": ["fraud-alert", "partner-contract"],
   "facts": [
     { "id": "fraud-alert", "title": "Exhibit A: fraud monitoring alert", "text": "16 Nov: 40 accounts opened by video KYC between 2 and 13 Nov received scam-victim transfers within 5 days. Review: the faces on the calls were synthetic.", "triggers": ["alert", "fraud", "40", "accounts", "scam", "synthetic", "fake", "deepfake", "faces"] },
-    { "id": "partner-contract", "title": "Exhibit B: partner contract", "text": "Kalvetric Verify supplies the video KYC platform and the call agents. Agents are Kalvetric employees working from Kalvetric's centre.", "triggers": ["contract", "partner", "agents", "who", "ran", "calls", "kalvetric", "employees", "staff"] },
+    { "id": "partner-contract", "title": "Exhibit B: partner contract", "text": "Suraagly Verify supplies the video KYC platform and the call agents. Agents are Suraagly employees working from Suraagly's centre.", "triggers": ["contract", "partner", "agents", "who", "ran", "calls", "suraagly", "employees", "staff"] },
     { "id": "liveness-off", "title": "Liveness setting", "text": "Platform change log, 1 Nov: face liveness and spoof detection switched to 'off' to cut average call time from 6 minutes to 4.", "triggers": ["liveness", "spoof", "setting", "switched", "off", "change", "log", "call time"] },
     { "id": "fixed-script", "title": "Call script", "text": "Agents read the same five questions in the same order on every call.", "triggers": ["script", "questions", "same", "order", "ask", "asked"] },
     { "id": "no-audit", "title": "Account activation", "text": "Accounts went live the moment the call ended. The concurrent audit queue was paused in November because of a staff shortage.", "triggers": ["audit", "activation", "live", "activated", "queue", "concurrent", "paused"] }
   ],
   "witnesses": [
     {
-      "id": "velisande",
-      "name": "Velisande Thrennic",
-      "role": "Head of Digital Onboarding, Ombrevale Small Finance Bank",
+      "id": "baarishma",
+      "name": "Baarishma Retiwal",
+      "role": "Head of Digital Onboarding, Kohrakinara Small Finance Bank",
       "persona": "Proud of growth numbers, defensive, keeps calling the partner the expert.",
-      "knows": "The bank outsourced video KYC to Kalvetric Verify, including the call agents, who are Kalvetric employees. She approved cutting average call time from 6 minutes to 4 in November. Accounts went live as soon as the call ended because the concurrent audit queue was paused in November for a staff shortage.",
+      "knows": "The bank outsourced video KYC to Suraagly Verify, including the call agents, who are Suraagly employees. She approved cutting average call time from 6 minutes to 4 in November. Accounts went live as soon as the call ended because the concurrent audit queue was paused in November for a staff shortage.",
       "hides": "That she approved the shorter calls; she admits it if asked about call time or targets.",
       "facts": ["partner-contract", "no-audit", "liveness-off"],
-      "opener": "Velisande taps a growth chart. \"Best onboarding month we've ever had.\"",
-      "deflect": "\"Kalvetric are the experts on the calls. Ask them.\"",
+      "opener": "Baarishma taps a growth chart. \"Best onboarding month we've ever had.\"",
+      "deflect": "\"Suraagly are the experts on the calls. Ask them.\"",
       "script": [
-        { "q": "Who runs the video KYC calls?", "a": "\"Kalvetric does. Their platform, their agents. That's what we pay them for.\"", "reveals": ["partner-contract"] },
+        { "q": "Who runs the video KYC calls?", "a": "\"Suraagly does. Their platform, their agents. That's what we pay them for.\"", "reveals": ["partner-contract"] },
         { "q": "When does an account go live?", "a": "\"As soon as the call ends. We paused the audit queue this month; we're short of staff.\"", "reveals": ["no-audit"] },
         { "q": "Did anything change in November?", "a": "\"We asked for shorter calls, six minutes down to four. I signed that off.\"", "reveals": ["liveness-off"] }
       ]
     },
     {
-      "id": "tobrin",
-      "name": "Tobrin Ashvelle",
-      "role": "Delivery Lead, Kalvetric Verify (partner)",
+      "id": "kinran",
+      "name": "Kinran Bunderkar",
+      "role": "Delivery Lead, Suraagly Verify (partner)",
       "persona": "Precise, careful with words, keen to show his team followed the bank's instructions.",
       "knows": "On 1 Nov, at the bank's request for shorter calls, face liveness and spoof detection were switched off. Agents read the same five questions in the same order on every call. The 40 accounts were opened between 2 and 13 Nov and the faces were synthetic.",
       "hides": "That turning off liveness was how they hit four minutes; he admits it if asked about liveness, spoofing or the change log.",
       "facts": ["liveness-off", "fixed-script", "fraud-alert"],
-      "opener": "Tobrin opens a binder. \"Every call followed the agreed script.\"",
+      "opener": "Kinran opens a binder. \"Every call followed the agreed script.\"",
       "deflect": "\"We deliver to the bank's specification.\"",
       "script": [
         { "q": "Was liveness detection on?", "a": "\"From 1 November it was off. The bank wanted four-minute calls; liveness was the slowest step.\"", "reveals": ["liveness-off"] },
@@ -52,14 +52,14 @@
     }
   ],
   "suspects": [
-    { "id": "bank", "name": "Ombrevale Small Finance Bank", "note": "Opened the accounts" },
-    { "id": "kalvetric", "name": "Kalvetric Verify", "note": "Ran the video KYC platform and calls" },
+    { "id": "bank", "name": "Kohrakinara Small Finance Bank", "note": "Opened the accounts" },
+    { "id": "suraagly", "name": "Suraagly Verify", "note": "Ran the video KYC platform and calls" },
     { "id": "fraudster", "name": "Whoever made the synthetic faces", "note": "Used deepfakes to open mule accounts" }
   ],
   "rules": ["rbi-vcip", "rbi-dl-consent", "certin-6-hours", "dpdp-consent-purpose"],
   "solution": { "culprit": "bank", "rule": "rbi-vcip", "proof": ["partner-contract", "liveness-off", "fixed-script", "no-audit"], "minProof": 2 },
   "debrief": {
-    "summary": "Ombrevale broke para 18 of RBI's KYC Direction. Video KYC must be operated only by the bank's own specially trained officials, with face liveness and spoof detection, varied questions so calls are real-time, and accounts made operational only after a concurrent audit. Here a partner's staff ran the calls, liveness was off, every call used one fixed script and accounts went live with no audit. The fraudsters committed crimes, but the KYC duty sits with the bank, and outsourcing does not move it.",
+    "summary": "Kohrakinara broke para 18 of RBI's KYC Direction. Video KYC must be operated only by the bank's own specially trained officials, with face liveness and spoof detection, varied questions so calls are real-time, and accounts made operational only after a concurrent audit. Here a partner's staff ran the calls, liveness was off, every call used one fixed script and accounts went live with no audit. The fraudsters committed crimes, but the KYC duty sits with the bank, and outsourcing does not move it.",
     "wrong": "A growth target turned a safety control into a speed problem, and the bank treated its partner as the owner of a duty only the bank can hold.",
     "fixes": ["Bank-employed, trained officials operate every V-CIP call", "Liveness and spoof detection cannot be switched off by config", "Randomise questions on every call", "No account goes live before the concurrent audit", "Track fraud rates next to onboarding speed"],
     "lesson": "You can outsource the tool, not the duty."

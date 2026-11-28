@@ -1,7 +1,7 @@
 // Progress lives in this browser. Best scores are posted to the leaderboard under your codename
 // (automatic by default; switch off in Settings). Nothing else leaves the device.
 import type { Attempt } from './engine/engine';
-import { isCodename, randomCodename } from './engine/codename';
+import { isCodename, migrateCodename, randomCodename } from './engine/codename';
 
 export interface CaseResult {
   solved: boolean;
@@ -89,6 +89,10 @@ export function resetProgress(): void {
 export interface Profile { codename: string; locked: boolean } // locked once a score is on the shared board
 export function loadProfile(): Profile {
   const p = read<Profile | null>(PROFILE, null);
+  if (p && p.codename && !isCodename(p.codename)) { // pre-v0.6 codename: move to the Hinglish lists
+    const moved = migrateCodename(p.codename);
+    if (isCodename(moved)) { const next = { ...p, codename: moved }; saveProfile(next); return next; }
+  }
   if (p && isCodename(p.codename)) return p;
   const fresh = { codename: randomCodename(), locked: false };
   saveProfile(fresh);

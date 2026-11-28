@@ -1,7 +1,7 @@
 import { CASES } from '../content';
 import { fetchPlayer } from '../leaderboard';
 import { legacy, loadHistory, loadProfile, loadProgress, loadRuns, totalScore, unposted } from '../store';
-import { rankFor, RANKS } from '../engine/codename';
+import { rankFor, RANKS, rankInitials } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { BADGES, bestStreak, cleanStreak, earnedBadges } from '../engine/badges';
 import { h } from './dom';
@@ -55,7 +55,7 @@ export async function renderProfile(root: HTMLElement, onExit: () => void, openC
   root.replaceChildren(h('main', { class: 'profile-page' },
     h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'),
     h('section', { class: 'profile-hero' },
-      h('div', { class: 'badge-rank big', 'aria-hidden': 'true' }, rank.title.split(' ').map((w) => w[0]).join('')),
+      h('div', { class: 'badge-rank big', 'aria-hidden': 'true' }, rankInitials(rank.title)),
       h('div', {}, h('p', { class: 'kicker' }, rank.title), h('h1', {}, profile.codename), serverLine),
       h('button', { class: 'btn small', type: 'button', onclick: onBoard }, 'Leaderboard'),
     ),

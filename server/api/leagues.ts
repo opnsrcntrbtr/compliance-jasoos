@@ -34,7 +34,7 @@ export async function handle(req: Req, res: Res, f: typeof fetch = fetch): Promi
       const [owned] = await pipeline([['SCARD', `owned:${sub}`]], f);
       if (Number(owned) >= MAX_OWNED) { res.status(429).json({ error: `you can run up to ${MAX_OWNED} leagues` }); return; }
       const id = randomToken(6).slice(0, 8);
-      const name = `${u.first || 'A detective'}'s league`;
+      const name = `${u.first || 'A detective'}'s Adda`; // adda: a hangout where friends gather
       await pipeline([
         ['HSET', `league:${id}`, 'name', name, 'owner', sub, 'ownerFirst', u.first || '', 'created', new Date().toISOString()],
         ['SADD', `league:${id}:m`, u.codename], ['SADD', `myleagues:${sub}`, id], ['SADD', `owned:${sub}`, id],

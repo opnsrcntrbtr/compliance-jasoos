@@ -7,7 +7,9 @@ export function redisReply(cmds: string[][]): { result?: unknown; error?: string
     switch (op) {
       case 'INCR': { const n = Number(kv.get(key) ?? 0) + 1; kv.set(key, n); return { result: n }; }
       case 'EXPIRE': return { result: 1 };
-      case 'SET': kv.set(key, a[0]); return { result: 'OK' };
+      case 'SET': if (a.includes('NX') && kv.has(key)) return { result: null }; kv.set(key, a[0]); return { result: 'OK' };
+      case 'KEYS': return { result: [...kv.keys()] };
+      case 'RENAME': { if (!kv.has(key)) return { error: 'ERR no such key' }; kv.set(a[0], kv.get(key)); kv.delete(key); return { result: 'OK' }; }
       case 'GET': { const v = kv.get(key); return { result: typeof v === 'string' || typeof v === 'number' ? String(v) : null }; }
       case 'GETDEL': { const v = kv.get(key); kv.delete(key); return { result: typeof v === 'string' ? v : null }; }
       case 'DEL': { let n = 0; for (const k of [key, ...a]) if (kv.delete(k)) n++; return { result: n }; }
@@ -33,10 +35,11 @@ export function redisReply(cmds: string[][]): { result?: unknown; error?: string
     const z = (kv.get(key) as Map<string, number>) ?? new Map<string, number>();
     const sorted = () => [...z.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
     if (op === 'ZADD') { const gt = a[0] === 'GT'; const [sc, m] = gt ? [a[1], a[2]] : [a[0], a[1]]; if (!gt || !z.has(m) || Number(sc) > z.get(m)!) z.set(m, Number(sc)); kv.set(key, z); return { result: 1 }; }
+    if (op === 'ZREM') { a.forEach((m) => z.delete(m)); kv.set(key, z); return { result: 1 }; }
     if (op === 'ZREVRANK') { const i = sorted().findIndex(([m]) => m === a[0]); return { result: i < 0 ? null : i }; }
     if (op === 'ZSCORE') return { result: z.has(a[0]) ? String(z.get(a[0])) : null };
     if (op === 'ZCARD') return { result: z.size };
-    if (op === 'ZRANGE') return { result: sorted().slice(Number(a[0]), Number(a[1]) + 1).flatMap(([m, s]) => [m, String(s)]) };
+    if (op === 'ZRANGE') { const end = Number(a[1]) < 0 ? undefined : Number(a[1]) + 1; return { result: sorted().slice(Number(a[0]), end).flatMap(([m, s]) => [m, String(s)]) }; }
     return { error: `unsupported ${op}` };
   });
 }

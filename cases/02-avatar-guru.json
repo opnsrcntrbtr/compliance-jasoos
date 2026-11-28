@@ -3,62 +3,62 @@
   "number": 2,
   "title": "The Avatar Guru",
   "tagline": "A broker's fastest-growing channel was a cartoon with a win rate.",
-  "firm": "Orbelline Securities (fictional stockbroker)",
+  "firm": "Jheelpath Securities (fictional stockbroker)",
   "date": "Thursday, 12 Nov 2026",
   "brief": [
-    "Orbelline Securities' new-account sign-ups doubled in October. Most came from referral links on \"TradeGuru Zephlo\", a channel where an AI-generated avatar posts daily stock tips and claims an 80% win rate.",
-    "A client who lost money after following the tips has complained. Work out whether Orbelline did anything wrong, and under which rule."
+    "Jheelpath Securities' new-account sign-ups doubled in October. Most came from referral links on \"TradeGuru Nukkadreel\", a channel where an AI-generated avatar posts daily stock tips and claims an 80% win rate.",
+    "A client who lost money after following the tips has complained. Work out whether Jheelpath did anything wrong, and under which rule."
   ],
   "exhibits": ["video-still", "signup-chart"],
   "facts": [
-    { "id": "video-still", "title": "Exhibit A: video caption", "text": "\"80% of my calls hit target. Open your account with Orbelline using my link and copy my trades.\"", "triggers": ["video", "caption", "80", "win", "rate", "claim", "calls"] },
-    { "id": "signup-chart", "title": "Exhibit B: sign-ups by source", "text": "October new accounts: 4,120, of which 2,610 came through the TradeGuru Zephlo referral code.", "triggers": ["signup", "sign-ups", "accounts", "referral", "source", "chart"] },
-    { "id": "referral-fee", "title": "Referral payments", "text": "Orbelline paid Rs 600 per funded account to the company behind the channel, Zephlo Media LLP, under a partner agreement signed in September.", "triggers": ["paid", "payment", "fee", "money", "agreement", "partner", "commission"] },
-    { "id": "not-registered", "title": "Registration check", "text": "Neither Zephlo Media LLP nor the person behind the avatar is registered with SEBI as an investment adviser or research analyst.", "triggers": ["registered", "registration", "sebi", "adviser", "advisor", "licence", "license", "analyst"] },
+    { "id": "video-still", "title": "Exhibit A: video caption", "text": "\"80% of my calls hit target. Open your account with Jheelpath using my link and copy my trades.\"", "triggers": ["video", "caption", "80", "win", "rate", "claim", "calls"] },
+    { "id": "signup-chart", "title": "Exhibit B: sign-ups by source", "text": "October new accounts: 4,120, of which 2,610 came through the TradeGuru Nukkadreel referral code.", "triggers": ["signup", "sign-ups", "accounts", "referral", "source", "chart"] },
+    { "id": "referral-fee", "title": "Referral payments", "text": "Jheelpath paid Rs 600 per funded account to the company behind the channel, Nukkadreel Media LLP, under a partner agreement signed in September.", "triggers": ["paid", "payment", "fee", "money", "agreement", "partner", "commission"] },
+    { "id": "not-registered", "title": "Registration check", "text": "Neither Nukkadreel Media LLP nor the person behind the avatar is registered with SEBI as an investment adviser or research analyst.", "triggers": ["registered", "registration", "sebi", "adviser", "advisor", "licence", "license", "analyst"] },
     { "id": "no-diligence", "title": "Partner onboarding", "text": "The partner checklist asked for a GST number and bank details. Nobody checked SEBI registration or reviewed the channel's claims.", "triggers": ["checklist", "onboarding", "diligence", "checked", "check", "review"] }
   ],
   "witnesses": [
     {
-      "id": "elowa",
-      "name": "Elowa Prentisk",
-      "role": "Growth Lead, Orbelline Securities",
+      "id": "amaltaya",
+      "name": "Amaltaya Jheelwal",
+      "role": "Growth Lead, Jheelpath Securities",
       "persona": "Upbeat, data-driven, thinks of the channel as just another affiliate.",
-      "knows": "She signed the partner agreement with Zephlo Media LLP in September. Orbelline pays Rs 600 per funded account. October brought 4,120 new accounts, 2,610 through the referral code. The partner checklist covered GST and bank details only.",
+      "knows": "She signed the partner agreement with Nukkadreel Media LLP in September. Jheelpath pays Rs 600 per funded account. October brought 4,120 new accounts, 2,610 through the referral code. The partner checklist covered GST and bank details only.",
       "hides": "That nobody checked SEBI registration or the channel's claims; she admits it if asked about checks or onboarding.",
       "facts": ["referral-fee", "no-diligence", "signup-chart"],
-      "opener": "Elowa pulls up a dashboard. \"Best month we've ever had.\"",
+      "opener": "Amaltaya pulls up a dashboard. \"Best month we've ever had.\"",
       "deflect": "\"Let's keep this to growth questions.\"",
       "script": [
-        { "q": "Do you pay the channel?", "a": "\"Rs 600 per funded account, to Zephlo Media LLP. Standard affiliate deal, signed in September.\"", "reveals": ["referral-fee"] },
+        { "q": "Do you pay the channel?", "a": "\"Rs 600 per funded account, to Nukkadreel Media LLP. Standard affiliate deal, signed in September.\"", "reveals": ["referral-fee"] },
         { "q": "What checks did you run on the partner?", "a": "\"GST number, bank details. The usual.\" She hesitates. \"We didn't look at SEBI registration.\"", "reveals": ["no-diligence"] },
         { "q": "How many accounts came from the channel?", "a": "\"2,610 of our 4,120 new accounts in October.\"", "reveals": ["signup-chart"] }
       ]
     },
     {
-      "id": "zadrik",
-      "name": "Zadrik Mournel",
-      "role": "Compliance Analyst, Orbelline Securities",
+      "id": "ghatan",
+      "name": "Ghatan Nukkadia",
+      "role": "Compliance Analyst, Jheelpath Securities",
       "persona": "Quiet, thorough, has already run the checks nobody asked for.",
-      "knows": "He searched SEBI's registers: neither Zephlo Media LLP nor the person behind the avatar is registered as an investment adviser or research analyst. The channel claims an 80% win rate.",
+      "knows": "He searched SEBI's registers: neither Nukkadreel Media LLP nor the person behind the avatar is registered as an investment adviser or research analyst. The channel claims an 80% win rate.",
       "hides": "Nothing.",
       "facts": ["not-registered", "video-still"],
-      "opener": "Zadrik slides a printout across. \"I ran the registers last night.\"",
+      "opener": "Ghatan slides a printout across. \"I ran the registers last night.\"",
       "deflect": "\"I only know what's in the registers and the videos.\"",
       "script": [
         { "q": "Is the channel registered with SEBI?", "a": "\"No. Not as an investment adviser, not as a research analyst. Neither the LLP nor the person.\"", "reveals": ["not-registered"] },
-        { "q": "What does the channel claim?", "a": "\"An 80% win rate on its calls, and it tells viewers to open a Orbelline account and copy the trades.\"", "reveals": ["video-still"] }
+        { "q": "What does the channel claim?", "a": "\"An 80% win rate on its calls, and it tells viewers to open a Jheelpath account and copy the trades.\"", "reveals": ["video-still"] }
       ]
     }
   ],
   "suspects": [
-    { "id": "broker", "name": "Orbelline Securities", "note": "The SEBI-registered stockbroker that paid for referrals" },
-    { "id": "channel", "name": "Zephlo Media LLP", "note": "The unregistered company behind the avatar" },
+    { "id": "broker", "name": "Jheelpath Securities", "note": "The SEBI-registered stockbroker that paid for referrals" },
+    { "id": "channel", "name": "Nukkadreel Media LLP", "note": "The unregistered company behind the avatar" },
     { "id": "client", "name": "The complaining client", "note": "Chose to copy the trades" }
   ],
   "rules": ["sebi-unregistered-association", "sebi-ai-responsibility", "rbi-dl-consent", "dpdp-consent-purpose"],
   "solution": { "culprit": "broker", "rule": "sebi-unregistered-association", "proof": ["referral-fee", "not-registered", "video-still", "no-diligence"], "minProof": 2 },
   "debrief": {
-    "summary": "Orbelline Securities broke SEBI's 2024 rule on associating with unregistered persons. A regulated entity must not deal, through money or referrals, with anyone giving securities advice without registration or making return claims SEBI has not permitted. Paying an unregistered channel with an 80% win-rate claim per funded account is exactly that.",
+    "summary": "Jheelpath Securities broke SEBI's 2024 rule on associating with unregistered persons. A regulated entity must not deal, through money or referrals, with anyone giving securities advice without registration or making return claims SEBI has not permitted. Paying an unregistered channel with an 80% win-rate claim per funded account is exactly that.",
     "wrong": "Growth onboarded a partner like any affiliate, checking tax and bank details but not registration or claims.",
     "fixes": ["Check SEBI registration before any partner agreement", "Review partner content for return or performance claims", "No referral fees to unregistered persons", "Monitor where new accounts come from and flag sudden spikes for review"],
     "lesson": "An AI avatar doesn't change who is accountable. The regulated firm that pays for the traffic owns the association."

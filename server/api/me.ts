@@ -6,7 +6,7 @@ import { body, cors, sameSiteWrite, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
 import { currentUser, endSession, linkedInConfig } from '../lib/auth.js';
 import { getUser } from '../lib/users.js';
-import { isCodename } from '../lib/shared/codename.js';
+import { isCodename, migrateCodename } from '../lib/shared/codename.js';
 
 export async function handle(req: Req, res: Res, f: typeof fetch = fetch): Promise<void> {
   if (cors(req, res)) return;
@@ -31,6 +31,7 @@ export async function handle(req: Req, res: Res, f: typeof fetch = fetch): Promi
       const b = body(req);
       const cmds: (string | number)[][] = [];
       if (b.display === 'name' || b.display === 'codename') cmds.push(['HSET', `user:${sub}`, 'display', b.display]);
+      if (typeof b.codename === 'string') b.codename = migrateCodename(b.codename);
       if (b.codename !== undefined) {
         if (!isCodename(b.codename)) { res.status(400).json({ error: 'codenames must come from the game' }); return; }
         const [owner, u] = await pipeline([['GET', `alias:${b.codename}`], ['HGET', `user:${sub}`, 'codename']], f);

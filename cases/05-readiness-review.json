@@ -3,10 +3,10 @@
   "number": 5,
   "title": "The Readiness Review",
   "tagline": "The model has not been trained yet. Your job is to stop the mistake before it happens.",
-  "firm": "Thistlequay Mutual Fund (fictional)",
+  "firm": "Ghatwara Mutual Fund (fictional)",
   "date": "Thursday, 26 Nov 2026",
   "brief": [
-    "Thistlequay Mutual Fund wants to fine-tune a language model on two years of investor chat transcripts so its service assistant can sound \"like our best agents\". Training starts next month.",
+    "Ghatwara Mutual Fund wants to fine-tune a language model on two years of investor chat transcripts so its service assistant can sound \"like our best agents\". Training starts next month.",
     "There is no breach and no complaint yet. Your job is a readiness review: which rule will this plan run into, and when does it start to apply?"
   ],
   "exhibits": ["project-plan", "privacy-notice"],
@@ -19,14 +19,14 @@
   ],
   "witnesses": [
     {
-      "id": "wenlo",
-      "name": "Wenlo Astrabel",
-      "role": "AI Product Lead, Thistlequay Mutual Fund",
+      "id": "jamunika",
+      "name": "Jamunika Pahadkar",
+      "role": "AI Product Lead, Ghatwara Mutual Fund",
       "persona": "Ambitious, well-meaning, convinced the data is \"ours\".",
       "knows": "Project Echo will fine-tune on 1.8 million investor chats from Nov 2024 to Nov 2026, keeping names, PAN, folio numbers and phone numbers. Training starts 14 Dec 2026 and the assistant launches April 2027. The team will rely on the existing privacy notice; no new consent is planned. Anonymisation was dropped to save two weeks.",
       "hides": "That anonymisation was dropped; she admits it if asked about masking, removing or anonymising fields.",
       "facts": ["project-plan", "no-new-consent", "no-anonymisation"],
-      "opener": "Wenlo beams. \"It's our data. Imagine an assistant that sounds like our best agents.\"",
+      "opener": "Jamunika beams. \"It's our data. Imagine an assistant that sounds like our best agents.\"",
       "deflect": "\"I'm happy to talk about Project Echo.\"",
       "script": [
         { "q": "What data will you train on?", "a": "\"1.8 million service chats, two years' worth. We keep names, PAN, folios and phones so it learns real context.\"", "reveals": ["project-plan"] },
@@ -35,14 +35,14 @@
       ]
     },
     {
-      "id": "duvane",
-      "name": "Duvane Rookhart",
-      "role": "Data Protection Officer, Thistlequay Mutual Fund",
+      "id": "lehrant",
+      "name": "Lehrant Mitwal",
+      "role": "Data Protection Officer, Ghatwara Mutual Fund",
       "persona": "Measured, methodical, keeps a calendar of every regulatory date.",
       "knows": "The current privacy notice says data is used to service accounts and respond to requests, and says nothing about model training. Under the DPDP Rules, 2025, notice and consent duties for data fiduciaries apply from 13 May 2027, one month after the planned April 2027 launch.",
       "hides": "Nothing.",
       "facts": ["privacy-notice", "timeline"],
-      "opener": "Duvane opens a calendar. \"Let's talk dates.\"",
+      "opener": "Lehrant opens a calendar. \"Let's talk dates.\"",
       "deflect": "\"I can speak to privacy and dates.\"",
       "script": [
         { "q": "What does the privacy notice say?", "a": "\"That we use information to service accounts and respond to requests. Nothing about training models.\"", "reveals": ["privacy-notice"] },
@@ -51,14 +51,14 @@
     }
   ],
   "suspects": [
-    { "id": "amc", "name": "Thistlequay Mutual Fund", "note": "The data fiduciary planning the training" },
-    { "id": "wenlo-s", "name": "Wenlo Astrabel personally", "note": "Leads Project Echo" },
+    { "id": "amc", "name": "Ghatwara Mutual Fund", "note": "The data fiduciary planning the training" },
+    { "id": "jamunika-s", "name": "Jamunika Pahadkar personally", "note": "Leads Project Echo" },
     { "id": "nobody", "name": "Nobody: no rule applies yet", "note": "The duties start in May 2027" }
   ],
   "rules": ["dpdp-consent-purpose", "dpdp-breach-72h", "sebi-ai-responsibility", "rbi-dl-consent"],
   "solution": { "culprit": "amc", "rule": "dpdp-consent-purpose", "proof": ["project-plan", "privacy-notice", "no-new-consent", "timeline", "no-anonymisation"], "minProof": 2 },
   "debrief": {
-    "summary": "Thistlequay, as the data fiduciary, is planning to use investor data for a new purpose. Under the DPDP Act, 2023, consent covers only the data needed for the purpose stated in the notice (sections 5 and 6); training a model is a new purpose the notice never mentioned. These duties apply from 13 May 2027 under the DPDP Rules, 2025, so \"nothing applies yet\" is a trap: the model trained in December would still be serving investors after that date. SEBI's 2025 AI rule also keeps the fund responsible for the assistant's output.",
+    "summary": "Ghatwara, as the data fiduciary, is planning to use investor data for a new purpose. Under the DPDP Act, 2023, consent covers only the data needed for the purpose stated in the notice (sections 5 and 6); training a model is a new purpose the notice never mentioned. These duties apply from 13 May 2027 under the DPDP Rules, 2025, so \"nothing applies yet\" is a trap: the model trained in December would still be serving investors after that date. SEBI's 2025 AI rule also keeps the fund responsible for the assistant's output.",
     "wrong": "The plan treats service chats as free training data and drops anonymisation to save two weeks.",
     "fixes": ["A fresh, specific notice and consent for training, or train only on anonymised data", "Remove names, PAN, folio and phone numbers before training", "Plan the launch around 13 May 2027, not just today's rules", "Record the decision and the data used for audit"],
     "lesson": "A readiness review looks at the date a rule starts and the date your product will still be running."

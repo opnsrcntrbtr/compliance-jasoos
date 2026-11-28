@@ -3,15 +3,15 @@
   "number": 3,
   "title": "The Consent Shortcut",
   "tagline": "A lending app's AI wanted to know who your friends are.",
-  "firm": "Pellarn Loans (fictional digital lending app of Thistlequay Finance NBFC)",
+  "firm": "Mittirin Loans (fictional digital lending app of Ghatwara Finance NBFC)",
   "date": "Wednesday, 18 Nov 2026",
   "brief": [
-    "Pellarn Loans approves small personal loans in four minutes. Its new AI credit scorer is credited with cutting defaults.",
+    "Mittirin Loans approves small personal loans in four minutes. Its new AI credit scorer is credited with cutting defaults.",
     "A borrower says the app read her phone contacts and photos, and that her complaint has had no answer for 45 days. Find out what the scorer collects, how, and which rule decides it."
   ],
   "exhibits": ["permission-screen", "complaint"],
   "facts": [
-    { "id": "permission-screen", "title": "Exhibit A: permission screen", "text": "\"Allow Pellarn to access contacts, photos and SMS to give you a better offer. [Continue]\" There is no option to decline and still apply.", "triggers": ["permission", "screen", "allow", "contacts", "photos", "sms", "continue", "decline"] },
+    { "id": "permission-screen", "title": "Exhibit A: permission screen", "text": "\"Allow Mittirin to access contacts, photos and SMS to give you a better offer. [Continue]\" There is no option to decline and still apply.", "triggers": ["permission", "screen", "allow", "contacts", "photos", "sms", "continue", "decline"] },
     { "id": "complaint", "title": "Exhibit B: borrower complaint", "text": "Filed 4 Oct 2026 through the app: \"Why do you need my photos and contacts? Delete them.\" Status today: open, no reply.", "triggers": ["complaint", "reply", "45", "days", "delete", "grievance"] },
     { "id": "features", "title": "Scorer features", "text": "The scorer uses contact-list size, the share of contacts saved with a lender's name, and photo metadata as features. Removing them changed accuracy by less than 1%.", "triggers": ["features", "scorer", "model", "inputs", "accuracy", "contacts", "photos", "data"] },
     { "id": "no-audit", "title": "No consent record", "text": "The app logs that permissions were granted but keeps no record of what the borrower was told or when; withdrawing consent is not possible in the app.", "triggers": ["record", "audit", "log", "trail", "withdraw", "revoke"] },
@@ -19,14 +19,14 @@
   ],
   "witnesses": [
     {
-      "id": "kestor",
-      "name": "Kestor Vanbrill",
-      "role": "Head of Data Science, Pellarn Loans",
+      "id": "neemar",
+      "name": "Neemar Chaukasia",
+      "role": "Head of Data Science, Mittirin Loans",
       "persona": "Brilliant, impatient, believes more data always means a better model.",
       "knows": "The scorer uses contact-list size, the share of contacts saved with a lender's name, and photo metadata as features. When he tested without them, accuracy changed by less than 1%. He did not design the permission screen.",
       "hides": "That removing contacts and photos barely changed accuracy; he admits it if asked whether the data is needed or what happens without it.",
       "facts": ["features"],
-      "opener": "Kestor doesn't look up from his screen. \"The model's fine. What's the question?\"",
+      "opener": "Neemar doesn't look up from his screen. \"The model's fine. What's the question?\"",
       "deflect": "\"Ask me about the model.\"",
       "script": [
         { "q": "What data does the scorer use?", "a": "\"Repayment history, income signals, and some phone signals: contact-list size, how many contacts are saved with a lender's name, photo metadata.\"", "reveals": ["features"] },
@@ -34,14 +34,14 @@
       ]
     },
     {
-      "id": "nimsa",
-      "name": "Nimsa Thorvale",
-      "role": "Product Manager, Pellarn Loans app",
+      "id": "imlika",
+      "name": "Imlika Suraagi",
+      "role": "Product Manager, Mittirin Loans app",
       "persona": "Friendly, under pressure on conversion, uneasy about the permission screen.",
       "knows": "The permission screen asks for contacts, photos and SMS with only a Continue button. The app logs that permissions were granted but not what the borrower was told; there is no way to withdraw consent in the app. The app and Key Fact Statement list only a generic support email, with no named grievance officer.",
       "hides": "That there is no consent record or withdrawal option; she admits it when asked about records, audit trails or withdrawing consent.",
       "facts": ["no-audit", "no-gro", "permission-screen"],
-      "opener": "Nimsa sighs. \"I had a feeling this screen would come back to bite us.\"",
+      "opener": "Imlika sighs. \"I had a feeling this screen would come back to bite us.\"",
       "deflect": "\"I own the app experience; ask me about that.\"",
       "script": [
         { "q": "Can a borrower decline the permissions?", "a": "\"Not really. There's only Continue. Declining means you can't apply.\"", "reveals": ["permission-screen"] },
@@ -51,14 +51,14 @@
     }
   ],
   "suspects": [
-    { "id": "nbfc", "name": "Thistlequay Finance and its app Pellarn Loans", "note": "The regulated lender and its lending app" },
-    { "id": "kestor-s", "name": "Kestor Vanbrill personally", "note": "Built the scorer" },
+    { "id": "nbfc", "name": "Ghatwara Finance and its app Mittirin Loans", "note": "The regulated lender and its lending app" },
+    { "id": "neemar-s", "name": "Neemar Chaukasia personally", "note": "Built the scorer" },
     { "id": "borrower", "name": "The borrower", "note": "Tapped Continue" }
   ],
   "rules": ["rbi-dl-consent", "rbi-dl-grievance", "sebi-ai-responsibility", "certin-6-hours"],
   "solution": { "culprit": "nbfc", "rule": "rbi-dl-consent", "altRules": ["rbi-dl-grievance"], "proof": ["permission-screen", "features", "no-audit", "complaint", "no-gro"], "minProof": 2 },
   "debrief": {
-    "summary": "Thistlequay Finance, through Pellarn Loans, broke the RBI Digital Lending Directions, 2025. Data collection must be need-based, with prior explicit consent and an audit trail (para 12): contacts and photos added less than 1% accuracy, borrowers could not decline, and nothing records what they agreed to. It also failed para 11: no named grievance officer, and a complaint left unanswered for 45 days, past the 30 days after which a borrower can go to the RBI Ombudsman.",
+    "summary": "Ghatwara Finance, through Mittirin Loans, broke the RBI Digital Lending Directions, 2025. Data collection must be need-based, with prior explicit consent and an audit trail (para 12): contacts and photos added less than 1% accuracy, borrowers could not decline, and nothing records what they agreed to. It also failed para 11: no named grievance officer, and a complaint left unanswered for 45 days, past the 30 days after which a borrower can go to the RBI Ombudsman.",
     "wrong": "The team treated \"more data\" as free and the permission screen as a conversion step, not a consent decision.",
     "fixes": ["Drop features that aren't needed: contacts and photos added under 1% accuracy", "A real consent screen: what, why, a decline option, and an audit trail", "In-app consent withdrawal and data deletion", "A named grievance officer on the app and Key Fact Statement, with a 30-day clock"],
     "lesson": "An AI model's appetite for data is not a reason to collect it. Ask what each feature is worth, then ask for consent."

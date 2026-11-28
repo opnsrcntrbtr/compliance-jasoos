@@ -115,25 +115,25 @@ describe('sign in with LinkedIn', () => {
 describe('names on boards and codename ownership', () => {
   test('name shows only after opting in; anonymous posts to a linked codename are refused', async () => {
     const cookie = await signIn();
-    const s1 = mockRes(); await score(req('POST', { cookie, body: { ...perfect(0), codename: 'Saffron Heron 42' } }), s1, fake);
+    const s1 = mockRes(); await score(req('POST', { cookie, body: { ...perfect(0), codename: 'Palash Heron 42' } }), s1, fake);
     expect(s1.code).toBe(200);
     const b1 = mockRes(); await board(req('GET', { query: { board: 'total' } }), b1, fake);
     expect((b1.body as { rows: { name?: string }[] }).rows[0].name).toBeUndefined();
     const m = mockRes(); await me(req('POST', { cookie, body: { display: 'name' } }), m, fake);
     const b2 = mockRes(); await board(req('GET', { query: { board: 'total' } }), b2, fake);
-    expect((b2.body as { rows: unknown[] }).rows[0]).toMatchObject({ codename: 'Saffron Heron 42', name: 'Ian Pinto', verified: true });
-    const anon = mockRes(); await score(req('POST', { body: { ...perfect(1), codename: 'Saffron Heron 42' } }), anon, fake);
+    expect((b2.body as { rows: unknown[] }).rows[0]).toMatchObject({ codename: 'Palash Heron 42', name: 'Ian Pinto', verified: true });
+    const anon = mockRes(); await score(req('POST', { body: { ...perfect(1), codename: 'Palash Heron 42' } }), anon, fake);
     expect(anon.code).toBe(409);
   });
   test('deleting the account removes name, token and alias but keeps anonymous scores', async () => {
     const cookie = await signIn('post');
-    await score(req('POST', { cookie, body: { ...perfect(0), codename: 'Ember Owl 11' } }), mockRes(), fake);
+    await score(req('POST', { cookie, body: { ...perfect(0), codename: 'Gulmohar Owl 11' } }), mockRes(), fake);
     await me(req('POST', { cookie, body: { display: 'name' } }), mockRes(), fake);
     const d = mockRes(); await me(req('DELETE', { cookie }), d, fake);
     expect(d.code).toBe(200);
-    expect(kv.has('user:abc123') || kv.has('litok:abc123') || kv.has('alias:Ember Owl 11')).toBe(false);
+    expect(kv.has('user:abc123') || kv.has('litok:abc123') || kv.has('alias:Gulmohar Owl 11')).toBe(false);
     const b = mockRes(); await board(req('GET', { query: { board: 'total' } }), b, fake);
-    expect((b.body as { rows: { codename: string; name?: string }[] }).rows[0]).toMatchObject({ codename: 'Ember Owl 11' });
+    expect((b.body as { rows: { codename: string; name?: string }[] }).rows[0]).toMatchObject({ codename: 'Gulmohar Owl 11' });
     expect((b.body as { rows: { name?: string }[] }).rows[0].name).toBeUndefined();
   });
 });
@@ -141,21 +141,21 @@ describe('names on boards and codename ownership', () => {
 describe('leagues', () => {
   test('create, join by link, and rank members', async () => {
     const owner = await signIn();
-    await score(req('POST', { cookie: owner, body: { ...perfect(0), codename: 'Ember Owl 11' } }), mockRes(), fake);
+    await score(req('POST', { cookie: owner, body: { ...perfect(0), codename: 'Gulmohar Owl 11' } }), mockRes(), fake);
     const c = mockRes(); await leagues(req('POST', { cookie: owner, body: { action: 'create' } }), c, fake);
     const { id, name } = c.body as { id: string; name: string };
-    expect(name).toBe("Ian's league");
+    expect(name).toBe("Ian's Adda");
     // a second member (a different LinkedIn account)
     kv.set('sess:other', 'zzz'); // simulate an existing session by seeding a user with a codename
-    kv.set('user:zzz', new Map([['first', 'Asha'], ['codename', 'Teal Lynx 70'], ['display', 'codename']]));
-    kv.set('alias:Teal Lynx 70', 'zzz');
+    kv.set('user:zzz', new Map([['first', 'Asha'], ['codename', 'Jheel Lynx 70'], ['display', 'codename']]));
+    kv.set('alias:Jheel Lynx 70', 'zzz');
     // join through the API with a real session for that member
     const { sha256 } = await import('../server/lib/auth');
     kv.set(`sess:${await sha256('member-session-token-000')}`, 'zzz');
     const j = mockRes(); await leagues(req('POST', { cookie: 'cd_sess=member-session-token-000', body: { action: 'join', id } }), j, fake);
     expect(j.code).toBe(200);
-    const b = mockRes(); await board(req('GET', { query: { board: 'league', league: id, me: 'Teal Lynx 70' } }), b, fake);
-    expect(b.body).toMatchObject({ league: { id, name: "Ian's league" }, count: 2, rows: [{ codename: 'Ember Owl 11', score: 110, rank: 1 }, { codename: 'Teal Lynx 70', score: 0, rank: 2 }], me: { rank: 2 } });
+    const b = mockRes(); await board(req('GET', { query: { board: 'league', league: id, me: 'Jheel Lynx 70' } }), b, fake);
+    expect(b.body).toMatchObject({ league: { id, name: "Ian's Adda" }, count: 2, rows: [{ codename: 'Gulmohar Owl 11', score: 110, rank: 1 }, { codename: 'Jheel Lynx 70', score: 0, rank: 2 }], me: { rank: 2 } });
     const info = mockRes(); await leagues(req('GET', { query: { id }, cookie: 'cd_sess=member-session-token-000' }), info, fake);
     expect(info.body).toMatchObject({ members: 2, joined: true, ownerFirst: 'Ian' });
   });
@@ -192,5 +192,24 @@ describe('direct posting', () => {
     const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'x' } }), r, fake);
     expect(r.body).toMatchObject({ reauth: true });
     expect(kv.has('litok:abc123')).toBe(false);
+  });
+});
+
+describe('codename migration on the server', () => {
+  test('moves old codenames everywhere and keeps scores', async () => {
+    const { resetMigrationCache } = await import('../server/lib/migrate');
+    resetMigrationCache();
+    kv.set('lb:total', new Map([['Hushed Falcon 58', 100]]));
+    kv.set('lb:guaranteed-return-bot', new Map([['Hushed Falcon 58', 100]]));
+    kv.set('best:Hushed Falcon 58', new Map([['guaranteed-return-bot', '100']]));
+    kv.set('cleanby:Hushed Falcon 58', new Set(['guaranteed-return-bot']));
+    kv.set('clean:guaranteed-return-bot', new Set(['Hushed Falcon 58']));
+    kv.set('alias:Hushed Falcon 58', 'abc123');
+    kv.set('user:abc123', new Map([['codename', 'Hushed Falcon 58'], ['display', 'name'], ['name', 'Ian Pinto']]));
+    const b = mockRes(); await board(req('GET', { query: { board: 'total', me: 'Hushed Falcon 58' } }), b, fake);
+    expect(b.body).toMatchObject({ rows: [{ codename: 'Khufiya Falcon 58', score: 100, name: 'Ian Pinto', clean: 1 }], me: { rank: 1 } });
+    expect(kv.has('best:Khufiya Falcon 58') && kv.has('alias:Khufiya Falcon 58') && !kv.has('alias:Hushed Falcon 58')).toBe(true);
+    expect((kv.get('user:abc123') as Map<string, string>).get('codename')).toBe('Khufiya Falcon 58');
+    expect(kv.has('migrated:codenames-v2')).toBe(true);
   });
 });
