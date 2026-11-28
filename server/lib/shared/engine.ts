@@ -12,16 +12,18 @@ export interface CaseState {
   score: number;
   asked: number;
   attempts: Attempt[]; // every accusation, in order (replayed by the leaderboard server)
+  hints: number; // paid hints taken (max MAX_HINTS)
 }
 
 export interface Attempt { culprit: string; rule: string; proof: string[] }
 
 /** Score rules, shared by the game and the leaderboard server. */
-export const SCORE = { base: 100, perStrike: 25, altRule: 10, tightProof: 5, fullProof: 5, floor: 10 } as const;
+export const SCORE = { base: 100, perStrike: 25, altRule: 10, hint: 10, tightProof: 5, fullProof: 5, floor: 10 } as const;
+export const MAX_HINTS = 2;
 export const MAX_CASE_SCORE = SCORE.base + SCORE.tightProof + SCORE.fullProof;
 
 export function newState(c: Case): CaseState {
-  return { caseId: c.id, found: [...c.exhibits], strikes: 0, solved: false, finished: false, score: 0, asked: 0, attempts: [] };
+  return { caseId: c.id, found: [...c.exhibits], strikes: 0, solved: false, finished: false, score: 0, asked: 0, attempts: [], hints: 0 };
 }
 
 export const factById = (c: Case, id: string): Fact | undefined => c.facts.find((f) => f.id === id);
@@ -70,6 +72,27 @@ export function discover(state: CaseState, ids: string[]): string[] {
   return fresh;
 }
 
+/** Score parts for a correct accusation; shown live on the case screen and as the debrief tally. */
+export interface Breakdown { base: number; strikes: number; hints: number; altRule: number; tight: number; full: number; total: number }
+export function breakdown(c: Case, state: Pick<CaseState, 'strikes' | 'hints'>, proof: string[], altRule = false): Breakdown {
+  const s = c.solution;
+  const tight = proof.length > 0 && proof.every((p) => s.proof.includes(p)) ? SCORE.tightProof : 0;
+  const full = s.proof.every((p) => proof.includes(p)) ? SCORE.fullProof : 0;
+  const strikes = SCORE.perStrike * state.strikes, hints = SCORE.hint * state.hints, alt = altRule ? SCORE.altRule : 0;
+  const total = Math.max(SCORE.floor, SCORE.base - strikes - hints - alt) + tight + full;
+  return { base: SCORE.base, strikes: -strikes, hints: -hints, altRule: -alt, tight, full, total };
+}
+
+/** Take a paid hint. Returns false when none are left or the case is over. */
+export function takeHint(state: CaseState): boolean {
+  if (state.finished || state.hints >= MAX_HINTS) return false;
+  state.hints += 1;
+  return true;
+}
+
+/** A solve with no wrong accusations and no hints. */
+export const isClean = (st: Pick<CaseState, 'solved' | 'strikes' | 'hints'>): boolean => st.solved && st.strikes === 0 && st.hints === 0;
+
 export type Verdict =
   | { kind: 'solved'; score: number; note?: string }
   | { kind: 'wrong'; reason: 'culprit' | 'rule' | 'proof'; strikesLeft: number }
@@ -88,12 +111,12 @@ export function accuse(c: Case, state: CaseState, culprit: string, rule: string,
   if (!reason) {
     state.solved = true;
     state.finished = true;
-    const tight = proof.length > 0 && proof.every((p) => s.proof.includes(p));
-    const full = s.proof.every((p) => proof.includes(p));
-    const bonus = (tight ? SCORE.tightProof : 0) + (full ? SCORE.fullProof : 0);
-    state.score = Math.max(SCORE.floor, SCORE.base - SCORE.perStrike * state.strikes - (altRule ? SCORE.altRule : 0)) + bonus;
-    const notes = [altRule ? 'Right firm and a real breach, but not the main rule. Full marks need the main rule.' : '', bonus ? `Proof bonus +${bonus}: ${tight ? 'only relevant cards' : ''}${tight && full ? ', ' : ''}${full ? 'every key card' : ''}.` : ''].filter(Boolean);
-    return { kind: 'solved', score: state.score, note: notes.join(' ') || undefined };
+    const b = breakdown(c, state, proof, altRule);
+    const bonus = b.tight + b.full;
+    const tight = b.tight > 0, full = b.full > 0;
+    state.score = b.total;
+    void bonus; void tight; void full; // the debrief tally shows the proof bonus
+    return { kind: 'solved', score: state.score, note: altRule ? 'Right firm and a real breach, but not the main rule. Full marks need the main rule.' : undefined };
   }
   state.strikes += 1;
   if (state.strikes >= MAX_STRIKES) {
@@ -119,8 +142,9 @@ export function inventsNumbers(line: string, allowed: Set<string>): boolean {
  * Re-run a finished case from its log. Used by the leaderboard server to check a submitted score.
  * `found` is the client's discovered facts; only real facts of this case count.
  */
-export function replay(c: Case, found: string[], attempts: Attempt[]): CaseState {
+export function replay(c: Case, found: string[], attempts: Attempt[], hints = 0): CaseState {
   const st = newState(c);
+  st.hints = Math.max(0, Math.min(MAX_HINTS, Math.floor(Number(hints) || 0)));
   const real = new Set(c.facts.map((f) => f.id));
   discover(st, found.filter((id) => real.has(id)));
   for (const a of attempts.slice(0, MAX_STRIKES)) {

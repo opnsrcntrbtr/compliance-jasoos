@@ -22,3 +22,8 @@ export function announce(msg: string): void {
   const live = document.getElementById('live');
   if (live) { live.textContent = ''; setTimeout(() => (live.textContent = msg), 30); }
 }
+
+/** replaceChildren, skipping null/false children. */
+export function fill(el: Element, ...kids: (Node | string | null | undefined | false)[]): void {
+  el.replaceChildren(...kids.filter((k): k is Node | string => k !== null && k !== undefined && k !== false));
+}

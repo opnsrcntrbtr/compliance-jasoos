@@ -1,5 +1,5 @@
 // Offline play: cache the app shell on install, then serve cache-first and refresh in the background.
-const CACHE = 'cd-v0.2.0';
+const CACHE = 'cd-v0.3.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/source-serif-4.woff2', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2'];
 
 self.addEventListener('install', (e) => {

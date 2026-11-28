@@ -1,5 +1,7 @@
 import type { Case, Witness } from '../engine/types';
-import { accuse, discover, factById, MAX_STRIKES, newState, type CaseState } from '../engine/engine';
+import { accuse, breakdown, discover, factById, MAX_HINTS, MAX_STRIKES, newState, SCORE, takeHint, type CaseState } from '../engine/engine';
+import { hintText } from '../engine/hints';
+import { startTutorial } from './tutorial';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
@@ -30,13 +32,44 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     strikes.setAttribute('aria-label', `${MAX_STRIKES - state.strikes} of ${MAX_STRIKES} accusations left`);
   };
   drawStrikes();
+  // ---------- live score meter ----------
+  const meterVal = h('strong', { class: 'meter-val' });
+  const meterParts = h('span', { class: 'meter-parts' });
+  const meter = h('div', { class: 'meter', role: 'status', 'aria-live': 'polite', title: 'Points if your next accusation is right' }, h('span', { class: 'meter-label' }, 'Worth now'), meterVal, meterParts);
+  const drawMeter = () => {
+    const b = breakdown(c, state, [...pinned]);
+    meterVal.textContent = `${b.total}`;
+    const chip = (t: string, cls: string) => h('span', { class: `mchip ${cls}` }, t);
+    meterParts.replaceChildren(...[
+      chip(`${SCORE.base} base`, ''),
+      state.strikes ? chip(`${b.strikes} strikes`, 'neg') : null,
+      state.hints ? chip(`${b.hints} hints`, 'neg') : null,
+      chip(b.tight ? `+${b.tight} tight proof` : `+${SCORE.tightProof} if only key cards`, b.tight ? 'pos' : 'ghost'),
+      chip(b.full ? `+${b.full} full proof` : `+${SCORE.fullProof} if every key card`, b.full ? 'pos' : 'ghost'),
+    ].filter((x): x is HTMLSpanElement => x !== null));
+  };
+
   const mode = h('span', { class: `mode ${live ? 'on' : 'off'}`, title: live ? 'Witnesses are voiced by Gemini Nano on this device' : 'Witnesses use written answers' },
     h('span', { class: `light ${live ? 'on' : 'off'}`, 'aria-hidden': 'true' }), live ? 'Gemini Nano' : 'Written answers');
 
   // ---------- rail: brief + rule book ----------
+  const hintBox = h('div', { class: 'hints', 'aria-live': 'polite' });
+  const hintBtn = h('button', { class: 'btn ghost small hint-btn', type: 'button' });
+  const drawHintBtn = () => {
+    const left = MAX_HINTS - state.hints;
+    hintBtn.textContent = left ? `Ask the case file for a hint (−${SCORE.hint}) · ${left} left` : 'No hints left';
+    hintBtn.disabled = !left || state.finished;
+  };
+  hintBtn.addEventListener('click', () => {
+    if (!takeHint(state)) return;
+    hintBox.append(h('p', { class: 'hint' }, h('strong', {}, `Hint ${state.hints}: `), hintText(c, state.hints, state.found)));
+    drawHintBtn(); drawMeter(); announce(`Hint ${state.hints} taken, minus ${SCORE.hint} points`);
+  });
+  drawHintBtn();
   const rail = h('aside', { class: 'rail', 'aria-label': 'Case file and rule book' },
     h('h2', {}, 'Case file'),
     ...c.brief.map((p) => h('p', {}, p)),
+    hintBtn, hintBox,
     h('h2', {}, 'Rule book'),
     h('p', { class: 'muted small' }, 'Real rules, paraphrased. Open a rule to read it and follow the source.'),
     ...c.rules.map((id) => {
@@ -156,21 +189,23 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const drawAccuse = () => {
     proofCount.textContent = `${pinned.size} card${pinned.size === 1 ? '' : 's'} pinned`;
     accuseBtn.disabled = !culprit.value || !rule.value || pinned.size < 1 || state.finished;
+    drawMeter();
   };
   culprit.addEventListener('change', drawAccuse);
   rule.addEventListener('change', drawAccuse);
   accuseBtn.addEventListener('click', () => {
     const v = accuse(c, state, culprit.value, rule.value, [...pinned]);
-    drawStrikes();
+    drawStrikes(); drawMeter();
     if (v.kind === 'wrong') {
       feedback.textContent = `${WRONG[v.reason]} ${v.strikesLeft} accusation${v.strikesLeft === 1 ? '' : 's'} left.`;
       feedback.className = 'feedback bad';
       announce(feedback.textContent);
       return;
     }
-    const best = saveResult(c.id, v.kind === 'solved', v.kind === 'solved' ? v.score : 0, state.strikes, { found: [...state.found], attempts: state.attempts });
+    const solved = v.kind === 'solved';
+    const { best } = saveResult(c.id, { solved, score: solved ? v.score : 0, strikes: state.strikes, hints: state.hints, mainRule: solved && rule.value === c.solution.rule, found: [...state.found], attempts: state.attempts });
     voices.forEach((x) => x.destroy());
-    renderDebrief(root, c, state, v.kind === 'solved', v.kind === 'solved' ? v.note : undefined, onExit, onNext, best, onBoard);
+    renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule);
   });
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
     h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);
@@ -180,11 +215,12 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       h('header', { class: 'case-head' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
-        mode, strikes,
+        meter, mode, strikes,
       ),
       h('div', { class: 'case-grid' }, rail, board, chat),
       accuseBar,
     ),
   );
   drawCards(); drawWitness(); drawAccuse();
+  if (!loadPrefs().tutorialDone) startTutorial(root);
 }

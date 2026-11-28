@@ -1,21 +1,56 @@
-// GET /api/leaderboard?board=total|<caseId>&limit=50: top scores, codenames only.
+// GET /api/leaderboard?board=total|week|<caseId>&limit=50&me=<codename>
+// Top scores (codenames only), the caller's own rank, and the rows around it when it is outside the top.
 import { cors, one, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
+import { isoWeekIST } from '../lib/week.js';
+import { isCodename } from '../lib/shared/codename.js';
 import { CASES } from '../lib/shared/cases.js';
 
-export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch): Promise<void> {
+interface Row { codename: string; score: number; rank: number; clean: number }
+const toRows = (flat: unknown, start: number): Row[] => {
+  const a = (flat as string[]) ?? [];
+  const rows: Row[] = [];
+  for (let i = 0; i < a.length; i += 2) rows.push({ codename: a[i], score: Number(a[i + 1]), rank: start + i / 2 + 1, clean: 0 });
+  return rows;
+};
+
+export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<void> {
   if (cors(req, res)) return;
   if (req.method !== 'GET') { res.status(405).json({ error: 'GET only' }); return; }
   const board = one(req.query?.board) || 'total';
-  if (board !== 'total' && !CASES.some((c) => c.id === board)) { res.status(400).json({ error: 'unknown board' }); return; }
+  const isCase = CASES.some((c) => c.id === board);
+  if (board !== 'total' && board !== 'week' && !isCase) { res.status(400).json({ error: 'unknown board' }); return; }
   const limit = Math.min(100, Math.max(1, Number(one(req.query?.limit)) || 50));
+  const me = one(req.query?.me);
+  const week = isoWeekIST(now);
+  const key = board === 'week' ? `lb:week:${week}` : `lb:${board}`;
   try {
-    const [flat] = await pipeline([['ZRANGE', `lb:${board}`, 0, limit - 1, 'REV', 'WITHSCORES']], fetchImpl);
-    const arr = (flat as string[]) ?? [];
-    const rows = [] as { codename: string; score: number; rank: number }[];
-    for (let i = 0; i < arr.length; i += 2) rows.push({ codename: arr[i], score: Number(arr[i + 1]), rank: i / 2 + 1 });
-    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
-    res.status(200).json({ board, rows });
+    const cmds: (string | number)[][] = [['ZRANGE', key, 0, limit - 1, 'REV', 'WITHSCORES'], ['ZCARD', key]];
+    if (isCodename(me)) cmds.push(['ZREVRANK', key, me], ['ZSCORE', key, me]);
+    const out = await pipeline(cmds, fetchImpl);
+    const rows = toRows(out[0], 0);
+    const count = Number(out[1] ?? 0);
+    let mine: { rank: number; score: number } | null = null;
+    let around: Row[] = [];
+    if (isCodename(me) && out[2] !== null && out[2] !== undefined) {
+      const r = Number(out[2]);
+      mine = { rank: r + 1, score: Number(out[3]) };
+      if (r >= limit) {
+        const start = Math.max(0, r - 2);
+        const [flat] = await pipeline([['ZRANGE', key, start, r + 2, 'REV', 'WITHSCORES']], fetchImpl);
+        around = toRows(flat, start);
+      }
+    }
+    // Clean-solve marks: per case, whether the solve was clean; overall, how many clean solves.
+    const all = [...rows, ...around];
+    if (all.length) {
+      const flags = isCase
+        ? await pipeline([['SMISMEMBER', `clean:${board}`, ...all.map((x) => x.codename)]], fetchImpl).then(([f]) => (f as number[]) ?? [])
+        : await pipeline(all.map((x) => ['SCARD', `cleanby:${x.codename}`]), fetchImpl).then((f) => f as number[]);
+      all.forEach((x, i) => { x.clean = Number(flags[i] ?? 0); });
+    }
+    res.setHeader('Cache-Control', isCodename(me) ? 'no-store' : 'public, s-maxage=10, stale-while-revalidate=30');
+    res.status(200).json({ board, week, count, rows, me: mine, around });
   } catch (e) {
     res.status(503).json({ error: (e as Error).message === 'storage not configured' ? 'the leaderboard is not set up yet' : 'the leaderboard is busy' });
   }

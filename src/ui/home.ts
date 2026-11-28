@@ -1,5 +1,5 @@
 import { CASES } from '../content';
-import { loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
+import { legacy, loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
 import { rankFor } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { cityMap } from './art';
@@ -14,7 +14,7 @@ const STATUS: Record<Availability, string> = {
   unsupported: 'This browser has no built-in AI. Every case still plays with written answers; use Chrome 148+ on desktop for live witnesses.',
 };
 
-export async function renderHome(root: HTMLElement, open: (caseId: string) => void, openBoard: () => void): Promise<void> {
+export async function renderHome(root: HTMLElement, open: (caseId: string) => void, openBoard: () => void, openProfile: () => void, openSettings: () => void): Promise<void> {
   const progress = loadProgress();
   const prefs = loadPrefs();
   const avail = await nanoAvailability(true);
@@ -60,10 +60,14 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       h('p', { class: 'muted small' }, `${total} points · best ${CASES.length * MAX_CASE_SCORE}`, rank.next ? ` · ${rank.next.at - total} to ${rank.next.title}` : ' · top rank'),
     ),
     h('div', { class: 'profile-actions' },
-      profile.locked ? h('span', { class: 'muted small', title: 'Your codename is on the shared board' }, 'Codename locked') : reroll,
       h('button', { class: 'btn small', type: 'button', onclick: openBoard }, 'Leaderboard'),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: openProfile }, 'Profile'),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: openSettings, 'aria-label': 'Settings' }, 'Settings'),
+      profile.locked ? null : reroll,
     ),
   );
+  const old = legacy(progress);
+  const legacyNote = old.length ? h('p', { class: 'callout small' }, `${old.length === 1 ? 'One solve' : `${old.length} solves`} from before the leaderboard can't be posted, because the old version kept no case log for the server to check. Replay ${old.map((id) => CASES.find((c) => c.id === id)?.title).join(', ')} to put ${old.length === 1 ? 'it' : 'them'} on the board.`) : null;
 
   root.replaceChildren(
     h('main', { class: 'home' },
@@ -76,6 +80,7 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         avail === 'available' ? toggle : null,
       ),
       profileCard,
+      legacyNote,
       h('section', { 'aria-labelledby': 'cases-h' },
         h('div', { class: 'row-between' }, h('h2', { id: 'cases-h' }, 'Case files'), h('p', { class: 'muted' }, `${solved} of ${CASES.length} solved · ${total} points`)),
         h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open)),
@@ -91,9 +96,8 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         })),
       ),
       h('footer', { class: 'home-foot' },
-        h('label', { class: 'toggle' }, h('input', { type: 'checkbox', ...(prefs.motion ? { checked: true } : {}), onchange: (e: Event) => { savePrefs({ motion: (e.target as HTMLInputElement).checked }); document.body.classList.toggle('no-motion', !(e.target as HTMLInputElement).checked); } }), ' Animations'),
         h('p', {}, 'For learning, not legal advice. Firms and people are fictional; the rules are real, linked to their sources and checked on 28 Nov 2026.'),
-        h('p', {}, 'Play runs in your browser and nothing you type leaves this device. Only scores you choose to submit reach the leaderboard, under your codename. ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
+        h('p', {}, 'Play runs in your browser and nothing you type leaves this device. Your best scores post to the leaderboard under your codename (switch off in Settings). ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
       ),
     ),
   );

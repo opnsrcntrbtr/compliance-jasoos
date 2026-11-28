@@ -1,4 +1,5 @@
-// Progress lives in this browser. The only thing that ever leaves it is a score you choose to submit.
+// Progress lives in this browser. Best scores are posted to the leaderboard under your codename
+// (automatic by default; switch off in Settings). Nothing else leaves the device.
 import type { Attempt } from './engine/engine';
 import { isCodename, randomCodename } from './engine/codename';
 
@@ -6,52 +7,94 @@ export interface CaseResult {
   solved: boolean;
   score: number;
   strikes: number;
+  hints?: number;
+  clean?: boolean; // solved with no strikes and no hints
+  mainRule?: boolean; // named the main rule, not a partial-credit one
   at: string;
-  /** Log of the best run, so it can be replayed by the leaderboard server. */
+  /** Log of the best run, so the leaderboard server can replay it. */
   found?: string[];
   attempts?: Attempt[];
   submitted?: number; // score last accepted by the leaderboard
+  pending?: boolean; // a best that still needs posting
 }
 export interface Progress { [caseId: string]: CaseResult }
+export interface Run { caseId: string; at: string; solved: boolean; clean: boolean; score: number }
+
 const KEY = 'cd-progress-v1';
+const RUNS = 'cd-runs-v1';
+const HISTORY = 'cd-history-v1';
 const PREFS = 'cd-prefs-v1';
 const PROFILE = 'cd-profile-v1';
 
-export function loadProgress(): Progress {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Progress; } catch { return {}; }
-}
-function saveProgress(p: Progress): void {
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage may be blocked; play still works */ }
-}
+const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? 'null') as T) ?? d; } catch { return d; } };
+const write = (k: string, v: unknown): void => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage may be blocked; play still works */ } };
 
-/** Keep the best result per case. Returns true when this run is a new personal best. */
-export function saveResult(caseId: string, solved: boolean, score: number, strikes: number, log?: { found: string[]; attempts: Attempt[] }): boolean {
+export const loadProgress = (): Progress => read<Progress>(KEY, {});
+export const loadRuns = (): Run[] => read<Run[]>(RUNS, []);
+export const loadHistory = (): { at: string; total: number }[] => read(HISTORY, []);
+
+export interface RunInput { solved: boolean; score: number; strikes: number; hints: number; mainRule: boolean; found: string[]; attempts: Attempt[] }
+
+/**
+ * Record a finished case. Keeps the best result per case, and replaces an equal score that has no
+ * replay log (results saved before v0.2), so it can still reach the leaderboard.
+ */
+export function saveResult(caseId: string, r: RunInput): { best: boolean } {
   const p = loadProgress();
   const prev = p[caseId];
-  const best = !prev || score > prev.score || (!prev.solved && solved);
-  if (best) p[caseId] = { solved, score, strikes, at: new Date().toISOString(), ...(log ?? {}), submitted: prev?.submitted };
-  saveProgress(p);
-  return best && solved;
+  const clean = r.solved && r.strikes === 0 && r.hints === 0;
+  const best = !prev
+    || r.score > prev.score
+    || (!prev.solved && r.solved)
+    || (r.solved && r.score === prev.score && !prev.attempts);
+  if (best) {
+    p[caseId] = {
+      solved: r.solved, score: r.score, strikes: r.strikes, hints: r.hints, clean, mainRule: r.mainRule,
+      at: new Date().toISOString(), found: r.found, attempts: r.attempts,
+      submitted: prev?.submitted, pending: r.solved,
+    };
+    write(KEY, p);
+  }
+  const runs = loadRuns();
+  runs.push({ caseId, at: new Date().toISOString(), solved: r.solved, clean, score: r.score });
+  write(RUNS, runs.slice(-200));
+  if (best && r.solved) {
+    const h = loadHistory();
+    h.push({ at: new Date().toISOString(), total: totalScore(p) });
+    write(HISTORY, h.slice(-100));
+  }
+  return { best: best && r.solved };
 }
+
 export function markSubmitted(caseId: string, score: number): void {
   const p = loadProgress();
-  if (p[caseId]) { p[caseId].submitted = score; saveProgress(p); }
+  if (p[caseId]) { p[caseId].submitted = score; p[caseId].pending = false; write(KEY, p); }
 }
+/** Solved bests with a replay log that the board has not accepted yet. */
+export const unposted = (p: Progress = loadProgress()): string[] =>
+  Object.entries(p).filter(([, r]) => r.solved && r.attempts && (r.submitted ?? -1) < r.score).map(([id]) => id);
+/** Solved results saved before replay logs existed: they must be replayed to reach the board. */
+export const legacy = (p: Progress = loadProgress()): string[] => Object.entries(p).filter(([, r]) => r.solved && !r.attempts).map(([id]) => id);
+
 export const totalScore = (p: Progress = loadProgress()): number => Object.values(p).reduce((a, r) => a + (r.solved ? r.score : 0), 0);
-export function exportProgress(): string { return JSON.stringify({ profile: loadProfile(), progress: loadProgress() }, null, 2); }
+
+export function exportProgress(): string {
+  return JSON.stringify({ exportedAt: new Date().toISOString(), profile: loadProfile(), progress: loadProgress(), runs: loadRuns(), history: loadHistory(), prefs: loadPrefs() }, null, 2);
+}
+export function resetProgress(): void {
+  for (const k of [KEY, RUNS, HISTORY]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+}
 
 // ---------- profile: a generated codename, never free text ----------
 export interface Profile { codename: string; locked: boolean } // locked once a score is on the shared board
 export function loadProfile(): Profile {
-  try {
-    const p = JSON.parse(localStorage.getItem(PROFILE) ?? 'null') as Profile | null;
-    if (p && isCodename(p.codename)) return p;
-  } catch { /* fall through */ }
+  const p = read<Profile | null>(PROFILE, null);
+  if (p && isCodename(p.codename)) return p;
   const fresh = { codename: randomCodename(), locked: false };
   saveProfile(fresh);
   return fresh;
 }
-export function saveProfile(p: Profile): void { try { localStorage.setItem(PROFILE, JSON.stringify(p)); } catch { /* ignore */ } }
+export const saveProfile = (p: Profile): void => write(PROFILE, p);
 export function rerollCodename(): Profile {
   const p = loadProfile();
   if (p.locked) return p;
@@ -60,9 +103,7 @@ export function rerollCodename(): Profile {
   return next;
 }
 
-export interface Prefs { useNano: boolean; motion: boolean }
-export function loadPrefs(): Prefs {
-  const base = { useNano: true, motion: true };
-  try { return { ...base, ...(JSON.parse(localStorage.getItem(PREFS) ?? '{}') as Partial<Prefs>) }; } catch { return base; }
-}
-export function savePrefs(p: Partial<Prefs>): void { try { localStorage.setItem(PREFS, JSON.stringify({ ...loadPrefs(), ...p })); } catch { /* ignore */ } }
+export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; tutorialDone: boolean; seenBadges: string[] }
+const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [] };
+export const loadPrefs = (): Prefs => ({ ...BASE, ...read<Partial<Prefs>>(PREFS, {}) });
+export const savePrefs = (p: Partial<Prefs>): void => write(PREFS, { ...loadPrefs(), ...p });

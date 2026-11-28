@@ -35,9 +35,11 @@ Desktop Chrome 148 or later on Windows, macOS, Linux or Chromebook Plus, 16 GB R
 
 ## Scores and the leaderboard
 
-- Score per case: 100, minus 25 per wrong accusation, minus 10 for a secondary rule, plus 5 if every pinned card is relevant and 5 if you pinned every key card (max 110). Best score per case counts; rank titles rise with your total (Rookie, Clerk, Inspector, Examiner, Chief Examiner).
-- You play under a generated codename (for example *Saffron Heron 42*); reroll it until your first submission.
-- Submitting is optional. The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays your case log with the same engine and refuses scores the log does not produce. That proves a score is possible, not that nobody looked up an answer.
+- **Score per case:** 100, minus 25 per wrong accusation, minus 10 per hint (max 2), minus 10 for a partial-credit rule, plus 5 if every pinned card is relevant and 5 if you pinned every key card (max 110). A live meter on the case screen shows what the next correct accusation is worth; the debrief shows the tally.
+- **Clean solve:** no wrong accusations and no hints. Clean solves drive streaks and badges.
+- **Codenames:** generated from word lists (for example *Saffron Heron 42*); reroll until your first score posts.
+- **Leaderboard:** best scores post automatically (switch off in Settings). The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays each case log with the game's engine and refuses scores the log does not produce. Boards: all-time, this week (resets Monday 00:00 IST), and a podium per case. That proves a score is possible, not that nobody looked up an answer; hints are self-reported.
+- **Profile, badges, share card:** a profile page with stats and rank history; six badges; a LinkedIn share image drawn on the device with post text linking to the game, the case study and ainpm.in.
 
 ## Develop
 
