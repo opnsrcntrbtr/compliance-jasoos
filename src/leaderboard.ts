@@ -5,8 +5,8 @@ import { loadPrefs, loadProfile, loadProgress, markSubmitted, saveProfile, unpos
 
 export const API = (import.meta.env.VITE_LEADERBOARD_API as string | undefined) ?? 'https://api.play.ainpm.in';
 
-export interface BoardRow { codename: string; score: number; rank: number; clean: number }
-export interface Board { board: string; week: string; count: number; rows: BoardRow[]; me: { rank: number; score: number } | null; around: BoardRow[]; error?: string }
+export interface BoardRow { codename: string; score: number; rank: number; clean: number; name?: string; picture?: string; verified?: boolean }
+export interface Board { board: string; league?: { id: string; name: string }; week: string; count: number; rows: BoardRow[]; me: { rank: number; score: number } | null; around: BoardRow[]; error?: string }
 export interface SubmitResult { ok: boolean; score?: number; total?: number; rank?: number; totalRank?: number; weekTotal?: number; weekRank?: number; clean?: boolean; error?: string }
 export interface Player {
   codename: string; week: string;
@@ -15,11 +15,11 @@ export interface Player {
   best: Record<string, number>; clean: string[]; caseRanks: Record<string, number | null>;
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 8000);
   try {
-    const res = await fetch(`${API}${path}`, { ...init, signal: ctl.signal, headers: { 'content-type': 'application/json' } });
+    const res = await fetch(`${API}${path}`, { ...init, signal: ctl.signal, credentials: 'include', headers: { 'content-type': 'application/json' } });
     const body = (await res.json().catch(() => ({}))) as T & { error?: string };
     if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
     return body;
@@ -55,9 +55,9 @@ export async function postPending(): Promise<number> {
   return n;
 }
 
-export async function fetchBoard(board: string, limit = 50, me?: string, weekCase?: string): Promise<Board> {
+export async function fetchBoard(board: string, limit = 50, me?: string, weekCase?: string, league?: string): Promise<Board> {
   try {
-    return await call<Board>(`/api/leaderboard?board=${encodeURIComponent(board)}&limit=${limit}${me ? `&me=${encodeURIComponent(me)}` : ''}${weekCase ? `&case=${encodeURIComponent(weekCase)}` : ''}`);
+    return await call<Board>(`/api/leaderboard?board=${encodeURIComponent(board)}&limit=${limit}${me ? `&me=${encodeURIComponent(me)}` : ''}${weekCase ? `&case=${encodeURIComponent(weekCase)}` : ''}${league ? `&league=${encodeURIComponent(league)}` : ''}`);
   } catch (e) {
     return { board, week: '', count: 0, rows: [], me: null, around: [], error: (e as Error).message };
   }

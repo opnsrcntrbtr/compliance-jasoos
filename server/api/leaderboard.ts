@@ -6,8 +6,9 @@ import { pipeline } from '../lib/redis.js';
 import { isoWeekIST } from '../lib/week.js';
 import { isCodename } from '../lib/shared/codename.js';
 import { CASES } from '../lib/shared/cases.js';
+import { namesFor } from '../lib/users.js';
 
-interface Row { codename: string; score: number; rank: number; clean: number }
+interface Row { codename: string; score: number; rank: number; clean: number; name?: string; picture?: string; verified?: boolean }
 const toRows = (flat: unknown, start: number): Row[] => {
   const a = (flat as string[]) ?? [];
   const rows: Row[] = [];
@@ -19,6 +20,7 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
   if (cors(req, res)) return;
   if (req.method !== 'GET') { res.status(405).json({ error: 'GET only' }); return; }
   const board = one(req.query?.board) || 'total';
+  if (board === 'league') { await leagueBoard(req, res, fetchImpl); return; }
   const isCase = CASES.some((c) => c.id === board);
   if (board !== 'total' && board !== 'week' && !isCase) { res.status(400).json({ error: 'unknown board' }); return; }
   const limit = Math.min(100, Math.max(1, Number(one(req.query?.limit)) || 50));
@@ -52,11 +54,36 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
         ? await pipeline([['SMISMEMBER', `clean:${weekCase || board}`, ...all.map((x) => x.codename)]], fetchImpl).then(([f]) => (f as number[]) ?? [])
         : await pipeline(all.map((x) => ['SCARD', `cleanby:${x.codename}`]), fetchImpl).then((f) => f as number[]);
       all.forEach((x, i) => { x.clean = Number(flags[i] ?? 0); });
+      const names = await namesFor(all.map((x) => x.codename), fetchImpl);
+      all.forEach((x) => Object.assign(x, names[x.codename] ?? {}));
     }
     res.setHeader('Cache-Control', isCodename(me) ? 'no-store' : 'public, s-maxage=10, stale-while-revalidate=30');
     res.status(200).json({ board, week, count, rows, me: mine, around });
   } catch (e) {
     res.status(503).json({ error: (e as Error).message === 'storage not configured' ? 'the leaderboard is not set up yet' : 'the leaderboard is busy' });
+  }
+}
+
+/** A private league: members' all-time totals, ranked. */
+async function leagueBoard(req: Req, res: Res, f: typeof fetch): Promise<void> {
+  const id = one(req.query?.league);
+  if (!/^[A-Za-z0-9_-]{8}$/.test(id)) { res.status(400).json({ error: 'bad league id' }); return; }
+  try {
+    const [meta, members] = await pipeline([['HMGET', `league:${id}`, 'name', 'created'], ['SMEMBERS', `league:${id}:m`]], f);
+    if (!((meta as (string | null)[]) ?? [])[1]) { res.status(404).json({ error: 'no such league' }); return; }
+    const ms = ((members as string[]) ?? []).slice(0, 500);
+    const scores = ms.length ? ((await pipeline(ms.map((m) => ['ZSCORE', 'lb:total', m]), f)) as (string | null)[]) : [];
+    const cleans = ms.length ? ((await pipeline(ms.map((m) => ['SCARD', `cleanby:${m}`]), f)) as number[]) : [];
+    const rows: Row[] = ms.map((m, i) => ({ codename: m, score: Number(scores[i] ?? 0), rank: 0, clean: Number(cleans[i] ?? 0) }))
+      .sort((a, b) => b.score - a.score || a.codename.localeCompare(b.codename)).map((r, i) => ({ ...r, rank: i + 1 }));
+    const names = await namesFor(ms, f);
+    rows.forEach((x) => Object.assign(x, names[x.codename] ?? {}));
+    const me = one(req.query?.me);
+    const mine = rows.find((r) => r.codename === me);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ board: 'league', league: { id, name: ((meta as string[]) ?? [])[0] }, week: isoWeekIST(), count: rows.length, rows, me: mine ? { rank: mine.rank, score: mine.score } : null, around: [] });
+  } catch {
+    res.status(503).json({ error: 'the leaderboard is busy' });
   }
 }
 

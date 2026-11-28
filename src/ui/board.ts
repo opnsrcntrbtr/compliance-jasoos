@@ -3,8 +3,10 @@ import { fetchBoard, API, type Board, type BoardRow } from '../leaderboard';
 import { loadProfile } from '../store';
 import { rankFor } from '../engine/codename';
 import { h, fill } from './dom';
+import { nameCell } from './league-page';
+import { getMe } from '../account';
 
-type Tab = 'total' | 'week' | 'cases';
+type Tab = 'total' | 'week' | 'cases' | 'leagues';
 
 /** The shared leaderboard: overall, this week, and a podium per case. Codenames only. */
 export async function renderBoard(root: HTMLElement, onExit: () => void, onProfile: () => void): Promise<void> {
@@ -16,7 +18,7 @@ export async function renderBoard(root: HTMLElement, onExit: () => void, onProfi
 
   const row = (r: BoardRow, overall: boolean) => h('li', { class: r.codename === me ? 'me' : '' },
     h('span', { class: `pos ${r.rank <= 3 ? `medal m${r.rank}` : ''}` }, `#${r.rank}`),
-    h('span', { class: 'name' }, r.codename, r.codename === me ? h('span', { class: 'you' }, ' you') : null),
+    nameCell(r, me),
     overall ? h('span', { class: 'title muted small' }, rankFor(r.score).title) : h('span', {}),
     h('span', { class: 'clean-mark', title: overall ? `${r.clean} clean solve${r.clean === 1 ? '' : 's'}` : r.clean ? 'Clean solve' : '' }, overall ? (r.clean ? `✦ ${r.clean}` : '') : r.clean ? '✦ clean' : ''),
     h('span', { class: 'pts' }, `${r.score}`),
@@ -79,10 +81,20 @@ export async function renderBoard(root: HTMLElement, onExit: () => void, onProfi
     })));
   };
 
+  const drawLeagues = async () => {
+    const acct = await getMe(true);
+    youCard.replaceChildren(h('p', { class: 'muted small' }, 'Compete with LinkedIn connections in private leagues you share by invite link.'));
+    if (!acct.enabled) { body.replaceChildren(h('p', { class: 'muted' }, 'Leagues open once Sign in with LinkedIn is switched on.')); return; }
+    if (!acct.signedIn) { body.replaceChildren(h('p', {}, 'Sign in with LinkedIn to create or join a league.'), h('a', { class: 'btn li-btn', href: '#/account' }, 'Sign in with LinkedIn')); return; }
+    const ls = acct.leagues ?? [];
+    body.replaceChildren(ls.length ? h('ul', { class: 'league-list' }, ...ls.map((l) => h('li', {}, h('div', {}, h('strong', {}, l.name), h('span', { class: 'muted small' }, ` · ${l.members} members`)), h('a', { class: 'btn small', href: `#/league/${l.id}` }, 'Open board')))) : h('p', { class: 'muted' }, 'No leagues yet.'),
+      h('a', { class: 'btn ghost small', href: '#/account' }, 'Create or manage leagues'));
+  };
+
   const draw = () => {
-    tabs.replaceChildren(...([['total', 'All-time'], ['week', 'This week'], ['cases', 'Case podiums']] as [Tab, string][]).map(([id, label]) =>
+    tabs.replaceChildren(...([['total', 'All-time'], ['week', 'This week'], ['cases', 'Case podiums'], ['leagues', 'Leagues']] as [Tab, string][]).map(([id, label]) =>
       h('button', { role: 'tab', type: 'button', 'aria-selected': id === tab ? 'true' : 'false', onclick: () => { tab = id; draw(); } }, label)));
-    void (tab === 'cases' ? drawCases() : drawList(tab));
+    void (tab === 'cases' ? drawCases() : tab === 'leagues' ? drawLeagues() : drawList(tab));
   };
 
   root.replaceChildren(h('main', { class: 'leaderboard' },

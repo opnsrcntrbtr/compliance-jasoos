@@ -6,6 +6,7 @@ import { isoWeekIST } from '../lib/week.js';
 import { replay, isClean, MAX_STRIKES, type Attempt } from '../lib/shared/engine.js';
 import { isCodename } from '../lib/shared/codename.js';
 import { CASES } from '../lib/shared/cases.js';
+import { currentUser } from '../lib/auth.js';
 
 const RATE_PER_MIN = 10;
 const sum = (xs: unknown) => ((xs as string[]) ?? []).reduce((a, x) => a + Number(x), 0);
@@ -38,6 +39,11 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
     if (st.score !== score) return bad(res, 422, `the case log scores ${st.score}, not ${score}`);
 
     const name = codename;
+    // A codename linked to a LinkedIn account can only be posted to by that account.
+    const sub = await currentUser(req, fetchImpl).catch(() => null);
+    const [owner, userCode] = await pipeline([['GET', `alias:${name}`], sub ? ['HGET', `user:${sub}`, 'codename'] : ['GET', 'none']], fetchImpl);
+    if (owner && owner !== sub) return bad(res, 409, 'that codename belongs to a signed-in detective; pick a new codename in Settings');
+    if (sub && !owner && !userCode) await pipeline([['SET', `alias:${name}`, sub], ['HSET', `user:${sub}`, 'codename', name]], fetchImpl);
     const week = isoWeekIST(now);
     const wkHash = `bestw:${week}:${name}`;
     const [prev, prevWeek] = await pipeline([['HGET', `best:${name}`, c.id], ['HGET', wkHash, c.id]], fetchImpl);

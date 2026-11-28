@@ -398,3 +398,24 @@ a.btn { text-decoration: none; display: inline-block; }
   .pane-tabs .dot { position: absolute; top: 6px; margin-left: 4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--teal-bright); color: var(--desk); font: 800 .7rem/18px var(--sans); }
   .chat { min-height: 60vh; }
 }
+
+/* ================= v0.5: LinkedIn sign-in, leagues, direct post ================= */
+.btn.li-btn { background: #0a66c2; color: #fff; text-decoration: none; display: inline-block; }
+.btn.li-btn:hover { background: #004182; }
+.li-intro ul { padding-left: 18px; }
+.choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.choice { display: grid; justify-items: start; gap: 6px; padding: 16px; border-radius: var(--r); border: 1px solid var(--desk-line); background: #181b20; color: var(--paper); text-align: left; cursor: pointer; }
+.choice:hover, .choice:focus-visible { border-color: var(--saffron-bright); }
+.choice img { border-radius: 50%; }
+.choice-mono { font: 700 1rem var(--mono); color: var(--saffron-bright); }
+.me-card { display: flex; gap: 14px; align-items: center; }
+.me-photo, .avatar { border-radius: 50%; object-fit: cover; }
+.avatar { vertical-align: middle; margin-right: 6px; }
+.li-mark { font: 600 .66rem var(--sans); color: #0a66c2; border: 1px solid #0a66c2; border-radius: 999px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.league-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.league-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #181b20; }
+.league-list .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.field { display: grid; gap: 6px; margin: 14px 0; }
+.share .direct { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 4px; }
+.li-slot { display: contents; }
+@media (max-width: 700px) { .choice-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -126,7 +126,7 @@ function slides(s: ShareInfo): Slide[] {
       let y = wrap(ctx, 'An AI feature broke a real Indian rule.', 72, 330, W - 144, px * 1.12, 3);
       ctx.fillStyle = C.saffronB; ctx.font = `italic 600 ${Math.round(px * 0.62)}px ${SERIF}`;
       y = wrap(ctx, 'Who is accountable?', 72, y + 40, W - 144, px * 0.8, 2);
-      manila(ctx, 72, y + 70, W - 144, 300, -0.015);
+      manila(ctx, 72, y + 70, W - 144, 380, -0.015);
       ctx.fillStyle = C.ink; ctx.font = `700 26px ${MONO}`; ctx.fillText(`CASE FILE ${pad(s.c.number)}`, 120, y + 150);
       const tp = fit(ctx, title, (p) => `700 ${p}px ${SERIF}`, 66, 40, W - 240, 2);
       ctx.font = `700 ${tp}px ${SERIF}`; const y2 = wrap(ctx, title, 120, y + 225, W - 240, tp * 1.1, 2);
@@ -298,9 +298,11 @@ export function sharePanel(s: ShareInfo): HTMLElement {
     try { await navigator.share({ files: [new File([img], `${base}.png`, { type: 'image/png' })], text: postText(s) }); } catch { /* cancelled */ }
   }) : null;
 
+  const direct = h('a', { class: 'btn li-btn small', href: `#/post/${s.c.id}` }, 'Post directly to LinkedIn');
   return h('section', { class: 'share' },
     h('p', { class: 'kicker' }, 'Share your verdict'),
-    h('h2', {}, 'A LinkedIn post in three steps'),
+    h('h2', {}, 'Post it on LinkedIn'),
+    h('div', { class: 'actions direct' }, direct, h('span', { class: 'muted small' }, 'One click with Sign in with LinkedIn, or do it by hand:')),
     h('p', { class: 'muted small' }, `Spoiler-free: it shows how you played (${resultLine(s)}), never who did it or which rule. Everything is drawn on your device.`),
     strip,
     h('ol', { class: 'share-steps' },

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Compliance Detective</title>
+<meta name="description" content="What Compliance Detective stores, why, and how to delete it.">
+<style>
+body{margin:0;background:#14161a;color:#e9e4da;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}h1,h2{font-family:Georgia,serif;line-height:1.2}h2{color:#f0a04b;font-size:1.2rem;margin-top:2em}
+a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{border-bottom:1px solid #2c3038;padding:8px 6px;text-align:left;vertical-align:top}
+.muted{color:#a8a29e}
+</style>
+</head>
+<body><main>
+<p class="muted">Compliance Detective · updated 28 Nov 2026</p>
+<h1>Privacy</h1>
+<p>Compliance Detective is a free learning game by Ian Pinto (<a href="https://ainpm.in">ainpm.in</a>). It is built to collect as little as possible. Questions or deletion requests: use <em>Delete my account</em> in the game, or contact Ian through <a href="https://ainpm.in">ainpm.in</a>.</p>
+
+<h2>Without signing in</h2>
+<table>
+<tr><th>What</th><th>Where</th><th>Why</th></tr>
+<tr><td>Your progress, settings and a generated codename</td><td>Your browser only</td><td>To keep your scores and preferences</td></tr>
+<tr><td>Questions you type to witnesses</td><td>Your device only (on-device AI)</td><td>To voice the witnesses. Never sent to a server.</td></tr>
+<tr><td>Best score per case, under your codename, with the case log needed to check it</td><td>Leaderboard server (Vercel, Upstash Redis in Mumbai)</td><td>To rank scores. You can switch automatic posting off in Settings.</td></tr>
+<tr><td>A per-minute counter keyed by IP address</td><td>Leaderboard server, deleted after 2 minutes</td><td>To stop abuse</td></tr>
+</table>
+
+<h2>If you sign in with LinkedIn (optional)</h2>
+<table>
+<tr><th>What</th><th>Why</th><th>Kept until</th></tr>
+<tr><td>Your LinkedIn member id, name and profile photo (OpenID Connect scopes <code>openid</code>, <code>profile</code>)</td><td>To link your scores across devices and, only if you turn it on, to show your name and photo on leaderboards and in leagues you join</td><td>You delete your account</td></tr>
+<tr><td>A session cookie (random, stored hashed on the server)</td><td>To keep you signed in</td><td>30 days, or sign-out</td></tr>
+<tr><td>Leagues you create or join</td><td>To show league boards to members</td><td>You leave or delete your account</td></tr>
+<tr><td>Only if you allow posting (<code>w_member_social</code>): a LinkedIn access token, encrypted</td><td>To publish a post you composed and pressed Publish on</td><td>Its expiry, sign-out of posting, or deletion</td></tr>
+</table>
+<p>The game never reads your connections, messages, email or feed, and never posts without your click. Your name is not shown anywhere unless you choose to show it. Under India’s Digital Personal Data Protection Act, 2023, you can withdraw consent and erase this data at any time with <em>Delete my account</em>; scores then stay on the leaderboard under your codename only.</p>
+
+<h2>Not used</h2>
+<p>No advertising, no analytics trackers, no selling or sharing of data.</p>
+<p><a href="/">Back to the game</a></p>
+</main></body></html>

@@ -41,6 +41,7 @@ Desktop Chrome 148 or later on Windows, macOS, Linux or Chromebook Plus, 16 GB R
 - **Leaderboard:** best scores post automatically (switch off in Settings). The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays each case log with the game's engine and refuses scores the log does not produce. Boards: all-time, this week (resets Monday 00:00 IST), and a podium per case. That proves a score is possible, not that nobody looked up an answer; hints are self-reported.
 - **Profile and badges:** a profile page with stats and rank history; six badges.
 - **Case of the week:** one featured case each week (rotates Monday, IST) with its own weekly mini-board.
+- **Sign in with LinkedIn (optional):** show your name and photo on boards (opt-in), private leagues by invite link, and one-click posting of the case-file carousel as a LinkedIn document post (asked only when you post). See `public/privacy.html`.
 - **LinkedIn share kit (spoiler-free):** a 6-slide case-file PDF carousel and a portrait image (1080 × 1350), drawn on the device; a Wordle-style result line (🟥 wrong, 🟩 solved, 📌 key cards, 💡 hints); post text with the hook first and no links; and a ready first comment with links to the game, the case study and ainpm.in.
 
 ## Develop

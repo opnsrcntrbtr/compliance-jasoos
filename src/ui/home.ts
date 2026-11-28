@@ -1,6 +1,7 @@
 import { CASES, caseOfWeek } from '../content';
 import { fetchBoard } from '../leaderboard';
 import { unposted } from '../store';
+import { getMe } from '../account';
 import { legacy, loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
 import { rankFor } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
@@ -53,6 +54,7 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
   const reroll = h('button', { class: 'btn ghost small', type: 'button', title: 'Pick another codename' }, 'New codename');
   reroll.addEventListener('click', () => { profile = rerollCodename(); nameEl.textContent = profile.codename; announce(`Your codename is now ${profile.codename}`); });
   const toNext = rank.next ? Math.min(100, Math.round((total / rank.next.at) * 100)) : 100;
+  const liSlot = h('span', { class: 'li-slot' });
   const profileCard = h('section', { class: 'profile', 'aria-label': 'Your detective profile' },
     h('div', { class: 'badge-rank', 'aria-hidden': 'true' }, rank.title.split(' ').map((w) => w[0]).join('')),
     h('div', { class: 'profile-main' },
@@ -66,8 +68,17 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       h('button', { class: 'btn ghost small', type: 'button', onclick: openProfile }, 'Profile'),
       h('button', { class: 'btn ghost small', type: 'button', onclick: openSettings, 'aria-label': 'Settings' }, 'Settings'),
       profile.locked ? null : reroll,
+      liSlot,
     ),
   );
+  void getMe().then((m) => {
+    if (!m.enabled) return;
+    if (!m.signedIn) liSlot.replaceChildren(h('a', { class: 'btn li-btn small', href: '#/account' }, 'Sign in with LinkedIn'));
+    else {
+      liSlot.replaceChildren(h('a', { class: 'btn ghost small', href: '#/account' }, m.display === 'name' ? (m.first ?? 'Account') : 'Account'));
+      if (m.display === 'name' && m.name) nameEl.textContent = `${m.name} · ${profile.codename}`;
+    }
+  });
   const old = legacy(progress);
   const legacyNote = old.length ? h('p', { class: 'callout small' }, `${old.length === 1 ? 'One solve' : `${old.length} solves`} from before the leaderboard can't be posted, because the old version kept no case log for the server to check. Replay ${old.map((id) => CASES.find((c) => c.id === id)?.title).join(', ')} to put ${old.length === 1 ? 'it' : 'them'} on the board.`) : null;
 

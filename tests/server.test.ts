@@ -12,38 +12,10 @@ import sCode from '../server/lib/shared/codename.ts?raw';
 import { CASES } from '../src/content';
 import { newState, discover, accuse, takeHint } from '../src/engine/engine';
 
-// In-memory stand-in for the Upstash REST pipeline, covering only the commands the API uses.
-let kv: Map<string, unknown>;
-const fakeFetch = (async (_url: string, init: { body: string }) => {
-  const cmds = JSON.parse(init.body) as string[][];
-  const out = cmds.map(([op, key, ...a]) => {
-    if (op === 'INCR') { const n = Number(kv.get(key) ?? 0) + 1; kv.set(key, n); return { result: n }; }
-    if (op === 'EXPIRE') return { result: 1 };
-    if (op.startsWith('H')) {
-      const h = (kv.get(key) as Map<string, string>) ?? new Map<string, string>();
-      if (op === 'HGET') return { result: h.get(a[0]) ?? null };
-      if (op === 'HSET') { h.set(a[0], a[1]); kv.set(key, h); return { result: 1 }; }
-      if (op === 'HVALS') return { result: [...h.values()] };
-      if (op === 'HGETALL') return { result: [...h.entries()].flat() };
-    }
-    if (op.startsWith('S')) {
-      const st = (kv.get(key) as Set<string>) ?? new Set<string>();
-      if (op === 'SADD') { a.forEach((m) => st.add(m)); kv.set(key, st); return { result: 1 }; }
-      if (op === 'SMISMEMBER') return { result: a.map((m) => (st.has(m) ? 1 : 0)) };
-      if (op === 'SCARD') return { result: st.size };
-      if (op === 'SMEMBERS') return { result: [...st] };
-    }
-    const z = (kv.get(key) as Map<string, number>) ?? new Map<string, number>();
-    const sorted = () => [...z.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
-    if (op === 'ZADD') { const gt = a[0] === 'GT'; const [sc, m] = gt ? [a[1], a[2]] : [a[0], a[1]]; if (!gt || !z.has(m) || Number(sc) > z.get(m)!) z.set(m, Number(sc)); kv.set(key, z); return { result: 1 }; }
-    if (op === 'ZREVRANK') { const i = sorted().findIndex(([m]) => m === a[0]); return { result: i < 0 ? null : i }; }
-    if (op === 'ZSCORE') return { result: z.has(a[0]) ? String(z.get(a[0])) : null };
-    if (op === 'ZCARD') return { result: z.size };
-    if (op === 'ZRANGE') return { result: sorted().slice(Number(a[0]), Number(a[1]) + 1).flatMap(([m, s]) => [m, String(s)]) };
-    return { error: `unsupported ${op}` };
-  });
-  return new Response(JSON.stringify(out), { status: 200 });
-}) as unknown as typeof fetch;
+import { kv as store, resetKv, redisReply } from './fake-redis';
+let kv: Map<string, unknown> = store;
+const fakeFetch = (async (_url: string, init: { body: string }) => new Response(JSON.stringify(redisReply(JSON.parse(init.body))), { status: 200 })) as unknown as typeof fetch;
+void kv;
 
 function mockRes() {
   const r = { code: 0, body: undefined as unknown, headers: {} as Record<string, string>,
@@ -59,7 +31,7 @@ function playPerfect(i: number) {
 }
 const post = async (body: unknown, ip = '1.2.3.4') => { const res = mockRes(); await score({ method: 'POST', headers: { origin: 'https://play.ainpm.in', 'x-forwarded-for': ip }, body }, res, fakeFetch); return res; };
 
-beforeEach(() => { kv = new Map(); env.KV_REST_API_URL = 'https://fake.upstash.io'; env.KV_REST_API_TOKEN = 't'; });
+beforeEach(() => { resetKv(); kv = store; env.KV_REST_API_URL = 'https://fake.upstash.io'; env.KV_REST_API_TOKEN = 't'; });
 
 describe('leaderboard API', () => {
   test('accepts a real log and ranks it', async () => {
@@ -132,7 +104,7 @@ describe('leaderboard API', () => {
 
 describe('case of the week', () => {
   test('weekly per-case board records this week only', async () => {
-    kv = new Map(); env.KV_REST_API_URL = 'https://fake.upstash.io'; env.KV_REST_API_TOKEN = 't';
+    resetKv(); env.KV_REST_API_URL = 'https://fake.upstash.io'; env.KV_REST_API_TOKEN = 't';
     await post({ v: 1, codename: 'Brass Owl 77', ...playPerfect(2) });
     const res = mockRes();
     await board({ method: 'GET', headers: {}, query: { board: 'week', case: CASES[2].id } }, res, fakeFetch);

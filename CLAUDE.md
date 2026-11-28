@@ -11,6 +11,7 @@ A noir investigation game for aspiring AI product managers. Each case is an AI f
 5. **Fictional firms and people, with coined names.** Every person's first and last name and every firm name is invented: not a name that is common anywhere, and not a real entity. Check firm names against SEBI and RBI registers and a web search before publishing a new case.
 
 6. **One scoring engine.** `src/engine/engine.ts` scores the game; `server/lib/shared/` is a generated copy (`npm run sync:server`, run by `build`). Never edit the copy; a test fails if it drifts.
+8. **LinkedIn is optional and minimal.** Sign-in asks only for `openid profile`; posting (`w_member_social`) is asked at the moment of posting, and nothing posts without the player pressing Publish. Names show only after opt-in. Tokens are encrypted; sessions are stored hashed; Delete my account erases name, photo, tokens and league memberships. The Connections API is partner-only, so leagues use invite links. Keep `public/privacy.html` true.
 7. **Codenames only from word lists.** `src/engine/codename.ts`; the server rejects anything else.
 
 ## Layout
