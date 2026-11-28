@@ -3,5 +3,8 @@
   "private": true,
   "version": "0.2.0",
   "description": "Leaderboard API for Compliance Detective: replays each submitted case log with the game's own engine.",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module"
 }

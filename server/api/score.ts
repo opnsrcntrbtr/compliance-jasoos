@@ -1,10 +1,10 @@
 // POST /api/score: replay a finished case with the game's own engine and, if the score checks out,
 // record the best score per codename per case and the codename's total.
-import { cors, clientIp, type Req, type Res } from '../lib/http';
-import { pipeline } from '../lib/redis';
-import { replay, MAX_STRIKES, type Attempt } from '../lib/shared/engine';
-import { isCodename } from '../lib/shared/codename';
-import { CASES } from '../lib/shared/cases';
+import { cors, clientIp, type Req, type Res } from '../lib/http.js';
+import { pipeline } from '../lib/redis.js';
+import { replay, MAX_STRIKES, type Attempt } from '../lib/shared/engine.js';
+import { isCodename } from '../lib/shared/codename.js';
+import { CASES } from '../lib/shared/cases.js';
 
 const RATE_PER_MIN = 10;
 

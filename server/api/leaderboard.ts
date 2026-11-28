@@ -1,7 +1,7 @@
 // GET /api/leaderboard?board=total|<caseId>&limit=50: top scores, codenames only.
-import { cors, one, type Req, type Res } from '../lib/http';
-import { pipeline } from '../lib/redis';
-import { CASES } from '../lib/shared/cases';
+import { cors, one, type Req, type Res } from '../lib/http.js';
+import { pipeline } from '../lib/redis.js';
+import { CASES } from '../lib/shared/cases.js';
 
 export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch): Promise<void> {
   if (cors(req, res)) return;
