@@ -49,7 +49,7 @@ export async function joinLeague(id: string): Promise<void> { await call('/api/l
 export async function leaveLeague(id: string): Promise<void> { await call('/api/leagues', { method: 'POST', body: JSON.stringify({ action: 'leave', id }) }); cache = null; }
 export const leagueLink = (id: string): string => `https://play.ainpm.in/#/league/${id}`;
 
-export interface PostResult { ok: boolean; url?: string; commented?: boolean; error?: string; reauth?: boolean }
+export interface PostResult { ok: boolean; url?: string; commented?: boolean; processing?: boolean; error?: string; reauth?: boolean }
 export async function postToLinkedIn(caseId: string, pdf: Blob, commentary: string, comment: string): Promise<PostResult> {
   const bytes = new Uint8Array(await pdf.arrayBuffer());
   let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

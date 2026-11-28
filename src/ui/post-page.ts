@@ -41,11 +41,12 @@ export async function renderPost(root: HTMLElement, caseId: string, onExit: () =
   const publish = h('button', { class: 'btn li-btn', type: 'button' }, 'Publish to my LinkedIn');
   publish.addEventListener('click', async () => {
     if (!pdf) { status.textContent = 'Still drawing the case file…'; return; }
-    publish.disabled = true; status.textContent = 'Uploading your case file to LinkedIn…';
+    publish.disabled = true; status.textContent = 'Uploading your case file to LinkedIn. This takes up to half a minute while LinkedIn processes the carousel…';
     const res = await postToLinkedIn(caseId, pdf, text.value, comment.value);
     if (res.ok && res.url) {
       fill(main, back, h('p', { class: 'kicker' }, 'Posted'), h('h1', {}, 'Your case file is on LinkedIn'),
         h('p', {}, res.commented ? 'The links were added as the first comment.' : 'Add the links as the first comment (copied below), since LinkedIn did not accept the comment from the game.'),
+        res.processing ? h('p', { class: 'muted small' }, 'LinkedIn is still processing the carousel. If the post says “not found”, give it a minute and refresh.') : null,
         res.commented ? null : h('textarea', { class: 'share-text', readonly: true, rows: 3 }, firstComment()),
         h('div', { class: 'actions' }, h('a', { class: 'btn', href: res.url, target: '_blank', rel: 'noopener' }, 'View your post')));
       announce('Posted to LinkedIn');

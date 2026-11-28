@@ -19,6 +19,9 @@ const ORIGIN = 'https://play.ainpm.in';
 let li: { url: string; method: string; body?: unknown; headers?: Record<string, string> }[] = [];
 let tokenScope = 'openid profile';
 let postStatus = 201;
+let docStates: string[] = []; // successive GET /rest/documents/{urn} statuses; empty means AVAILABLE
+let commentFails = 0; // how many comment attempts fail before one succeeds
+const noSleep = async () => undefined;
 const fake = (async (url: string, init: RequestInit = {}) => {
   const u = String(url);
   if (u.startsWith('https://fake.upstash.io')) return new Response(JSON.stringify(redisReply(JSON.parse(String(init.body)))), { status: 200 });
@@ -28,7 +31,8 @@ const fake = (async (url: string, init: RequestInit = {}) => {
   if (u.includes('/rest/documents?action=initializeUpload')) return new Response(JSON.stringify({ value: { uploadUrl: 'https://upload.linkedin.test/u1', document: 'urn:li:document:D1' } }), { status: 200 });
   if (u.startsWith('https://upload.linkedin.test')) return new Response('', { status: 201 });
   if (u.endsWith('/rest/posts')) return new Response('', { status: postStatus, headers: { 'x-restli-id': 'urn:li:share:P1' } });
-  if (u.includes('/socialActions/')) return new Response('{}', { status: 201 });
+  if (u.includes('/rest/documents/')) return new Response(JSON.stringify({ status: docStates.shift() ?? 'AVAILABLE' }), { status: 200 });
+  if (u.includes('/socialActions/')) return commentFails-- > 0 ? new Response('{}', { status: 404 }) : new Response('{}', { status: 201 });
   return new Response('not found', { status: 404 });
 }) as unknown as typeof fetch;
 
@@ -169,27 +173,42 @@ describe('direct posting', () => {
   const pdf = btoa('%PDF-1.4\n...fake...');
   test('uploads the document, publishes the post as the member, then comments the links', async () => {
     const cookie = await signIn('post');
-    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'Hook line', comment: 'Links' } }), r, fake);
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'Hook line', comment: 'Links' } }), r, fake, noSleep);
     expect(r.body).toMatchObject({ ok: true, urn: 'urn:li:share:P1', url: 'https://www.linkedin.com/feed/update/urn:li:share:P1/', commented: true });
     const p = li.find((x) => x.url.endsWith('/rest/posts'))!;
     const sent = JSON.parse(String(p.body));
     expect(sent).toMatchObject({ author: 'urn:li:person:abc123', visibility: 'PUBLIC', content: { media: { id: 'urn:li:document:D1' } } });
     expect(p.headers!['LinkedIn-Version']).toMatch(/^\d{6}$/);
   });
+  test('waits for LinkedIn to finish processing the PDF before posting, and retries the first comment', async () => {
+    const cookie = await signIn('post');
+    li = []; docStates = ['PROCESSING', 'PROCESSING', 'AVAILABLE']; commentFails = 2;
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'Hook', comment: 'Links' } }), r, fake, noSleep);
+    expect(r.body).toMatchObject({ ok: true, commented: true, processing: false });
+    const order = li.map((x) => (x.url.includes('/rest/documents/') ? 'status' : x.url.endsWith('/rest/posts') ? 'post' : x.url.includes('/socialActions/') ? 'comment' : 'other')).filter((x) => x !== 'other');
+    expect(order).toEqual(['status', 'status', 'status', 'post', 'comment', 'comment', 'comment']);
+  });
+  test('a PDF LinkedIn cannot process is reported, not posted', async () => {
+    const cookie = await signIn('post');
+    li = []; docStates = ['PROCESSING_FAILED'];
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'Hook' } }), r, fake, noSleep);
+    expect(r.code).toBe(502);
+    expect(li.some((x) => x.url.endsWith('/rest/posts'))).toBe(false);
+  });
   test('without posting consent it asks to re-authorise', async () => {
     const cookie = await signIn('basic');
-    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'x' } }), r, fake);
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'x' } }), r, fake, noSleep);
     expect(r.body).toMatchObject({ reauth: true });
   });
   test('non-PDF uploads are refused', async () => {
     const cookie = await signIn('post');
-    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf: btoa('<html>'), commentary: 'x' } }), r, fake);
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf: btoa('<html>'), commentary: 'x' } }), r, fake, noSleep);
     expect(r.code).toBe(400);
   });
   test('an expired LinkedIn token drops posting permission and asks to sign in again', async () => {
     const cookie = await signIn('post');
     postStatus = 401;
-    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'x' } }), r, fake);
+    const r = mockRes(); await post(req('POST', { cookie, body: { caseId: CASES[0].id, pdf, commentary: 'x' } }), r, fake, noSleep);
     expect(r.body).toMatchObject({ reauth: true });
     expect(kv.has('litok:abc123')).toBe(false);
   });

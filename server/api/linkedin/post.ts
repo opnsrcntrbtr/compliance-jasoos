@@ -1,10 +1,10 @@
 // POST /api/linkedin/post {caseId, pdf (base64), commentary, comment}
 // Publishes the case-file carousel as a LinkedIn document post on the signed-in member's profile,
-// then adds the links as the first comment. Needs the member's w_member_social consent.
+// waits for LinkedIn to finish processing the PDF, then adds the links as the first comment. Needs the member's w_member_social consent.
 import { body, cors, sameSiteWrite, type Req, type Res } from '../../lib/http.js';
 import { pipeline } from '../../lib/redis.js';
 import { currentUser, decrypt, linkedInConfig } from '../../lib/auth.js';
-import { addComment, LinkedInError, postDocument, postUrl } from '../../lib/linkedin.js';
+import { addComment, LinkedInError, postDocument, postUrl, type Sleep } from '../../lib/linkedin.js';
 import { CASES } from '../../lib/shared/cases.js';
 
 const MAX_PDF = 3_500_000, PER_DAY = 5;
@@ -15,7 +15,7 @@ function fromB64(s: string): Uint8Array {
   return out;
 }
 
-export async function handle(req: Req, res: Res, f: typeof fetch = fetch): Promise<void> {
+export async function handle(req: Req, res: Res, f: typeof fetch = fetch, sleep?: Sleep): Promise<void> {
   if (cors(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST' || !sameSiteWrite(req)) { res.status(405).json({ error: 'POST from the game only' }); return; }
@@ -43,9 +43,9 @@ export async function handle(req: Req, res: Res, f: typeof fetch = fetch): Promi
     if (Number(n) > PER_DAY) { res.status(429).json({ error: `up to ${PER_DAY} posts a day from the game` }); return; }
 
     const title = `Compliance Detective · Case ${String(c.number).padStart(2, '0')}: ${c.title}`;
-    const urn = await postDocument(cfg, token, sub, pdf, title, commentary, f);
-    const commented = comment.trim() ? await addComment(cfg, token, sub, urn, comment, f) : false;
-    res.status(200).json({ ok: true, urn, url: postUrl(urn), commented });
+    const { urn, ready } = await postDocument(cfg, token, sub, pdf, title, commentary, f, sleep);
+    const commented = comment.trim() ? await addComment(cfg, token, sub, urn, comment, f, sleep) : false;
+    res.status(200).json({ ok: true, urn, url: postUrl(urn), commented, processing: !ready });
   } catch (e) {
     if (e instanceof LinkedInError && e.status === 401) {
       const sub = await currentUser(req, f).catch(() => null);
