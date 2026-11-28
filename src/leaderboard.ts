@@ -55,9 +55,9 @@ export async function postPending(): Promise<number> {
   return n;
 }
 
-export async function fetchBoard(board: string, limit = 50, me?: string): Promise<Board> {
+export async function fetchBoard(board: string, limit = 50, me?: string, weekCase?: string): Promise<Board> {
   try {
-    return await call<Board>(`/api/leaderboard?board=${encodeURIComponent(board)}&limit=${limit}${me ? `&me=${encodeURIComponent(me)}` : ''}`);
+    return await call<Board>(`/api/leaderboard?board=${encodeURIComponent(board)}&limit=${limit}${me ? `&me=${encodeURIComponent(me)}` : ''}${weekCase ? `&case=${encodeURIComponent(weekCase)}` : ''}`);
   } catch (e) {
     return { board, week: '', count: 0, rows: [], me: null, around: [], error: (e as Error).message };
   }

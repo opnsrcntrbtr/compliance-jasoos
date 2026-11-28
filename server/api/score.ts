@@ -45,7 +45,7 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
     const improvedWeek = prevWeek === null || prevWeek === undefined || st.score > Number(prevWeek);
     const cmds: (string | number)[][] = [];
     if (improved) cmds.push(['HSET', `best:${name}`, c.id, st.score], ['ZADD', `lb:${c.id}`, 'GT', st.score, name]);
-    if (improvedWeek) cmds.push(['HSET', wkHash, c.id, st.score], ['EXPIRE', wkHash, 20 * 86400]);
+    if (improvedWeek) cmds.push(['HSET', wkHash, c.id, st.score], ['EXPIRE', wkHash, 20 * 86400], ['ZADD', `lb:week:${week}:${c.id}`, 'GT', st.score, name], ['EXPIRE', `lb:week:${week}:${c.id}`, 40 * 86400]);
     if (isClean(st)) cmds.push(['SADD', `clean:${c.id}`, name], ['SADD', `cleanby:${name}`, c.id]);
     cmds.push(['HVALS', `best:${name}`], ['HVALS', wkHash], ['ZREVRANK', `lb:${c.id}`, name]);
     const out = await pipeline(cmds, fetchImpl);

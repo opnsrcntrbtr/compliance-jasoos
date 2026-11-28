@@ -24,9 +24,14 @@ export function startTutorial(root: HTMLElement): void {
   const done = () => { savePrefs({ tutorialDone: true }); layer.remove(); window.removeEventListener('resize', place); document.removeEventListener('keydown', onKey); };
   const place = () => {
     const el = root.querySelector<HTMLElement>(STEPS[i].sel);
-    if (!el) return;
+    const r = el?.getBoundingClientRect();
+    if (!el || !r || r.width === 0) { // hidden on phones (one pane at a time): centre the card instead
+      ring.style.display = 'none';
+      Object.assign(card.style, { top: `${Math.max(12, innerHeight / 2 - 110)}px`, left: `${Math.max(12, innerWidth / 2 - 160)}px` });
+      return;
+    }
+    ring.style.display = '';
     el.scrollIntoView({ block: 'nearest' });
-    const r = el.getBoundingClientRect();
     Object.assign(ring.style, { top: `${r.top - 6}px`, left: `${r.left - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
     const below = r.bottom + 200 < innerHeight;
     const top = below ? r.bottom + 14 : Math.max(12, r.top - 190);

@@ -1,4 +1,5 @@
-// GET /api/leaderboard?board=total|week|<caseId>&limit=50&me=<codename>
+// GET /api/leaderboard?board=total|week|<caseId>&case=<caseId>&limit=50&me=<codename>
+// board=week&case=<id> is that case's board for this week (used for the case of the week).
 // Top scores (codenames only), the caller's own rank, and the rows around it when it is outside the top.
 import { cors, one, type Req, type Res } from '../lib/http.js';
 import { pipeline } from '../lib/redis.js';
@@ -23,7 +24,10 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
   const limit = Math.min(100, Math.max(1, Number(one(req.query?.limit)) || 50));
   const me = one(req.query?.me);
   const week = isoWeekIST(now);
-  const key = board === 'week' ? `lb:week:${week}` : `lb:${board}`;
+  const weekCase = one(req.query?.case);
+  if (weekCase && (board !== 'week' || !CASES.some((c) => c.id === weekCase))) { res.status(400).json({ error: 'unknown case' }); return; }
+  const key = board === 'week' ? (weekCase ? `lb:week:${week}:${weekCase}` : `lb:week:${week}`) : `lb:${board}`;
+  const perCase = isCase || !!weekCase;
   try {
     const cmds: (string | number)[][] = [['ZRANGE', key, 0, limit - 1, 'REV', 'WITHSCORES'], ['ZCARD', key]];
     if (isCodename(me)) cmds.push(['ZREVRANK', key, me], ['ZSCORE', key, me]);
@@ -44,8 +48,8 @@ export async function handle(req: Req, res: Res, fetchImpl: typeof fetch = fetch
     // Clean-solve marks: per case, whether the solve was clean; overall, how many clean solves.
     const all = [...rows, ...around];
     if (all.length) {
-      const flags = isCase
-        ? await pipeline([['SMISMEMBER', `clean:${board}`, ...all.map((x) => x.codename)]], fetchImpl).then(([f]) => (f as number[]) ?? [])
+      const flags = perCase
+        ? await pipeline([['SMISMEMBER', `clean:${weekCase || board}`, ...all.map((x) => x.codename)]], fetchImpl).then(([f]) => (f as number[]) ?? [])
         : await pipeline(all.map((x) => ['SCARD', `cleanby:${x.codename}`]), fetchImpl).then((f) => f as number[]);
       all.forEach((x, i) => { x.clean = Number(flags[i] ?? 0); });
     }

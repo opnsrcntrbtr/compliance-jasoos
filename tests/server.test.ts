@@ -129,3 +129,16 @@ describe('leaderboard API', () => {
     expect(isoWeekIST(new Date('2026-11-29T18:31:00Z'))).toBe('2026-W49'); // Mon 00:01 IST
   });
 });
+
+describe('case of the week', () => {
+  test('weekly per-case board records this week only', async () => {
+    kv = new Map(); env.KV_REST_API_URL = 'https://fake.upstash.io'; env.KV_REST_API_TOKEN = 't';
+    await post({ v: 1, codename: 'Brass Owl 77', ...playPerfect(2) });
+    const res = mockRes();
+    await board({ method: 'GET', headers: {}, query: { board: 'week', case: CASES[2].id } }, res, fakeFetch);
+    expect(res.body).toMatchObject({ rows: [{ codename: 'Brass Owl 77', score: 110, clean: 1 }] });
+    const bad = mockRes();
+    await board({ method: 'GET', headers: {}, query: { board: 'total', case: CASES[2].id } }, bad, fakeFetch);
+    expect(bad.code).toBe(400);
+  });
+});

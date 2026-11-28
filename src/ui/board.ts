@@ -1,4 +1,4 @@
-import { CASES } from '../content';
+import { CASES, caseOfWeek } from '../content';
 import { fetchBoard, API, type Board, type BoardRow } from '../leaderboard';
 import { loadProfile } from '../store';
 import { rankFor } from '../engine/codename';
@@ -43,11 +43,18 @@ export async function renderBoard(root: HTMLElement, onExit: () => void, onProfi
     const label = board === 'week' ? 'this week' : 'all-time';
     if (b.error) { body.replaceChildren(h('p', { class: 'feedback bad' }, `The leaderboard is not reachable right now (${b.error}). Your scores are safe on this device and will post later.`)); youCard.replaceChildren(); return; }
     drawYou(b, label);
-    if (!b.rows.length) { body.replaceChildren(h('p', { class: 'muted' }, board === 'week' ? `No scores yet this week (${b.week}). Be the first.` : 'No scores yet. Solve a case to open the ledger.')); return; }
+    if (!b.rows.length && board !== 'week') { body.replaceChildren(h('p', { class: 'muted' }, 'No scores yet. Solve a case to open the ledger.')); return; }
     const showAround = b.around.length > 0;
-    fill(body,
+    let cowBox: HTMLElement | null = null;
+    if (board === 'week') {
+      const cow = caseOfWeek();
+      const cb = await fetchBoard('week', 5, me, cow.id);
+      cowBox = h('section', { class: 'cow-board' }, h('p', { class: 'kicker' }, `★ Case of the week · ${cow.title}`),
+        cb.rows.length ? h('ol', { class: 'ledger' }, ...cb.rows.map((r) => row(r, false))) : h('p', { class: 'muted small' }, 'No solves on the featured case yet this week.'));
+    }
+    fill(body, cowBox,
       board === 'week' ? h('p', { class: 'muted small' }, `Week ${b.week}: best score per case this week, summed. Resets Monday 00:00 IST.`) : h('p', { class: 'muted small' }, 'Best score per case, summed across all cases.'),
-      h('ol', { class: 'ledger' }, ...b.rows.map((r) => row(r, true))),
+      b.rows.length ? h('ol', { class: 'ledger' }, ...b.rows.map((r) => row(r, true))) : h('p', { class: 'muted' }, `No scores yet this week (${b.week}). Be the first.`),
       showAround ? h('p', { class: 'gap muted small', 'aria-hidden': 'true' }, '⋯') : null,
       showAround ? h('ol', { class: 'ledger' }, ...b.around.map((r) => row(r, true))) : null,
     );

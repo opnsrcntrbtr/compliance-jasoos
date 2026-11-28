@@ -172,6 +172,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       const note = bubble('found', `New evidence: ${fresh.map((id) => factById(c, id)!.title).join(', ')}`);
       t.push(note); if (w.id === current.id) log.append(note);
       drawCards(fresh); announce(`New evidence found: ${fresh.length}`);
+      if (pane !== 'board') { unseen += fresh.length; drawPanes(); }
     }
     log.scrollTop = log.scrollHeight;
     busy = false; send.disabled = false; input.value = ''; input.focus();
@@ -207,11 +208,20 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     voices.forEach((x) => x.destroy());
     renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule);
   });
+  // ---------- phone layout: one pane at a time, switched from a bottom tab bar ----------
+  const paneTabs = h('nav', { class: 'pane-tabs', 'aria-label': 'Case sections' });
+  let pane: 'rail' | 'board' | 'chat' = 'chat';
+  let unseen = 0;
+  const drawPanes = () => {
+    screen.dataset.pane = pane;
+    paneTabs.replaceChildren(...([['rail', 'Case file'], ['board', 'Evidence'], ['chat', 'Witnesses']] as const).map(([id, label]) =>
+      h('button', { type: 'button', 'aria-pressed': pane === id ? 'true' : 'false', onclick: () => { pane = id; if (id === 'board') unseen = 0; drawPanes(); window.scrollTo(0, 0); } },
+        label, id === 'board' && unseen ? h('span', { class: 'dot', 'aria-label': `${unseen} new` }, String(unseen)) : null)));
+  };
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
     h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);
 
-  root.replaceChildren(
-    h('div', { class: 'case-screen' },
+  const screen = h('div', { class: 'case-screen' },
       h('header', { class: 'case-head' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
@@ -219,8 +229,10 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       ),
       h('div', { class: 'case-grid' }, rail, board, chat),
       accuseBar,
-    ),
+      paneTabs,
   );
+  root.replaceChildren(screen);
+  drawPanes();
   drawCards(); drawWitness(); drawAccuse();
   if (!loadPrefs().tutorialDone) startTutorial(root);
 }

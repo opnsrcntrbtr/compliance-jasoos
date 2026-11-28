@@ -11,3 +11,7 @@ import c7 from '../cases/07-autopilot-strategy.json';
 export const RULES: Rule[] = rulesJson as Rule[];
 export const CASES: Case[] = ([c1, c2, c3, c4, c5, c6, c7] as Case[]).sort((a, b) => a.number - b.number);
 export const ruleById = (id: string) => RULES.find((r) => r.id === id);
+
+import { caseOfWeekIndex, isoWeekIST } from './engine/week';
+/** This week's featured case (rotates every Monday, India time). */
+export const caseOfWeek = (now: Date = new Date()): Case => CASES[caseOfWeekIndex(isoWeekIST(now), CASES.length)];

@@ -87,7 +87,7 @@ const SPOTS: Record<number, { x: number; y: number; district: string }> = {
 };
 const LOCKED = { x: 95, y: 370, district: 'Harbour Wards', label: 'Insurance cases: in review' };
 
-export function cityMap(cases: Case[], progress: Progress, open: (id: string) => void): SVGSVGElement {
+export function cityMap(cases: Case[], progress: Progress, open: (id: string) => void, featured?: string): SVGSVGElement {
   const svg = s('svg', { viewBox: '0 0 800 440', class: 'city', role: 'group', 'aria-label': 'City map of case files' });
   svg.append(
     s('rect', { x: 0, y: 0, width: 800, height: 440, class: 'c-night' }),
@@ -117,12 +117,13 @@ export function cityMap(cases: Case[], progress: Progress, open: (id: string) =>
       const lit = state === 'open' ? (seed(`${c.id}${r}${k}`) % 3 !== 0) : state === 'solved' ? false : (r + k) % 3 === 0;
       windows.push(s('rect', { x: -26 + k * 14, y: -30 + r * 13, width: 8, height: 7, class: lit ? 'c-win lit' : 'c-win' }));
     }
-    const g = s('g', { class: `c-spot ${state}`, transform: `translate(${sp.x} ${sp.y})`, tabindex: 0, role: 'button', 'aria-label': `Case ${c.number}: ${c.title}, ${sp.district}. ${state === 'solved' ? `Solved, ${p!.score} points` : state === 'closed' ? 'Closed unsolved' : 'Open'}` },
+    const g = s('g', { class: `c-spot ${state}`, transform: `translate(${sp.x} ${sp.y})`, tabindex: 0, role: 'button', 'aria-label': `Case ${c.number}: ${c.title}, ${sp.district}.${c.id === featured ? ' Case of the week.' : ''} ${state === 'solved' ? `Solved, ${p!.score} points` : state === 'closed' ? 'Closed unsolved' : 'Open'}` },
       s('rect', { x: -34, y: -38, width: 68, height: 48, rx: 4, class: 'c-bldg' }),
       ...windows,
       s('circle', { cx: 30, cy: -38, r: 11, class: 'c-badge' }),
       s('text', { x: 30, y: -34, class: 'c-num' }, String(c.number)),
       state === 'solved' ? s('text', { x: 0, y: -8, class: 'c-stamp', transform: 'rotate(-12)' }, 'SOLVED') : null,
+      c.id === featured ? s('g', { class: 'c-cow' }, s('rect', { x: -40, y: -64, width: 80, height: 20, rx: 10 }), s('text', { x: 0, y: -50 }, '★ THIS WEEK')) : null,
       s('text', { x: 0, y: 28, class: 'c-label' }, c.title.replace(/^The /, '')),
       s('text', { x: 0, y: 42, class: 'c-sub' }, sp.district),
     );

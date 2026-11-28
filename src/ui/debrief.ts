@@ -56,7 +56,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   manual.addEventListener('click', doPost);
   const rankLine = h('p', { class: 'muted small' }, `${rank.title} · ${total} points overall${rank.next ? ` · ${rank.next.at - total} to ${rank.next.title}` : ''}`);
   const thisBest = solved && saved && saved.score === state.score;
-  const makeShare = (boardRank?: number) => sharePanel({ c, score: state.score, codename: profile.codename, rankTitle: rank.title, boardRank, badges: BADGES.filter((x) => earned.has(x.id)).map((x) => x.title), clean: state.strikes === 0 && state.hints === 0 });
+  const makeShare = (boardRank?: number) => sharePanel({ c, score: state.score, codename: profile.codename, rankTitle: rank.title, boardRank, badges: BADGES.filter((x) => earned.has(x.id)).map((x) => x.title), clean: state.strikes === 0 && state.hints === 0, attempts: state.attempts, hints: state.hints, asked: state.asked, keyPinned: lastProof.filter((id) => c.solution.proof.includes(id)).length, keyTotal: c.solution.proof.length });
   const shareSlot = solved ? h('div', {}, makeShare()) : null;
 
   const scoreBox = solved ? h('section', { class: 'score-box' },

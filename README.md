@@ -39,7 +39,9 @@ Desktop Chrome 148 or later on Windows, macOS, Linux or Chromebook Plus, 16 GB R
 - **Clean solve:** no wrong accusations and no hints. Clean solves drive streaks and badges.
 - **Codenames:** generated from word lists (for example *Saffron Heron 42*); reroll until your first score posts.
 - **Leaderboard:** best scores post automatically (switch off in Settings). The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays each case log with the game's engine and refuses scores the log does not produce. Boards: all-time, this week (resets Monday 00:00 IST), and a podium per case. That proves a score is possible, not that nobody looked up an answer; hints are self-reported.
-- **Profile, badges, share card:** a profile page with stats and rank history; six badges; a LinkedIn share image drawn on the device with post text linking to the game, the case study and ainpm.in.
+- **Profile and badges:** a profile page with stats and rank history; six badges.
+- **Case of the week:** one featured case each week (rotates Monday, IST) with its own weekly mini-board.
+- **LinkedIn share kit (spoiler-free):** a 6-slide case-file PDF carousel and a portrait image (1080 × 1350), drawn on the device; a Wordle-style result line (🟥 wrong, 🟩 solved, 📌 key cards, 💡 hints); post text with the hook first and no links; and a ready first comment with links to the game, the case study and ainpm.in.
 
 ## Develop
 

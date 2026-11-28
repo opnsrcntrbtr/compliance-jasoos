@@ -1,4 +1,6 @@
-import { CASES } from '../content';
+import { CASES, caseOfWeek } from '../content';
+import { fetchBoard } from '../leaderboard';
+import { unposted } from '../store';
 import { legacy, loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
 import { rankFor } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
@@ -69,6 +71,38 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
   const old = legacy(progress);
   const legacyNote = old.length ? h('p', { class: 'callout small' }, `${old.length === 1 ? 'One solve' : `${old.length} solves`} from before the leaderboard can't be posted, because the old version kept no case log for the server to check. Replay ${old.map((id) => CASES.find((c) => c.id === id)?.title).join(', ')} to put ${old.length === 1 ? 'it' : 'them'} on the board.`) : null;
 
+  // ---------- continue hero + case of the week ----------
+  const cow = caseOfWeek();
+  const next = CASES.find((c) => !progress[c.id]?.solved);
+  const waiting = unposted(progress).length;
+  const returning = Object.keys(progress).length > 0;
+  const cowTop = h('ol', { class: 'cow-top', 'aria-label': 'This week on the featured case' }, h('li', { class: 'muted small' }, 'Loading this week\u2019s top detectives…'));
+  void fetchBoard('week', 3, profile.codename, cow.id).then((b) => {
+    if (b.error) { cowTop.replaceChildren(h('li', { class: 'muted small' }, 'Weekly board not reachable right now.')); return; }
+    cowTop.replaceChildren(...(b.rows.length ? b.rows.map((r) => h('li', { class: r.codename === profile.codename ? 'me' : '' }, h('span', {}, `#${r.rank} ${r.codename}`), h('span', { class: 'pts' }, `${r.score}${r.clean ? ' ✦' : ''}`))) : [h('li', { class: 'muted small' }, 'Nobody has solved it this week. Take the top spot.')]),
+      ...(b.me && b.me.rank > 3 ? [h('li', { class: 'me' }, h('span', {}, `#${b.me.rank} you`), h('span', { class: 'pts' }, `${b.me.score}`))] : []));
+  });
+  const cowSolved = progress[cow.id]?.solved;
+  const hero = h('section', { class: 'hero-grid' },
+    h('article', { class: 'continue-card' },
+      h('p', { class: 'kicker' }, returning ? 'Pick up where you left off' : 'Start here'),
+      next ? h('h2', {}, next.title) : h('h2', {}, 'Every case solved'),
+      next ? h('p', { class: 'muted' }, next.tagline) : h('p', { class: 'muted' }, 'Chase 110 on each case, or a clean streak.'),
+      h('div', { class: 'actions' },
+        next ? h('button', { class: 'btn', type: 'button', onclick: () => open(next.id) }, returning ? `Continue: Case ${String(next.number).padStart(2, '0')} →` : 'Open Case 01 →') : h('button', { class: 'btn', type: 'button', onclick: openProfile }, 'See your profile'),
+      ),
+      waiting ? h('p', { class: 'small post-wait' }, `${waiting} best score${waiting === 1 ? '' : 's'} waiting to post. Retrying now.`) : null,
+    ),
+    h('article', { class: 'cow-card' },
+      h('p', { class: 'kicker' }, '★ Case of the week'),
+      h('h2', {}, cow.title),
+      h('p', { class: 'muted small' }, `${cow.tagline} Rotates every Monday (IST).`),
+      cowTop,
+      h('div', { class: 'actions' }, h('button', { class: cowSolved ? 'btn ghost small' : 'btn small', type: 'button', onclick: () => open(cow.id) }, cowSolved ? 'Beat your score' : 'Take the case'),
+        h('button', { class: 'btn ghost small', type: 'button', onclick: openBoard }, 'Weekly board')),
+    ),
+  );
+
   root.replaceChildren(
     h('main', { class: 'home' },
       h('header', { class: 'home-head' },
@@ -79,16 +113,17 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         (avail === 'downloadable' || avail === 'downloading') ? h('div', { class: 'wake' }, wake, bar) : null,
         avail === 'available' ? toggle : null,
       ),
+      hero,
       profileCard,
       legacyNote,
       h('section', { 'aria-labelledby': 'cases-h' },
         h('div', { class: 'row-between' }, h('h2', { id: 'cases-h' }, 'Case files'), h('p', { class: 'muted' }, `${solved} of ${CASES.length} solved · ${total} points`)),
-        h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open)),
+        h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open, cow.id)),
         h('ol', { class: 'case-list' }, ...CASES.map((c) => {
           const p = progress[c.id];
           return h('li', {},
             h('button', { class: 'case-card', type: 'button', onclick: () => open(c.id) },
-              h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`),
+              h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`, c.id === cow.id ? h('span', { class: 'cow-tag' }, ' ★ this week') : null),
               h('span', { class: 'case-title' }, c.title),
               h('span', { class: 'case-tag' }, c.tagline),
               h('span', { class: `stamp-mini ${p?.solved ? 'ok' : ''}` }, p ? (p.solved ? `Solved · ${p.score} pts` : 'Closed unsolved') : 'Open'),
