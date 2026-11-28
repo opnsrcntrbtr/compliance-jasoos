@@ -1,0 +1,183 @@
+import type { Case, Witness } from '../engine/types';
+import { accuse, discover, factById, MAX_STRIKES, newState, type CaseState } from '../engine/engine';
+import { ruleById } from '../content';
+import { WitnessVoice } from '../ai/voice';
+import { nanoAvailability } from '../ai/nano';
+import { loadPrefs, saveResult } from '../store';
+import { h, link, announce } from './dom';
+import { renderDebrief } from './debrief';
+
+const WRONG = {
+  culprit: 'The file does not support blaming them. Ask who was responsible for what reached the customer.',
+  rule: 'Right party, but that rule does not fit what happened. Read the rule book again.',
+  proof: 'Right idea, but the pinned cards do not prove it. Pin at least two cards that show the breach.',
+};
+
+export async function renderCase(root: HTMLElement, c: Case, onExit: () => void, onNext: (() => void) | null): Promise<void> {
+  const state: CaseState = newState(c);
+  const pinned = new Set<string>();
+  const voices = new Map<string, WitnessVoice>();
+  const prefs = loadPrefs();
+  let current: Witness = c.witnesses[0];
+  const avail = await nanoAvailability(true);
+  const live = prefs.useNano && avail === 'available';
+
+  // ---------- header ----------
+  const strikes = h('span', { class: 'strikes', 'aria-label': '' });
+  const drawStrikes = () => {
+    strikes.replaceChildren(...Array.from({ length: MAX_STRIKES }, (_, i) => h('span', { class: `strike ${i < state.strikes ? 'used' : ''}`, 'aria-hidden': 'true' })));
+    strikes.setAttribute('aria-label', `${MAX_STRIKES - state.strikes} of ${MAX_STRIKES} accusations left`);
+  };
+  drawStrikes();
+  const mode = h('span', { class: `mode ${live ? 'on' : 'off'}`, title: live ? 'Witnesses are voiced by Gemini Nano on this device' : 'Witnesses use written answers' },
+    h('span', { class: `light ${live ? 'on' : 'off'}`, 'aria-hidden': 'true' }), live ? 'Gemini Nano' : 'Written answers');
+
+  // ---------- rail: brief + rule book ----------
+  const rail = h('aside', { class: 'rail', 'aria-label': 'Case file and rule book' },
+    h('h2', {}, 'Case file'),
+    ...c.brief.map((p) => h('p', {}, p)),
+    h('h2', {}, 'Rule book'),
+    h('p', { class: 'muted small' }, 'Real rules, paraphrased. Open a rule to read it and follow the source.'),
+    ...c.rules.map((id) => {
+      const r = ruleById(id)!;
+      return h('details', { class: 'rule' },
+        h('summary', {}, r.short),
+        h('p', { class: 'rule-title' }, r.title),
+        h('p', {}, r.summary),
+        h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
+        h('p', { class: 'small' }, link(r.url, 'Source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
+      );
+    }),
+  );
+
+  // ---------- board ----------
+  const cards = h('div', { class: 'cards', role: 'list', 'aria-label': 'Evidence found' });
+  const strings = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  strings.setAttribute('class', 'strings');
+  strings.setAttribute('aria-hidden', 'true');
+  const slot = h('div', { class: 'proof-slot' }, 'Proof: pin the cards that show the breach');
+  const boardInner = h('div', { class: 'board-inner' }, cards, slot);
+  const board = h('section', { class: 'board', 'aria-label': 'Evidence board' }, strings, boardInner);
+
+  const drawCards = (fresh: string[] = []) => {
+    cards.replaceChildren(...state.found.map((id) => {
+      const f = factById(c, id)!;
+      const on = pinned.has(id);
+      return h('article', { class: `card ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
+        h('h3', {}, f.title),
+        h('p', { class: 'evidence' }, f.text),
+        h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); } }, on ? 'Unpin' : 'Pin as proof'),
+      );
+    }));
+    requestAnimationFrame(drawStrings);
+  };
+  const drawStrings = () => {
+    const box = board.getBoundingClientRect();
+    strings.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    strings.setAttribute('width', String(box.width));
+    strings.setAttribute('height', String(box.height));
+    const s = slot.getBoundingClientRect();
+    const tx = s.left - box.left + s.width / 2, ty = s.top - box.top;
+    strings.replaceChildren(...[...pinned].map((id) => {
+      const el = cards.querySelector<HTMLElement>(`[data-id="${id}"]`);
+      if (!el) return document.createComment('');
+      const r = el.getBoundingClientRect();
+      const x = r.left - box.left + r.width / 2, y = r.top - box.top + 10;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', `M${x} ${y} C ${x} ${(y + ty) / 2}, ${tx} ${(y + ty) / 2}, ${tx} ${ty}`);
+      p.setAttribute('class', 'string');
+      return p;
+    }));
+  };
+  new ResizeObserver(() => drawStrings()).observe(board);
+
+  // ---------- chat ----------
+  const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Interview transcript' });
+  const chips = h('div', { class: 'chips' });
+  const input = h('input', { type: 'text', placeholder: live ? 'Ask anything…' : 'Ask, or pick a question below…', 'aria-label': 'Your question', maxlength: 200 });
+  const send = h('button', { class: 'btn', type: 'submit' }, 'Ask');
+  const form = h('form', { class: 'ask' }, input, send);
+  const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Witnesses' });
+  const who = h('div', { class: 'who' });
+  const transcripts = new Map<string, HTMLElement[]>();
+
+  const bubble = (cls: string, text: string, meta?: string) => h('div', { class: `msg ${cls}` }, h('p', {}, text), meta ? h('span', { class: 'meta' }, meta) : null);
+  const drawWitness = () => {
+    tabs.replaceChildren(...c.witnesses.map((w) => h('button', { role: 'tab', type: 'button', 'aria-selected': w.id === current.id ? 'true' : 'false', onclick: () => { current = w; drawWitness(); } }, w.name.split(' ')[0])));
+    who.replaceChildren(h('strong', {}, current.name), h('span', { class: 'muted small' }, current.role));
+    if (!transcripts.has(current.id)) transcripts.set(current.id, [bubble('them', current.opener)]);
+    log.replaceChildren(...transcripts.get(current.id)!);
+    chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
+    log.scrollTop = log.scrollHeight;
+  };
+
+  let busy = false;
+  const ask = async (q: string, chip?: { a: string; reveals: string[] }) => {
+    if (busy || !q.trim()) return;
+    busy = true; send.disabled = true;
+    const t = transcripts.get(current.id)!;
+    const mine = bubble('me', q);
+    const wait = bubble('them thinking', '…');
+    t.push(mine, wait); log.append(mine, wait); log.scrollTop = log.scrollHeight;
+    const w = current;
+    const v = voices.get(w.id) ?? new WitnessVoice(c, w);
+    voices.set(w.id, v);
+    const r = await v.ask(q, chip, live);
+    state.asked += 1;
+    const fresh = discover(state, r.reveals);
+    const meta = r.source === 'nano' ? `Gemini Nano · ${(r.ms / 1000).toFixed(1)} s` : r.fellBack ? `Written answer (Nano reply rejected: ${r.fellBack})` : 'Written answer';
+    const reply = bubble('them', r.line, meta);
+    wait.replaceWith(reply); t[t.indexOf(wait)] = reply;
+    if (fresh.length) {
+      const note = bubble('found', `New evidence: ${fresh.map((id) => factById(c, id)!.title).join(', ')}`);
+      t.push(note); if (w.id === current.id) log.append(note);
+      drawCards(fresh); announce(`New evidence found: ${fresh.length}`);
+    }
+    log.scrollTop = log.scrollHeight;
+    busy = false; send.disabled = false; input.value = ''; input.focus();
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+
+  const chat = h('section', { class: 'chat', 'aria-label': 'Interrogation' }, tabs, who, log, chips, form);
+
+  // ---------- accusation ----------
+  const culprit = h('select', { 'aria-label': 'Who is accountable' }, h('option', { value: '' }, 'Who is accountable?'), ...c.suspects.map((s) => h('option', { value: s.id }, s.name)));
+  const rule = h('select', { 'aria-label': 'Which rule was broken' }, h('option', { value: '' }, 'Which rule?'), ...c.rules.map((id) => h('option', { value: id }, ruleById(id)!.short)));
+  const proofCount = h('span', { class: 'muted small' });
+  const accuseBtn = h('button', { class: 'btn accuse', type: 'button' }, 'Accuse');
+  const feedback = h('p', { class: 'feedback', role: 'status' });
+  const drawAccuse = () => {
+    proofCount.textContent = `${pinned.size} card${pinned.size === 1 ? '' : 's'} pinned`;
+    accuseBtn.disabled = !culprit.value || !rule.value || pinned.size < 1 || state.finished;
+  };
+  culprit.addEventListener('change', drawAccuse);
+  rule.addEventListener('change', drawAccuse);
+  accuseBtn.addEventListener('click', () => {
+    const v = accuse(c, state, culprit.value, rule.value, [...pinned]);
+    drawStrikes();
+    if (v.kind === 'wrong') {
+      feedback.textContent = `${WRONG[v.reason]} ${v.strikesLeft} accusation${v.strikesLeft === 1 ? '' : 's'} left.`;
+      feedback.className = 'feedback bad';
+      announce(feedback.textContent);
+      return;
+    }
+    saveResult(c.id, v.kind === 'solved', v.kind === 'solved' ? v.score : 0, state.strikes);
+    voices.forEach((x) => x.destroy());
+    renderDebrief(root, c, state, v.kind === 'solved', v.kind === 'solved' ? v.note : undefined, onExit, onNext);
+  });
+  const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
+    h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);
+
+  root.replaceChildren(
+    h('div', { class: 'case-screen' },
+      h('header', { class: 'case-head' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
+        h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
+        mode, strikes,
+      ),
+      h('div', { class: 'case-grid' }, rail, board, chat),
+      accuseBar,
+    ),
+  );
+  drawCards(); drawWitness(); drawAccuse();
+}

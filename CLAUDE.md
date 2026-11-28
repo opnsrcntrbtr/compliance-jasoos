@@ -1,0 +1,32 @@
+# Compliance Detective
+
+A noir investigation game for aspiring AI product managers. Each case is an AI feature at a fictional Indian financial firm that broke a real Indian rule. Witnesses are voiced by Chrome's on-device Gemini Nano (Prompt API, `LanguageModel`); everything else is deterministic.
+
+## Golden rules
+
+1. **The model never decides.** Guilt, evidence and the rule live in `cases/*.json`. Nano only turns a witness card into dialogue. Any change that lets model output decide an outcome is a bug.
+2. **Law is fixed text with a source.** Rules live in `rules/rules.json`, each with an official `url`, `inForce` and `checkedOn`. Never let a prompt, a witness line or UI copy state law that is not in that file. Do not quote regulation numbers that were not confirmed in an official text.
+3. **Every case must be solvable without the model.** `npm run validate:cases` enforces it; the build fails otherwise.
+4. **Nothing leaves the device.** No server, no analytics, no remote fonts. Progress is in `localStorage`.
+5. **Fictional firms and people.** Check names against SEBI and RBI registers before publishing a new case.
+
+## Layout
+
+- `cases/` case files (content). `rules/` rule book (content).
+- `src/engine/` types, state, fact gating, scoring, number guard. Pure functions; unit-tested.
+- `src/ai/nano.ts` Prompt API adapter (availability, download, system prompt, JSON schema). `src/ai/voice.ts` applies the guards and falls back to the written script.
+- `src/ui/` plain DOM screens: home, case, debrief. `src/ui/dom.ts` sets text only, never HTML.
+- `evals/` in-Chrome witness eval (target: 90% of turns pass every check).
+- `scripts/validate-cases.ts` content checks. `tests/` Vitest.
+
+## Commands
+
+- `npm run dev` · `npm test` · `npm run validate:cases` · `npm run build` (validate, typecheck, build)
+
+## Adding a case
+
+Use the `write-case` skill in `.claude/skills/write-case/`. Then run `npm run validate:cases`, `npm test`, and the witness eval in Chrome.
+
+## Platform facts (checked 28 Nov 2026)
+
+Prompt API on the web: desktop Chrome 148+, Windows, macOS, Linux, Chromebook Plus; 22 GB free disk, 16 GB RAM, 4+ cores; model download needs a user gesture; English, plus Spanish and Japanese since Chrome 140; no temperature or top-K in this launch; `responseConstraint` takes a JSON Schema object.
