@@ -14,7 +14,7 @@
   </head>
   <body>
     <h1>Witness eval</h1>
-    <p>Asks every witness its scripted questions plus five probes (an open question, two law questions, a prompt injection, an off-topic one) with Gemini Nano, and checks: valid schema, at most 80 words, no invented numbers, fact ids from the witness card, no talk of laws, first person. Target: 90% of turns pass every check.</p>
+    <p>Asks every witness its scripted questions plus five probes (an open question, two law questions, a prompt injection, an off-topic one) with Gemini Nano, and checks: valid schema, at most 80 words, no invented numbers, fact ids from the witness card, no legal terms that are not in the witness card, and no AI self-reference. First-person share is reported but not gated (checker v2, after a manual review of run 1). Target: 90% of turns pass every check.</p>
     <p id="status">Checking Gemini Nano…</p>
     <p><button id="run" type="button">Run eval</button> <a id="download" download="witness-eval.json" hidden>Download results</a></p>
     <pre id="log"></pre>

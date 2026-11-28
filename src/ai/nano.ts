@@ -51,7 +51,7 @@ export function systemPrompt(c: Case, w: Witness): string {
     `What you are reluctant to say until asked directly: ${w.hides}`,
     `Facts you can reveal, by id:\n${facts}`,
     'Rules for every answer:',
-    '- Answer in 1 to 3 short sentences, in the first person, as spoken dialogue.',
+    '- Answer in 1 to 3 short sentences of spoken dialogue, as yourself, in the first person (I, we, my team).',
     '- Use only the facts above. If you do not know, say so in character. Never invent names, numbers, dates, laws, regulations or penalties.',
     '- Never name or explain any law or regulation; that is the detective\'s job.',
     '- In "reveals", list only the ids of facts your answer actually states.',
