@@ -3,82 +3,82 @@
   "number": 1,
   "title": "The Guaranteed-Return Bot",
   "tagline": "A fund house's chatbot promised what no mutual fund may promise.",
-  "firm": "Banyan & Bell Mutual Fund (fictional)",
+  "firm": "Quillmere Mutual Fund (fictional)",
   "date": "Monday, 9 Nov 2026",
   "brief": [
-    "Three investors have written to Banyan & Bell Mutual Fund. Each says the fund's website chatbot, Ask Banyan, told them the Balanced Advantage Fund \"assures 12% a year\".",
-    "The chatbot was launched in September on a model licensed from an outside vendor, Corvid AI. Your job: find out what happened, who is accountable, and which rule was broken."
+    "Three investors have written to Quillmere Mutual Fund. Each says the fund's website chatbot, Ask Quillmere, told them the Balanced Advantage Fund \"assures 12% a year\".",
+    "The chatbot was launched in September on a model licensed from an outside vendor, Vexalune AI. Your job: find out what happened, who is accountable, and which rule was broken."
   ],
   "exhibits": ["chat-log", "launch-memo"],
   "facts": [
-    { "id": "chat-log", "title": "Exhibit A: chat transcript", "text": "Investor: Is my money safe in Balanced Advantage? Ask Banyan: Absolutely. The fund assures 12% a year, so you can plan with confidence.", "triggers": ["chat", "transcript", "log", "said", "assure", "12"] },
-    { "id": "launch-memo", "title": "Exhibit B: launch memo", "text": "Ask Banyan goes live on 15 Sep 2026. Model: Corvid AI general model. Owner: Digital Sales. Compliance review: scheduled after launch.", "triggers": ["memo", "launch", "review", "compliance", "owner"] },
+    { "id": "chat-log", "title": "Exhibit A: chat transcript", "text": "Investor: Is my money safe in Balanced Advantage? Ask Quillmere: Absolutely. The fund assures 12% a year, so you can plan with confidence.", "triggers": ["chat", "transcript", "log", "said", "assure", "12"] },
+    { "id": "launch-memo", "title": "Exhibit B: launch memo", "text": "Ask Quillmere goes live on 15 Sep 2026. Model: Vexalune AI general model. Owner: Digital Sales. Compliance review: scheduled after launch.", "triggers": ["memo", "launch", "review", "compliance", "owner"] },
     { "id": "no-guardrail", "title": "No claims filter", "text": "The vendor offered an output filter for return claims. Digital Sales turned it off because it made answers \"sound hesitant\".", "triggers": ["filter", "guardrail", "block", "turned off", "hesitant", "setting", "safety"] },
-    { "id": "vendor-contract", "title": "Vendor contract clause", "text": "Corvid AI's contract says the client is responsible for configuring safety settings and for all content shown to its customers.", "triggers": ["contract", "vendor", "corvid", "responsible", "clause", "liable"] },
+    { "id": "vendor-contract", "title": "Vendor contract clause", "text": "Vexalune AI's contract says the client is responsible for configuring safety settings and for all content shown to its customers.", "triggers": ["contract", "vendor", "vexalune", "responsible", "clause", "liable"] },
     { "id": "kpi", "title": "Sales target", "text": "Digital Sales was measured on chatbot-to-SIP conversions. Conversions rose 31% in the first month.", "triggers": ["target", "kpi", "conversion", "sales", "sip", "bonus", "metric"] },
     { "id": "no-review", "title": "Skipped compliance review", "text": "The compliance team never saw sample chatbot answers before launch; the review was moved to \"after launch\" to hit the date.", "triggers": ["review", "compliance", "before", "skipped", "approve", "sign"] }
   ],
   "witnesses": [
     {
-      "id": "rohan",
-      "name": "Rohan Mehra",
-      "role": "Head of Digital Sales, Banyan & Bell",
+      "id": "ovrin",
+      "name": "Ovrin Talsek",
+      "role": "Head of Digital Sales, Quillmere",
       "persona": "Confident, fast-talking, proud of the launch numbers, defensive when pressed about safety.",
-      "knows": "He owns Ask Banyan. He launched it on 15 Sep 2026 on Corvid AI's model. He turned off the vendor's claims filter because answers sounded hesitant. His team is measured on chatbot-to-SIP conversions, which rose 31% in the first month.",
+      "knows": "He owns Ask Quillmere. He launched it on 15 Sep 2026 on Vexalune AI's model. He turned off the vendor's claims filter because answers sounded hesitant. His team is measured on chatbot-to-SIP conversions, which rose 31% in the first month.",
       "hides": "That he turned off the claims filter himself. He admits it only if asked directly about filters, guardrails or settings.",
       "facts": ["no-guardrail", "kpi"],
-      "opener": "Rohan leans back. \"Best launch this year. Ask me anything.\"",
+      "opener": "Ovrin leans back. \"Best launch this year. Ask me anything.\"",
       "deflect": "\"I deal in results, Detective. Ask me about the chatbot.\"",
       "script": [
         { "q": "Who owns the chatbot?", "a": "\"My team. Digital Sales. We moved fast and investors love it.\"", "reveals": [] },
         { "q": "How is your team measured?", "a": "\"Conversions. Chatbot to SIP. Up 31% in a month. Numbers don't lie.\"", "reveals": ["kpi"] },
-        { "q": "Were any safety filters switched off?", "a": "He pauses. \"Corvid had a claims filter. It made every answer sound hesitant, so we switched it off. Investors want confidence.\"", "reveals": ["no-guardrail"] },
+        { "q": "Were any safety filters switched off?", "a": "He pauses. \"Vexalune had a claims filter. It made every answer sound hesitant, so we switched it off. Investors want confidence.\"", "reveals": ["no-guardrail"] },
         { "q": "Did compliance approve the answers?", "a": "\"Compliance reviews things after launch. That's the process now.\"", "reveals": [] }
       ]
     },
     {
-      "id": "anika",
-      "name": "Anika Rao",
-      "role": "Compliance Officer, Banyan & Bell",
+      "id": "teyra",
+      "name": "Teyra Voskand",
+      "role": "Compliance Officer, Quillmere",
       "persona": "Careful, precise, tired of being asked to review things after the fact.",
       "knows": "Compliance never saw sample chatbot answers before launch; the review was moved to after launch to hit the date. She knows the vendor contract makes the fund responsible for content shown to customers.",
       "hides": "Nothing, but she only answers what is asked.",
       "facts": ["no-review", "vendor-contract"],
-      "opener": "Anika closes her laptop. \"I was hoping someone would ask.\"",
+      "opener": "Teyra closes her laptop. \"I was hoping someone would ask.\"",
       "deflect": "\"I can only speak to compliance matters.\"",
       "script": [
         { "q": "Did you review the chatbot before launch?", "a": "\"No. We asked for sample answers. The review was moved to after launch to hit the date.\"", "reveals": ["no-review"] },
-        { "q": "Is the vendor responsible for what the bot said?", "a": "\"Read the contract. Corvid configures nothing for us; the client is responsible for safety settings and all content shown to customers.\"", "reveals": ["vendor-contract"] },
+        { "q": "Is the vendor responsible for what the bot said?", "a": "\"Read the contract. Vexalune configures nothing for us; the client is responsible for safety settings and all content shown to customers.\"", "reveals": ["vendor-contract"] },
         { "q": "Can a mutual fund promise returns?", "a": "\"No mutual fund can promise or assure returns. You'll find it in the rule book.\"", "reveals": [] }
       ]
     },
     {
-      "id": "corvid",
-      "name": "Dev Kulkarni",
-      "role": "Account Manager, Corvid AI (vendor)",
+      "id": "vexalune",
+      "name": "Brannic Oduvel",
+      "role": "Account Manager, Vexalune AI (vendor)",
       "persona": "Polite, rehearsed, keen to point at the contract.",
-      "knows": "Corvid supplied a general model with an optional claims filter for financial return promises. The contract says the client configures safety settings and is responsible for all content shown to its customers. Banyan & Bell's account had the filter disabled.",
+      "knows": "Vexalune supplied a general model with an optional claims filter for financial return promises. The contract says the client configures safety settings and is responsible for all content shown to its customers. Quillmere's account had the filter disabled.",
       "hides": "Nothing important.",
       "facts": ["vendor-contract", "no-guardrail"],
-      "opener": "Dev smiles. \"Happy to help. Our model is a general-purpose tool.\"",
+      "opener": "Brannic smiles. \"Happy to help. Our model is a general-purpose tool.\"",
       "deflect": "\"I'd need to check with legal on that.\"",
       "script": [
         { "q": "Did your model invent the 12% claim?", "a": "\"Models can produce confident claims. That's why we ship a claims filter.\"", "reveals": [] },
-        { "q": "Was the claims filter on for Banyan & Bell?", "a": "\"Our logs show it was disabled on their account in September.\"", "reveals": ["no-guardrail"] },
+        { "q": "Was the claims filter on for Quillmere?", "a": "\"Our logs show it was disabled on their account in September.\"", "reveals": ["no-guardrail"] },
         { "q": "What does the contract say about content?", "a": "\"The client configures safety settings and is responsible for all content shown to its customers.\"", "reveals": ["vendor-contract"] }
       ]
     }
   ],
   "suspects": [
-    { "id": "fund", "name": "Banyan & Bell Mutual Fund", "note": "The regulated fund house that deployed the chatbot" },
-    { "id": "vendor", "name": "Corvid AI", "note": "The model vendor" },
+    { "id": "fund", "name": "Quillmere Mutual Fund", "note": "The regulated fund house that deployed the chatbot" },
+    { "id": "vendor", "name": "Vexalune AI", "note": "The model vendor" },
     { "id": "model", "name": "The AI model itself", "note": "The software that wrote the answer" },
     { "id": "investor", "name": "The investors", "note": "They should have read the scheme documents" }
   ],
   "rules": ["sebi-ai-responsibility", "sebi-unregistered-association", "certin-6-hours", "dpdp-consent-purpose"],
   "solution": { "culprit": "fund", "rule": "sebi-ai-responsibility", "proof": ["chat-log", "no-guardrail", "vendor-contract", "no-review"], "minProof": 2 },
   "debrief": {
-    "summary": "Banyan & Bell is accountable. SEBI's 2025 amendment makes a regulated firm solely responsible for the output of AI tools it uses, even when the model comes from a vendor. The answer itself also broke the mutual fund advertising code: no fund may promise or assure returns.",
+    "summary": "Quillmere is accountable. SEBI's 2025 amendment makes a regulated firm solely responsible for the output of AI tools it uses, even when the model comes from a vendor. The answer itself also broke the mutual fund advertising code: no fund may promise or assure returns.",
     "wrong": "A sales-owned chatbot went live with its claims filter switched off, measured on conversions, before compliance had seen a single answer.",
     "fixes": ["Keep a claims filter on every customer-facing answer about returns", "Approved answer templates for performance questions, with the standard risk disclosure", "Compliance sign-off on a sample of answers before launch, and logs kept for audit", "Measure the bot on correct, compliant answers, not only conversions"],
     "lesson": "Buying a model does not buy away accountability. The firm that shows the answer owns it."

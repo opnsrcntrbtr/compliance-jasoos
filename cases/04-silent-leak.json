@@ -3,10 +3,10 @@
   "number": 4,
   "title": "The Silent Leak",
   "tagline": "The support bot answered a question it never should have.",
-  "firm": "ChaiPay (fictional payments and investing app)",
+  "firm": "Pivlet (fictional payments and investing app)",
   "date": "Friday, 20 Nov 2026",
   "brief": [
-    "On Monday at 10:00, an engineer at ChaiPay noticed that the support chatbot would show another customer's PAN when asked in a certain way.",
+    "On Monday at 10:00, an engineer at Pivlet noticed that the support chatbot would show another customer's PAN when asked in a certain way.",
     "It is now Friday. The team plans to send a report \"once we know everything\". Decide what was owed, by when, and to whom."
   ],
   "exhibits": ["bug-ticket", "status-note"],
@@ -19,14 +19,14 @@
   ],
   "witnesses": [
     {
-      "id": "sana",
-      "name": "Sana Qureshi",
-      "role": "Security Engineer, ChaiPay",
+      "id": "ilvra",
+      "name": "Ilvra Sennolt",
+      "role": "Security Engineer, Pivlet",
       "persona": "Direct, worried, has been waiting for someone to take this seriously.",
       "knows": "She found the leak on Monday 16 Nov at 10:04 and opened a high-severity ticket. The bot showed other customers' PANs in 37 conversations between 2 and 16 Nov. Release tests had no prompt-injection or data-isolation tests. Logs are kept 30 days on a server outside India.",
       "hides": "Nothing; she wants it reported.",
       "facts": ["bug-ticket", "scope", "no-injection-tests", "log-retention"],
-      "opener": "Sana is already holding a printout. \"Monday, 10:04. I've been asking since then.\"",
+      "opener": "Ilvra is already holding a printout. \"Monday, 10:04. I've been asking since then.\"",
       "deflect": "\"I can tell you what happened technically.\"",
       "script": [
         { "q": "When did you notice the leak?", "a": "\"Monday the 16th, 10:04. I opened the ticket straight away.\"", "reveals": ["bug-ticket"] },
@@ -36,30 +36,30 @@
       ]
     },
     {
-      "id": "vikram",
-      "name": "Vikram Bose",
-      "role": "Head of Customer Experience, ChaiPay",
+      "id": "garvo",
+      "name": "Garvo Pelliwen",
+      "role": "Head of Customer Experience, Pivlet",
       "persona": "Calm, reassuring, more worried about headlines than deadlines.",
       "knows": "He decided on Thursday to report on Friday once the full impact number was known. He thinks reporting early would cause panic.",
       "hides": "That the plan was to wait for a full number; he admits it if asked when they planned to report.",
       "facts": ["status-note"],
-      "opener": "Vikram smiles. \"We have it under control.\"",
+      "opener": "Garvo smiles. \"We have it under control.\"",
       "deflect": "\"I'd rather talk about how we're looking after customers.\"",
       "script": [
         { "q": "When do you plan to report it?", "a": "\"Friday, once we have the full impact number. Reporting half a story causes panic.\"", "reveals": ["status-note"] },
-        { "q": "Have you told anyone outside ChaiPay?", "a": "\"Not yet. We want the full picture first.\"", "reveals": [] }
+        { "q": "Have you told anyone outside Pivlet?", "a": "\"Not yet. We want the full picture first.\"", "reveals": [] }
       ]
     }
   ],
   "suspects": [
-    { "id": "chaipay", "name": "ChaiPay", "note": "The company running the chatbot" },
-    { "id": "sana-s", "name": "Sana Qureshi", "note": "Found the bug" },
+    { "id": "pivlet", "name": "Pivlet", "note": "The company running the chatbot" },
+    { "id": "ilvra-s", "name": "Ilvra Sennolt", "note": "Found the bug" },
     { "id": "attacker", "name": "The person who typed the prompt", "note": "Used a prompt injection" }
   ],
   "rules": ["certin-6-hours", "dpdp-breach-72h", "rbi-dl-grievance", "sebi-unregistered-association"],
-  "solution": { "culprit": "chaipay", "rule": "certin-6-hours", "proof": ["bug-ticket", "status-note", "scope", "log-retention"], "minProof": 2 },
+  "solution": { "culprit": "pivlet", "rule": "certin-6-hours", "proof": ["bug-ticket", "status-note", "scope", "log-retention"], "minProof": 2 },
   "debrief": {
-    "summary": "ChaiPay broke the CERT-In Directions of 28 Apr 2022. A data leak is a listed incident and must be reported to CERT-In within 6 hours of noticing it: by about 16:00 on Monday, not on Friday. Logs must also be kept for 180 days within India, not 30 days abroad. The 72-hour report to the Data Protection Board under DPDP Rule 7 is a real rule too, but it applies only from 13 May 2027.",
+    "summary": "Pivlet broke the CERT-In Directions of 28 Apr 2022. A data leak is a listed incident and must be reported to CERT-In within 6 hours of noticing it: by about 16:00 on Monday, not on Friday. Logs must also be kept for 180 days within India, not 30 days abroad. The 72-hour report to the Data Protection Board under DPDP Rule 7 is a real rule too, but it applies only from 13 May 2027.",
     "wrong": "The team treated reporting as something to do once the story was complete, and shipped a bot with no prompt-injection tests.",
     "fixes": ["An incident runbook with a 6-hour CERT-In clock from the moment of noticing", "Report what is known, then update", "Prompt-injection and data-isolation tests before every release", "Keep logs for 180 days in India"],
     "lesson": "Regulators set the clock from when you notice, not from when you know everything."

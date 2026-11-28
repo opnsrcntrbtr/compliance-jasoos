@@ -8,7 +8,7 @@ A noir investigation game for aspiring AI product managers. Each case is an AI f
 2. **Law is fixed text with a source.** Rules live in `rules/rules.json`, each with an official `url`, `inForce` and `checkedOn`. Never let a prompt, a witness line or UI copy state law that is not in that file. Do not quote regulation numbers that were not confirmed in an official text.
 3. **Every case must be solvable without the model.** `npm run validate:cases` enforces it; the build fails otherwise.
 4. **Nothing leaves the device.** No server, no analytics, no remote fonts. Progress is in `localStorage`.
-5. **Fictional firms and people.** Check names against SEBI and RBI registers before publishing a new case.
+5. **Fictional firms and people, with coined names.** Every person's first and last name and every firm name is invented: not a name that is common anywhere, and not a real entity. Check firm names against SEBI and RBI registers and a web search before publishing a new case.
 
 ## Layout
 

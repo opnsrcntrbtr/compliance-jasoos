@@ -17,3 +17,7 @@ Because the checker changed, the two pass rates are not a like-for-like comparis
 ## Found while testing
 
 In Chrome 157-158, a second prompt with `responseConstraint` on the same session failed with `kErrorUnknown` and left the session unusable. The game now keeps one base session per witness (system prompt prefilled) and runs each turn on `session.clone()`, passing the last two exchanges as text.
+
+## Later changes not yet re-measured
+
+- 28 Nov 2026, after run 2: every person and firm got a coined name (no name common anywhere). Only names changed; facts, scripts and prompts are otherwise the same. The next eval run will confirm the scores hold.
