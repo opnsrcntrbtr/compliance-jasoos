@@ -1,6 +1,6 @@
 // Offline play: cache the app shell on install, then serve cache-first and refresh in the background.
 const CACHE = 'cd-v0.1.0';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/fonts/source-serif-4.woff2', '/fonts/inter.woff2', '/fonts/jetbrains-mono.woff2'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/source-serif-4.woff2', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
     caches.open(CACHE).then(async (cache) => {
       const hit = await cache.match(req, { ignoreSearch: true });
       const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
-      return hit || net || caches.match('/index.html');
+      return hit || net || caches.match('index.html');
     }),
   );
 });
