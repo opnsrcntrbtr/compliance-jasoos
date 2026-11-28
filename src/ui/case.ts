@@ -109,6 +109,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     log.replaceChildren(...transcripts.get(current.id)!);
     chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
     log.scrollTop = log.scrollHeight;
+    if (live) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
   };
 
   let busy = false;

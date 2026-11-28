@@ -72,8 +72,10 @@ export function replySchema(w: Witness): object {
 }
 
 export class NanoWitness {
-  private constructor(private session: LMSession, private schema: object) {}
+  private history: { q: string; a: string }[] = [];
+  private constructor(private base: LMSession & { clone?: () => Promise<LMSession> }, private schema: object) {}
 
+  /** Creates the witness's base session (system prompt prefilled). Cheap to call early, e.g. when a witness tab opens. */
   static async create(c: Case, w: Witness): Promise<NanoWitness> {
     const lm = LM();
     if (!lm) throw new Error('Prompt API not available');
@@ -83,18 +85,28 @@ export class NanoWitness {
     return new NanoWitness(session, replySchema(w));
   }
 
+  /**
+   * Each turn runs on a fresh clone of the base session. In Chrome 157-158, a second constrained prompt on the
+   * same session failed with kErrorUnknown and left the session unusable; clones avoid that. The last two
+   * exchanges are passed as text so the witness still remembers the conversation.
+   */
   async ask(question: string, guide?: string): Promise<{ line: string; factIds: string[]; mood: string }> {
-    const input = guide
-      ? `The detective asks: "${question}"\nSay this in your own words, in character, without adding facts: ${guide}`
-      : `The detective asks: "${question}"`;
+    const recent = this.history.slice(-2).map((h) => `Earlier the detective asked: "${h.q}" You answered: "${h.a}"`).join('\n');
+    const input = [recent, `The detective asks: "${question}"`, guide ? `Say this in your own words, in character, without adding facts: ${guide}` : ''].filter(Boolean).join('\n');
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const turn = this.base.clone ? await this.base.clone() : this.base;
     try {
-      const raw = await this.session.prompt(input, { responseConstraint: this.schema, signal: ctrl.signal });
+      const raw = await turn.prompt(input, { responseConstraint: this.schema, signal: ctrl.signal });
       const j = JSON.parse(raw) as { line?: string; reveals?: string[]; mood?: string };
-      return { line: String(j.line ?? ''), factIds: Array.isArray(j.reveals) ? j.reveals : [], mood: String(j.mood ?? 'calm') };
-    } finally { clearTimeout(timer); }
+      const line = String(j.line ?? '');
+      this.history.push({ q: question, a: line });
+      return { line, factIds: Array.isArray(j.reveals) ? j.reveals : [], mood: String(j.mood ?? 'calm') };
+    } finally {
+      clearTimeout(timer);
+      if (turn !== this.base) turn.destroy();
+    }
   }
 
-  destroy() { this.session.destroy(); }
+  destroy() { this.base.destroy(); }
 }

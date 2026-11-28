@@ -17,6 +17,7 @@ export class WitnessVoice {
     const scripted = chip ?? scriptedAnswer(this.c, this.w, question);
     if (useNano && (await nanoAvailability()) === 'available') {
       try {
+        if (this.warming) await this.warming;
         this.nano ??= await NanoWitness.create(this.c, this.w);
         const r = await this.nano.ask(question, chip?.a);
         const tooLong = r.line.split(/\s+/).length > 80;
@@ -38,6 +39,13 @@ export class WitnessVoice {
     const reveals = chip ? factsForTurn(this.c, this.w, question, [], chip.reveals) : s.reveals.filter((id) => this.w.facts.includes(id) && factById(this.c, id));
     return { line: s.a, reveals, source: 'script' as const };
   }
+
+  /** Prefill the witness's base session in the background so the first question is faster. */
+  warm(): void {
+    if (this.nano || this.warming) return;
+    this.warming = nanoAvailability().then(async (a) => { if (a === 'available') this.nano ??= await NanoWitness.create(this.c, this.w); }).catch(() => undefined);
+  }
+  private warming: Promise<void> | null = null;
 
   destroy() { this.nano?.destroy(); this.nano = null; }
 }
