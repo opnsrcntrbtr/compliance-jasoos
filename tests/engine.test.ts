@@ -73,6 +73,6 @@ describe('accusation', () => {
     discover(s, c3.solution.proof);
     const v = accuse(c3, s, 'nbfc', 'rbi-dl-grievance', c3.solution.proof);
     expect(v.kind).toBe('solved');
-    if (v.kind === 'solved') expect(v.score).toBe(90);
+    if (v.kind === 'solved') expect(v.score).toBe(100); // 100 - 10 (secondary rule) + 10 (tight and full proof)
   });
 });

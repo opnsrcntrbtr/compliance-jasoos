@@ -2,7 +2,7 @@ import type { Case, Witness } from '../engine/types';
 import { allowedNumbers, factById, factsForTurn, inventsNumbers, scriptedAnswer } from '../engine/engine';
 import { NanoWitness, nanoAvailability, type Availability } from './nano';
 
-export interface Reply { line: string; reveals: string[]; source: 'nano' | 'script'; ms: number; fellBack?: string }
+export interface Reply { line: string; reveals: string[]; source: 'nano' | 'script'; ms: number; fellBack?: string; mood?: string }
 
 /**
  * One voice per witness. Uses Gemini Nano when it is available, the written script otherwise.
@@ -25,7 +25,7 @@ export class WitnessVoice {
         if (!tooLong && !invented && r.line.trim()) {
           // A chip's facts are always unlocked; free questions unlock only facts the model proposed AND the question touches.
           const reveals = chip ? factsForTurn(this.c, this.w, question, [], chip.reveals) : factsForTurn(this.c, this.w, question, r.factIds);
-          return { line: r.line, reveals, source: 'nano', ms: performance.now() - t0 };
+          return { line: r.line, reveals, source: 'nano', ms: performance.now() - t0, mood: r.mood };
         }
         return { ...this.fallback(question, scripted, chip), ms: performance.now() - t0, fellBack: tooLong ? 'too long' : invented ? 'invented a number' : 'empty' };
       } catch (e) {

@@ -21,3 +21,4 @@ In Chrome 157-158, a second prompt with `responseConstraint` on the same session
 ## Later changes not yet re-measured
 
 - 28 Nov 2026, after run 2: every person and firm got a coined name (no name common anywhere). Only names changed; facts, scripts and prompts are otherwise the same. The next eval run will confirm the scores hold.
+- v0.2 (28 Nov 2026): cases 06 and 07 added (4 new witnesses). They have not been through the witness eval yet; run `evals/index.html` in Chrome with Nano to measure them.

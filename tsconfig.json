@@ -22,6 +22,7 @@
     "cases",
     "rules",
     "tests",
-    "evals"
+    "evals",
+    "server"
   ]
 }

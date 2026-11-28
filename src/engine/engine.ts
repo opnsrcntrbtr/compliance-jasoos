@@ -10,10 +10,17 @@ export interface CaseState {
   finished: boolean; // solved, or out of strikes
   score: number;
   asked: number;
+  attempts: Attempt[]; // every accusation, in order (replayed by the leaderboard server)
 }
 
+export interface Attempt { culprit: string; rule: string; proof: string[] }
+
+/** Score rules, shared by the game and the leaderboard server. */
+export const SCORE = { base: 100, perStrike: 25, altRule: 10, tightProof: 5, fullProof: 5, floor: 10 } as const;
+export const MAX_CASE_SCORE = SCORE.base + SCORE.tightProof + SCORE.fullProof;
+
 export function newState(c: Case): CaseState {
-  return { caseId: c.id, found: [...c.exhibits], strikes: 0, solved: false, finished: false, score: 0, asked: 0 };
+  return { caseId: c.id, found: [...c.exhibits], strikes: 0, solved: false, finished: false, score: 0, asked: 0, attempts: [] };
 }
 
 export const factById = (c: Case, id: string): Fact | undefined => c.facts.find((f) => f.id === id);
@@ -69,6 +76,7 @@ export type Verdict =
 
 export function accuse(c: Case, state: CaseState, culprit: string, rule: string, proof: string[]): Verdict {
   if (state.finished) return { kind: 'out', score: state.score };
+  state.attempts.push({ culprit, rule, proof: [...proof] });
   const s = c.solution;
   const goodProof = proof.filter((p) => s.proof.includes(p) && state.found.includes(p)).length;
   const altRule = s.altRules?.includes(rule) ?? false;
@@ -79,8 +87,12 @@ export function accuse(c: Case, state: CaseState, culprit: string, rule: string,
   if (!reason) {
     state.solved = true;
     state.finished = true;
-    state.score = Math.max(10, 100 - 25 * state.strikes - (altRule ? 10 : 0));
-    return { kind: 'solved', score: state.score, note: altRule ? 'Right firm and a real breach, but not the main rule. Full marks need the main rule.' : undefined };
+    const tight = proof.length > 0 && proof.every((p) => s.proof.includes(p));
+    const full = s.proof.every((p) => proof.includes(p));
+    const bonus = (tight ? SCORE.tightProof : 0) + (full ? SCORE.fullProof : 0);
+    state.score = Math.max(SCORE.floor, SCORE.base - SCORE.perStrike * state.strikes - (altRule ? SCORE.altRule : 0)) + bonus;
+    const notes = [altRule ? 'Right firm and a real breach, but not the main rule. Full marks need the main rule.' : '', bonus ? `Proof bonus +${bonus}: ${tight ? 'only relevant cards' : ''}${tight && full ? ', ' : ''}${full ? 'every key card' : ''}.` : ''].filter(Boolean);
+    return { kind: 'solved', score: state.score, note: notes.join(' ') || undefined };
   }
   state.strikes += 1;
   if (state.strikes >= MAX_STRIKES) {
@@ -100,4 +112,19 @@ export function allowedNumbers(c: Case, w: Witness): Set<string> {
 export function inventsNumbers(line: string, allowed: Set<string>): boolean {
   const nums = line.match(/\d+(?:[.,]\d+)?/g) ?? [];
   return nums.some((n) => !allowed.has(n));
+}
+
+/**
+ * Re-run a finished case from its log. Used by the leaderboard server to check a submitted score.
+ * `found` is the client's discovered facts; only real facts of this case count.
+ */
+export function replay(c: Case, found: string[], attempts: Attempt[]): CaseState {
+  const st = newState(c);
+  const real = new Set(c.facts.map((f) => f.id));
+  discover(st, found.filter((id) => real.has(id)));
+  for (const a of attempts.slice(0, MAX_STRIKES)) {
+    if (st.finished) break;
+    accuse(c, st, String(a.culprit), String(a.rule), (a.proof ?? []).map(String).slice(0, 12));
+  }
+  return st;
 }

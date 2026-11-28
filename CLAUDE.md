@@ -7,8 +7,11 @@ A noir investigation game for aspiring AI product managers. Each case is an AI f
 1. **The model never decides.** Guilt, evidence and the rule live in `cases/*.json`. Nano only turns a witness card into dialogue. Any change that lets model output decide an outcome is a bug.
 2. **Law is fixed text with a source.** Rules live in `rules/rules.json`, each with an official `url`, `inForce` and `checkedOn`. Never let a prompt, a witness line or UI copy state law that is not in that file. Do not quote regulation numbers that were not confirmed in an official text.
 3. **Every case must be solvable without the model.** `npm run validate:cases` enforces it; the build fails otherwise.
-4. **Nothing leaves the device.** No server, no analytics, no remote fonts. Progress is in `localStorage`.
+4. **Nothing leaves the device during play.** No analytics, no remote fonts, no API keys in the client. Progress is in `localStorage`. The one exception is opt-in score submission to `server/` (codename, case id, case log), which never carries personal data or free text.
 5. **Fictional firms and people, with coined names.** Every person's first and last name and every firm name is invented: not a name that is common anywhere, and not a real entity. Check firm names against SEBI and RBI registers and a web search before publishing a new case.
+
+6. **One scoring engine.** `src/engine/engine.ts` scores the game; `server/lib/shared/` is a generated copy (`npm run sync:server`, run by `build`). Never edit the copy; a test fails if it drifts.
+7. **Codenames only from word lists.** `src/engine/codename.ts`; the server rejects anything else.
 
 ## Layout
 

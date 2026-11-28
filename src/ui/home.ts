@@ -1,5 +1,8 @@
 import { CASES } from '../content';
-import { loadPrefs, loadProgress, savePrefs } from '../store';
+import { loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
+import { rankFor } from '../engine/codename';
+import { MAX_CASE_SCORE } from '../engine/engine';
+import { cityMap } from './art';
 import { downloadNano, nanoAvailability, type Availability } from '../ai/nano';
 import { h, announce } from './dom';
 
@@ -11,7 +14,7 @@ const STATUS: Record<Availability, string> = {
   unsupported: 'This browser has no built-in AI. Every case still plays with written answers; use Chrome 148+ on desktop for live witnesses.',
 };
 
-export async function renderHome(root: HTMLElement, open: (caseId: string) => void): Promise<void> {
+export async function renderHome(root: HTMLElement, open: (caseId: string) => void, openBoard: () => void): Promise<void> {
   const progress = loadProgress();
   const prefs = loadPrefs();
   const avail = await nanoAvailability(true);
@@ -39,7 +42,28 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
     ' Use Gemini Nano when available');
 
   const solved = CASES.filter((c) => progress[c.id]?.solved).length;
-  const total = CASES.reduce((a, c) => a + (progress[c.id]?.score ?? 0), 0);
+  const total = totalScore(progress);
+
+  // ---------- detective profile ----------
+  let profile = loadProfile();
+  const rank = rankFor(total);
+  const nameEl = h('strong', { class: 'codename' }, profile.codename);
+  const reroll = h('button', { class: 'btn ghost small', type: 'button', title: 'Pick another codename' }, 'New codename');
+  reroll.addEventListener('click', () => { profile = rerollCodename(); nameEl.textContent = profile.codename; announce(`Your codename is now ${profile.codename}`); });
+  const toNext = rank.next ? Math.min(100, Math.round((total / rank.next.at) * 100)) : 100;
+  const profileCard = h('section', { class: 'profile', 'aria-label': 'Your detective profile' },
+    h('div', { class: 'badge-rank', 'aria-hidden': 'true' }, rank.title.split(' ').map((w) => w[0]).join('')),
+    h('div', { class: 'profile-main' },
+      h('p', { class: 'kicker' }, rank.title),
+      nameEl,
+      h('div', { class: 'progress rank-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': rank.next?.at ?? total, 'aria-valuenow': total, 'aria-label': 'Progress to next rank' }, h('div', { class: 'progress-fill', style: `width:${toNext}%` })),
+      h('p', { class: 'muted small' }, `${total} points · best ${CASES.length * MAX_CASE_SCORE}`, rank.next ? ` · ${rank.next.at - total} to ${rank.next.title}` : ' · top rank'),
+    ),
+    h('div', { class: 'profile-actions' },
+      profile.locked ? h('span', { class: 'muted small', title: 'Your codename is on the shared board' }, 'Codename locked') : reroll,
+      h('button', { class: 'btn small', type: 'button', onclick: openBoard }, 'Leaderboard'),
+    ),
+  );
 
   root.replaceChildren(
     h('main', { class: 'home' },
@@ -51,8 +75,10 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         (avail === 'downloadable' || avail === 'downloading') ? h('div', { class: 'wake' }, wake, bar) : null,
         avail === 'available' ? toggle : null,
       ),
+      profileCard,
       h('section', { 'aria-labelledby': 'cases-h' },
         h('div', { class: 'row-between' }, h('h2', { id: 'cases-h' }, 'Case files'), h('p', { class: 'muted' }, `${solved} of ${CASES.length} solved · ${total} points`)),
+        h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open)),
         h('ol', { class: 'case-list' }, ...CASES.map((c) => {
           const p = progress[c.id];
           return h('li', {},
@@ -65,8 +91,9 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         })),
       ),
       h('footer', { class: 'home-foot' },
+        h('label', { class: 'toggle' }, h('input', { type: 'checkbox', ...(prefs.motion ? { checked: true } : {}), onchange: (e: Event) => { savePrefs({ motion: (e.target as HTMLInputElement).checked }); document.body.classList.toggle('no-motion', !(e.target as HTMLInputElement).checked); } }), ' Animations'),
         h('p', {}, 'For learning, not legal advice. Firms and people are fictional; the rules are real, linked to their sources and checked on 28 Nov 2026.'),
-        h('p', {}, 'Runs entirely in your browser. Nothing you type leaves this device. ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
+        h('p', {}, 'Play runs in your browser and nothing you type leaves this device. Only scores you choose to submit reach the leaderboard, under your codename. ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
       ),
     ),
   );

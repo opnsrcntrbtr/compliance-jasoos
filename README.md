@@ -15,6 +15,10 @@ Play: https://play.ainpm.in (installable as a desktop app from Chrome on Mac and
 | 3 | The Consent Shortcut | RBI (Digital Lending) Directions, 2025: need-based data, explicit consent, grievance officer |
 | 4 | The Silent Leak | CERT-In Directions of 28 Apr 2022: report data leaks within 6 hours |
 | 5 | The Readiness Review | DPDP Act, 2023 and DPDP Rules, 2025: purpose-limited consent, from 13 May 2027 |
+| 6 | The Borrowed Face | RBI KYC Direction, 2016 (updated 14 Aug 2025), para 18: video KYC run by the lender's own trained officials, with liveness checks and concurrent audit |
+| 7 | The Autopilot Strategy | SEBI retail algo framework (circular of 4 Feb 2025), for all brokers from 1 Apr 2026: retail algo strategies registered with the exchange |
+
+An insurance case is planned once the IRDAI text can be checked against the official source.
 
 Rules were checked against their sources on 28 Nov 2026. **For learning, not legal advice.**
 
@@ -28,6 +32,12 @@ Rules were checked against their sources on 28 Nov 2026. **For learning, not leg
 ## Requirements for live witnesses
 
 Desktop Chrome 148 or later on Windows, macOS, Linux or Chromebook Plus, 16 GB RAM, 4+ CPU cores and 22 GB free disk for the one-time model download.
+
+## Scores and the leaderboard
+
+- Score per case: 100, minus 25 per wrong accusation, minus 10 for a secondary rule, plus 5 if every pinned card is relevant and 5 if you pinned every key card (max 110). Best score per case counts; rank titles rise with your total (Rookie, Clerk, Inspector, Examiner, Chief Examiner).
+- You play under a generated codename (for example *Saffron Heron 42*); reroll it until your first submission.
+- Submitting is optional. The API in `server/` (Vercel Functions plus Upstash Redis free tier) replays your case log with the same engine and refuses scores the log does not produce. That proves a score is possible, not that nobody looked up an answer.
 
 ## Develop
 

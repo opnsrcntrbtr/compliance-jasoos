@@ -6,6 +6,7 @@ import { nanoAvailability } from '../ai/nano';
 import { loadPrefs, saveResult } from '../store';
 import { h, link, announce } from './dom';
 import { renderDebrief } from './debrief';
+import { paperFor, portrait, setMood } from './art';
 
 const WRONG = {
   culprit: 'The file does not support blaming them. Ask who was responsible for what reached the customer.',
@@ -13,7 +14,7 @@ const WRONG = {
   proof: 'Right idea, but the pinned cards do not prove it. Pin at least two cards that show the breach.',
 };
 
-export async function renderCase(root: HTMLElement, c: Case, onExit: () => void, onNext: (() => void) | null): Promise<void> {
+export async function renderCase(root: HTMLElement, c: Case, onExit: () => void, onNext: (() => void) | null, onBoard?: () => void): Promise<void> {
   const state: CaseState = newState(c);
   const pinned = new Set<string>();
   const voices = new Map<string, WitnessVoice>();
@@ -63,7 +64,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     cards.replaceChildren(...state.found.map((id) => {
       const f = factById(c, id)!;
       const on = pinned.has(id);
-      return h('article', { class: `card ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
+      return h('article', { class: `card ${paperFor(f.title)} ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
         h('h3', {}, f.title),
         h('p', { class: 'evidence' }, f.text),
         h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); } }, on ? 'Unpin' : 'Pin as proof'),
@@ -99,12 +100,13 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const form = h('form', { class: 'ask' }, input, send);
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Witnesses' });
   const who = h('div', { class: 'who' });
+  const moods = new Map<string, string>();
   const transcripts = new Map<string, HTMLElement[]>();
 
   const bubble = (cls: string, text: string, meta?: string) => h('div', { class: `msg ${cls}` }, h('p', {}, text), meta ? h('span', { class: 'meta' }, meta) : null);
   const drawWitness = () => {
-    tabs.replaceChildren(...c.witnesses.map((w) => h('button', { role: 'tab', type: 'button', 'aria-selected': w.id === current.id ? 'true' : 'false', onclick: () => { current = w; drawWitness(); } }, w.name.split(' ')[0])));
-    who.replaceChildren(h('strong', {}, current.name), h('span', { class: 'muted small' }, current.role));
+    tabs.replaceChildren(...c.witnesses.map((w) => h('button', { role: 'tab', type: 'button', 'aria-selected': w.id === current.id ? 'true' : 'false', onclick: () => { current = w; drawWitness(); } }, portrait(w.id, moods.get(w.id), 22), w.name.split(' ')[0])));
+    who.replaceChildren(portrait(current.id, moods.get(current.id) ?? 'calm', 64), h('div', {}, h('strong', {}, current.name), h('span', { class: 'muted small' }, current.role)));
     if (!transcripts.has(current.id)) transcripts.set(current.id, [bubble('them', current.opener)]);
     log.replaceChildren(...transcripts.get(current.id)!);
     chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
@@ -129,6 +131,10 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     const meta = r.source === 'nano' ? `Gemini Nano · ${(r.ms / 1000).toFixed(1)} s` : r.fellBack ? `Written answer (Nano reply rejected: ${r.fellBack})` : 'Written answer';
     const reply = bubble('them', r.line, meta);
     wait.replaceWith(reply); t[t.indexOf(wait)] = reply;
+    // Mood: Nano reports its own; written answers turn guarded when they give something away.
+    const mood = r.mood ?? (fresh.length ? 'defensive' : 'calm');
+    moods.set(w.id, mood);
+    if (w.id === current.id) setMood(who.querySelector('.portrait'), mood);
     if (fresh.length) {
       const note = bubble('found', `New evidence: ${fresh.map((id) => factById(c, id)!.title).join(', ')}`);
       t.push(note); if (w.id === current.id) log.append(note);
@@ -162,9 +168,9 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       announce(feedback.textContent);
       return;
     }
-    saveResult(c.id, v.kind === 'solved', v.kind === 'solved' ? v.score : 0, state.strikes);
+    const best = saveResult(c.id, v.kind === 'solved', v.kind === 'solved' ? v.score : 0, state.strikes, { found: [...state.found], attempts: state.attempts });
     voices.forEach((x) => x.destroy());
-    renderDebrief(root, c, state, v.kind === 'solved', v.kind === 'solved' ? v.note : undefined, onExit, onNext);
+    renderDebrief(root, c, state, v.kind === 'solved', v.kind === 'solved' ? v.note : undefined, onExit, onNext, best, onBoard);
   });
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
     h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);

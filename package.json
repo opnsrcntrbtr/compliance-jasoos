@@ -1,16 +1,17 @@
 {
   "name": "compliance-detective",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A noir investigation game about AI products breaking real Indian rules. Witnesses are voiced by Chrome's on-device Gemini Nano.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate:cases && tsc --noEmit && vite build",
+    "build": "npm run validate:cases && npm run sync:server && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:cases": "node --experimental-strip-types --no-warnings scripts/validate-cases.ts"
+    "validate:cases": "node --experimental-strip-types --no-warnings scripts/validate-cases.ts",
+    "sync:server": "node --experimental-strip-types --no-warnings scripts/sync-server.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -6,7 +6,10 @@
     "summary": "Every person regulated by SEBI that uses AI or machine-learning tools, built in-house or bought from a third party, is solely responsible for the privacy and security of investor data, for the output of those tools, and for compliance with the law, whatever the scale of use.",
     "inForce": "In force since 10 Feb 2025",
     "url": "https://www.sebi.gov.in/legal/regulations/feb-2025/securities-and-exchange-board-of-india-intermediaries-amendment-regulations-2025_91809.html",
-    "secondary": { "label": "Summary (abcaus)", "url": "https://abcaus.in/sebi/sebi-fixes-responsibility-for-use-of-artificial-intelligence.html" },
+    "secondary": {
+      "label": "Summary (abcaus)",
+      "url": "https://abcaus.in/sebi/sebi-fixes-responsibility-for-use-of-artificial-intelligence.html"
+    },
     "checkedOn": "2026-11-28"
   },
   {
@@ -16,7 +19,10 @@
     "summary": "Mutual fund advertisements and communications must not promise or assure returns. The code sits in the Fifth Schedule of the 2026 Mutual Funds Regulations and Chapter 14 of the mutual fund master circular; SEBI's Board approved a common advertisement code on 24 Sep 2026 that keeps the ban on guaranteed or assured returns.",
     "inForce": "In force (MF Regulations, 2026 took effect 1 Apr 2026)",
     "url": "https://www.lkslaw.com/insights/articles/sebi-s-new-common-advertisement-code-implications-for-regulated-entities",
-    "secondary": { "label": "SEBI consultation paper on a common advertisement code, 23 Jun 2026", "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2026/1782210871344.pdf" },
+    "secondary": {
+      "label": "SEBI consultation paper on a common advertisement code, 23 Jun 2026",
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2026/1782210871344.pdf"
+    },
     "checkedOn": "2026-11-28"
   },
   {
@@ -62,7 +68,10 @@
     "summary": "A data fiduciary must give a notice saying what personal data it processes and why, and rely on consent that is limited to the data needed for that specified purpose. Using data for a new purpose, such as training a model, needs a fresh notice and consent or another lawful basis. Under the DPDP Rules, 2025 these duties apply from 13 May 2027.",
     "inForce": "Applies from 13 May 2027 (DPDP Rules, 2025)",
     "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf",
-    "secondary": { "label": "Commencement timeline (AZB)", "url": "https://www.azbpartners.com/bank/update-indias-digital-personal-data-protection-framework-comes-into-effect/" },
+    "secondary": {
+      "label": "Commencement timeline (AZB)",
+      "url": "https://www.azbpartners.com/bank/update-indias-digital-personal-data-protection-framework-comes-into-effect/"
+    },
     "checkedOn": "2026-11-28"
   },
   {
@@ -72,6 +81,28 @@
     "summary": "On a personal data breach, the data fiduciary must tell affected people and the Data Protection Board without delay, and give the Board a detailed report within 72 hours of becoming aware of it. This duty applies from 13 May 2027.",
     "inForce": "Applies from 13 May 2027",
     "url": "https://www.khaitanco.com/sites/default/files/2025-11/ERGO%20-%20Digital%20Personal%20%20Data%20Protection%20Rules%20-%2015%20November%202025.pdf",
+    "checkedOn": "2026-11-28"
+  },
+  {
+    "id": "rbi-vcip",
+    "short": "RBI: video KYC must be run by the lender's own trained staff, with liveness checks",
+    "title": "RBI Master Direction: Know Your Customer (KYC) Direction, 2016 (updated as on 14 Aug 2025), para 18 (V-CIP)",
+    "summary": "A regulated entity may open accounts by video-based customer identification (V-CIP) only if the call is operated by its own officials specially trained for it, the application has face liveness and spoof detection, questions are varied so the call is real-time and not pre-recorded, and accounts go live only after a concurrent audit. AI may be used to make V-CIP robust, but the entity keeps the responsibility.",
+    "inForce": "V-CIP rules in force since 2020; text as updated on 14 Aug 2025",
+    "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+    "checkedOn": "2026-11-28"
+  },
+  {
+    "id": "sebi-retail-algo",
+    "short": "SEBI: retail algo strategies go through the exchange and the broker",
+    "title": "SEBI circular SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013, 4 Feb 2025 (Safer participation of retail investors in algorithmic trading), with the timeline in circular SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/132, 30 Sep 2025",
+    "summary": "SEBI's framework for retail algorithmic trading through APIs applies to all stock brokers from 1 April 2026. Brokers offer retail algo products, including vendors' strategies, through the exchange's process, and algo strategies must be registered with the exchange before retail clients use them.",
+    "inForce": "Applies to all stock brokers from 1 Apr 2026",
+    "url": "https://www.sebi.gov.in/legal/circulars/feb-2025/safer-participation-of-retail-investors-in-algorithmic-trading_91614.html",
+    "secondary": {
+      "label": "Timeline circular, 30 Sep 2025 (SEBI PDF)",
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1759232056254.pdf"
+    },
     "checkedOn": "2026-11-28"
   }
 ]
