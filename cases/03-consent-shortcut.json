@@ -52,15 +52,24 @@
   ],
   "suspects": [
     { "id": "nbfc", "name": "Ghatwara Finance and its app Mittirin Loans", "note": "The regulated lender and its lending app" },
-    { "id": "neemar-s", "name": "Neemar Chaukasia personally", "note": "Built the scorer" },
-    { "id": "borrower", "name": "The borrower", "note": "Tapped Continue" }
+    { "id": "neemar-s", "name": "Neemar Chaukasia personally", "note": "Built the scorer", "why": "One person built the scorer. Ask who put the app in front of borrowers and decided what it would collect from them." },
+    { "id": "borrower", "name": "The borrower", "note": "Tapped Continue", "why": "The only button on that screen was Continue. Check whether the borrower had any real choice." }
   ],
   "rules": ["rbi-dl-consent", "rbi-dl-grievance", "sebi-ai-responsibility", "certin-6-hours"],
+  "ruleWhy": {
+    "sebi-ai-responsibility": "This rule is about a SEBI-regulated person's responsibility when it uses AI tools. Check which regulator oversees this lender.",
+    "certin-6-hours": "This rule is about reporting cyber incidents such as data leaks, and keeping logs. Nothing in the file shows data leaking or an attack."
+  },
   "solution": { "culprit": "nbfc", "rule": "rbi-dl-consent", "altRules": ["rbi-dl-grievance"], "proof": ["permission-screen", "features", "no-audit", "complaint", "no-gro"], "minProof": 2 },
   "debrief": {
-    "summary": "Ghatwara Finance, through Mittirin Loans, broke the RBI Digital Lending Directions, 2025. Data collection must be need-based, with prior explicit consent and an audit trail (para 12): contacts and photos added less than 1% accuracy, borrowers could not decline, and nothing records what they agreed to. It also failed para 11: no named grievance officer, and a complaint left unanswered for 45 days, past the 30 days after which a borrower can go to the RBI Ombudsman.",
+    "summary": "Ghatwara Finance, through Mittirin Loans, broke RBI's digital lending rules for non-bank lenders, in the NBFC Credit Facilities Directions, 2025. Data collection must be need-based, with prior explicit consent and an audit trail, and the app must not access files and media or contact lists at all (para 13): it asked for contacts and photos that added less than 1% accuracy, borrowers could not decline or withdraw, and nothing records what they were told. It also failed para 12: no named grievance officer, and a complaint left unanswered for 45 days, past the 30 days after which a borrower can take it to RBI's Complaint Management System.",
     "wrong": "The team treated \"more data\" as free and the permission screen as a conversion step, not a consent decision.",
-    "fixes": ["Drop features that aren't needed: contacts and photos added under 1% accuracy", "A real consent screen: what, why, a decline option, and an audit trail", "In-app consent withdrawal and data deletion", "A named grievance officer on the app and Key Fact Statement, with a 30-day clock"],
+    "fixes": ["Stop reading contacts and photos: the app may not access them, and they added under 1% accuracy anyway", "A real consent screen: what, why, a decline option, and an audit trail", "In-app consent withdrawal and data deletion", "A named grievance officer on the app and Key Fact Statement, with a 30-day clock"],
+    "reflect": [
+      { "text": "Rewrite the permission screen in friendlier words", "fits": false, "note": "Clearer wording still asks for the same data, still with no way to say no." },
+      { "text": "Add more phone signals to make the scorer more accurate", "fits": false, "note": "The file shows these signals added under 1% accuracy. More of them widens the problem." },
+      { "text": "Stop collecting contacts and photos, and let borrowers decline and withdraw consent", "fits": true, "note": "This changes what is collected and gives the borrower a real choice, the two things the file shows were missing." }
+    ],
     "lesson": "An AI model's appetite for data is not a reason to collect it. Ask what each feature is worth, then ask for consent."
   }
 }

@@ -1,6 +1,6 @@
 // A 60-second guided walkthrough on the first case a player opens. Skippable; replay from Settings.
 import { savePrefs } from '../store';
-import { h } from './dom';
+import { h, focusHeading } from './dom';
 
 const STEPS = [
   { sel: '.rail', title: 'Read the case file', text: 'Start here: what happened, and the real rules in play. Stuck later? Hints cost 10 points each.' },
@@ -21,7 +21,12 @@ export function startTutorial(root: HTMLElement): void {
   const card = h('div', { class: 'coach-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'coach-title' }, count, title, text, h('div', { class: 'actions' }, skip, next));
   const layer = h('div', { class: 'coach' }, ring, card);
 
-  const done = () => { savePrefs({ tutorialDone: true }); layer.remove(); window.removeEventListener('resize', place); document.removeEventListener('keydown', onKey); };
+  const before = document.activeElement as HTMLElement | null;
+  const done = () => {
+    savePrefs({ tutorialDone: true }); layer.remove(); window.removeEventListener('resize', place); document.removeEventListener('keydown', onKey);
+    if (before && before !== document.body && before.isConnected) before.focus();
+    else focusHeading(root);
+  };
   const place = () => {
     const el = root.querySelector<HTMLElement>(STEPS[i].sel);
     const r = el?.getBoundingClientRect();

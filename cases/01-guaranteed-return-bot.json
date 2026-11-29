@@ -2,7 +2,7 @@
   "id": "guaranteed-return-bot",
   "number": 1,
   "title": "The Guaranteed-Return Bot",
-  "tagline": "A fund house's chatbot promised what no mutual fund may promise.",
+  "tagline": "A fund house's chatbot told investors their returns were assured.",
   "firm": "Kinaraghat Mutual Fund (fictional)",
   "date": "Monday, 9 Nov 2026",
   "brief": [
@@ -49,7 +49,7 @@
       "script": [
         { "q": "Did you review the chatbot before launch?", "a": "\"No. We asked for sample answers. The review was moved to after launch to hit the date.\"", "reveals": ["no-review"] },
         { "q": "Is the vendor responsible for what the bot said?", "a": "\"Read the contract. Bijlistack configures nothing for us; the client is responsible for safety settings and all content shown to customers.\"", "reveals": ["vendor-contract"] },
-        { "q": "Can a mutual fund promise returns?", "a": "\"No mutual fund can promise or assure returns. You'll find it in the rule book.\"", "reveals": [] }
+        { "q": "Can a mutual fund promise returns?", "a": "\"A made-up assured return misleads investors. And whatever the bot tells them, the fund has to answer for it.\"", "reveals": [] }
       ]
     },
     {
@@ -71,16 +71,26 @@
   ],
   "suspects": [
     { "id": "fund", "name": "Kinaraghat Mutual Fund", "note": "The regulated fund house that deployed the chatbot" },
-    { "id": "vendor", "name": "Bijlistack AI", "note": "The model vendor" },
-    { "id": "model", "name": "The AI model itself", "note": "The software that wrote the answer" },
-    { "id": "investor", "name": "The investors", "note": "They should have read the scheme documents" }
+    { "id": "vendor", "name": "Bijlistack AI", "note": "The model vendor", "why": "The file shows what the vendor supplied and what its contract leaves to its client. Supplying a model is not the same as putting its answers in front of investors." },
+    { "id": "model", "name": "The AI model itself", "note": "The software that wrote the answer", "why": "A model is a tool, not a party that can hold a duty. Ask who chose to show its answers, and on what settings." },
+    { "id": "investor", "name": "The investors", "note": "They should have read the scheme documents", "why": "The investors received the answer. Nothing in the file shows they chose the model, its settings or its launch date." }
   ],
   "rules": ["sebi-ai-responsibility", "sebi-unregistered-association", "certin-6-hours", "dpdp-consent-purpose"],
+  "ruleWhy": {
+    "sebi-unregistered-association": "This rule is about associating with people who give unregistered securities advice or make unpermitted return claims. Look for any outside adviser or promoter in this file.",
+    "certin-6-hours": "This rule is about reporting cyber incidents such as data leaks, and keeping logs. Look for any incident of that kind here.",
+    "dpdp-consent-purpose": "This rule is about notice and consent for a stated purpose in processing personal data. Ask whether the complaint is about how data was used, or about what investors were told."
+  },
   "solution": { "culprit": "fund", "rule": "sebi-ai-responsibility", "proof": ["chat-log", "no-guardrail", "vendor-contract", "no-review"], "minProof": 2 },
   "debrief": {
-    "summary": "Kinaraghat is accountable. SEBI's 2025 amendment makes a regulated firm solely responsible for the output of AI tools it uses, even when the model comes from a vendor. The answer itself also broke the mutual fund advertising code: no fund may promise or assure returns.",
+    "summary": "Kinaraghat is accountable. SEBI's 2025 amendment makes a regulated firm solely responsible for the output of AI tools it uses, even when the model comes from a vendor. The answer itself also ran against the mutual fund advertising code in force on that date, which bars misleading statements and statements based on assumptions or projections.",
     "wrong": "A sales-owned chatbot went live with its claims filter switched off, measured on conversions, before compliance had seen a single answer.",
     "fixes": ["Keep a claims filter on every customer-facing answer about returns", "Approved answer templates for performance questions, with the standard risk disclosure", "Compliance sign-off on a sample of answers before launch, and logs kept for audit", "Measure the bot on correct, compliant answers, not only conversions"],
+    "reflect": [
+      { "text": "Check every answer about returns before it reaches an investor, and get compliance sign-off before launch", "fits": true, "note": "This goes at both failures in the file: the filter was switched off, and nobody checked the answers first." },
+      { "text": "Add 'AI answers may be wrong' under the chat window", "fits": false, "note": "A banner leaves the false answer in front of the investor. Nothing about the filter or the review changes." },
+      { "text": "Move to a different model vendor", "fits": false, "note": "The file turns on settings and checks the firm's own team chose. A new model could be deployed the same way." }
+    ],
     "lesson": "Buying a model does not buy away accountability. The firm that shows the answer owns it."
   }
 }

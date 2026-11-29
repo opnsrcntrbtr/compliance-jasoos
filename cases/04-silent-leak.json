@@ -53,15 +53,25 @@
   ],
   "suspects": [
     { "id": "boondpay", "name": "Boondpay", "note": "The company running the chatbot" },
-    { "id": "bijlina-s", "name": "Bijlina Gulmoharia", "note": "Found the bug" },
-    { "id": "attacker", "name": "The person who typed the prompt", "note": "Used a prompt injection" }
+    { "id": "bijlina-s", "name": "Bijlina Gulmoharia", "note": "Found the bug", "why": "Finding and logging a bug is not the same as owing a report. Ask who the reporting duty in the rule book actually binds." },
+    { "id": "attacker", "name": "The person who typed the prompt", "note": "Used a prompt injection", "why": "The prompt exposed the flaw. This review asks what was owed after it was noticed, by when and to whom." }
   ],
   "rules": ["certin-6-hours", "dpdp-breach-72h", "rbi-dl-grievance", "sebi-unregistered-association"],
+  "ruleWhy": {
+    "dpdp-breach-72h": "Look closely at the date this duty starts to apply, and compare it with the date of this case.",
+    "rbi-dl-grievance": "This rule is about grievance officers for a non-bank lender's digital lending. Check whether this firm and this problem fit that.",
+    "sebi-unregistered-association": "This rule is about associating with people who give unregistered securities advice or make unpermitted return claims. Neither appears in this file."
+  },
   "solution": { "culprit": "boondpay", "rule": "certin-6-hours", "proof": ["bug-ticket", "status-note", "scope", "log-retention"], "minProof": 2 },
   "debrief": {
     "summary": "Boondpay broke the CERT-In Directions of 28 Apr 2022. A data leak is a listed incident and must be reported to CERT-In within 6 hours of noticing it: by about 16:00 on Monday, not on Friday. Logs must also be kept for 180 days within India, not 30 days abroad. The 72-hour report to the Data Protection Board under DPDP Rule 7 is a real rule too, but it applies only from 13 May 2027.",
     "wrong": "The team treated reporting as something to do once the story was complete, and shipped a bot with no prompt-injection tests.",
     "fixes": ["An incident runbook with a 6-hour CERT-In clock from the moment of noticing", "Report what is known, then update", "Prompt-injection and data-isolation tests before every release", "Keep logs for 180 days in India"],
+    "reflect": [
+      { "text": "Start the incident clock when someone notices, report what is known, and update later", "fits": true, "note": "This removes the wait for a complete picture, which is what the file shows went wrong with the report." },
+      { "text": "Wait until the number of affected users is final, so the report is accurate", "fits": false, "note": "That is the plan in the file. Accuracy later does not recover the time already lost." },
+      { "text": "Block the exact prompt that exposed the PANs and close the ticket", "fits": false, "note": "Blocking one phrase leaves the missing tests, the log gaps and the reporting question untouched." }
+    ],
     "lesson": "Regulators set the clock from when you notice, not from when you know everything."
   }
 }

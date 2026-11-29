@@ -53,15 +53,25 @@
   ],
   "suspects": [
     { "id": "bank", "name": "Kohrakinara Small Finance Bank", "note": "Opened the accounts" },
-    { "id": "suraagly", "name": "Suraagly Verify", "note": "Ran the video KYC platform and calls" },
-    { "id": "fraudster", "name": "Whoever made the synthetic faces", "note": "Used deepfakes to open mule accounts" }
+    { "id": "suraagly", "name": "Suraagly Verify", "note": "Ran the video KYC platform and calls", "why": "The partner ran the calls. Read who each rule in the rule book says must run them, and who answers for the result." },
+    { "id": "fraudster", "name": "Whoever made the synthetic faces", "note": "Used deepfakes to open mule accounts", "why": "Someone did make the faces. The question is how they got through, and who was meant to stop them." }
   ],
   "rules": ["rbi-vcip", "rbi-dl-consent", "certin-6-hours", "dpdp-consent-purpose"],
+  "ruleWhy": {
+    "rbi-dl-consent": "This rule is about data collected by a non-bank lender's lending apps. These accounts were opened, not loans, and the failure is not about app data access.",
+    "certin-6-hours": "This rule is about reporting cyber incidents such as data leaks, and keeping logs. Ask how the accounts were opened in the first place, before any question of reporting.",
+    "dpdp-consent-purpose": "This rule is about notice and consent for a stated purpose in processing personal data. The evidence is about how identity was checked."
+  },
   "solution": { "culprit": "bank", "rule": "rbi-vcip", "proof": ["partner-contract", "liveness-off", "fixed-script", "no-audit"], "minProof": 2 },
   "debrief": {
     "summary": "Kohrakinara broke para 18 of RBI's KYC Direction. Video KYC must be operated only by the bank's own specially trained officials, with face liveness and spoof detection, varied questions so calls are real-time, and accounts made operational only after a concurrent audit. Here a partner's staff ran the calls, liveness was off, every call used one fixed script and accounts went live with no audit. The fraudsters committed crimes, but the KYC duty sits with the bank, and outsourcing does not move it.",
     "wrong": "A growth target turned a safety control into a speed problem, and the bank treated its partner as the owner of a duty only the bank can hold.",
     "fixes": ["Bank-employed, trained officials operate every V-CIP call", "Liveness and spoof detection cannot be switched off by config", "Randomise questions on every call", "No account goes live before the concurrent audit", "Track fraud rates next to onboarding speed"],
+    "reflect": [
+      { "text": "Freeze the 40 flagged accounts and carry on as before", "fits": false, "note": "That deals with these accounts. The next synthetic face would pass the same way." },
+      { "text": "Ask the partner to promise stronger deepfake protection in its contract", "fits": false, "note": "A promise on paper does not switch liveness back on, change who runs the calls or restart the audit." },
+      { "text": "Make liveness checks, trained bank staff and audit-before-activation conditions that speed targets cannot switch off", "fits": true, "note": "This covers each control the file shows was removed or skipped." }
+    ],
     "lesson": "You can outsource the tool, not the duty."
   }
 }

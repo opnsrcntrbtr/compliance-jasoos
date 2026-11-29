@@ -52,15 +52,25 @@
   ],
   "suspects": [
     { "id": "broker", "name": "Jheelpath Securities", "note": "The SEBI-registered stockbroker that paid for referrals" },
-    { "id": "channel", "name": "Nukkadreel Media LLP", "note": "The unregistered company behind the avatar" },
-    { "id": "client", "name": "The complaining client", "note": "Chose to copy the trades" }
+    { "id": "channel", "name": "Nukkadreel Media LLP", "note": "The unregistered company behind the avatar", "why": "The channel's conduct matters, but the question is whose duty was broken. Follow the money and the partner paperwork, and read who each rule in the rule book binds." },
+    { "id": "client", "name": "The complaining client", "note": "Chose to copy the trades", "why": "Choosing to copy trades does not explain who set up, paid for or checked the referral arrangement." }
   ],
   "rules": ["sebi-unregistered-association", "sebi-ai-responsibility", "rbi-dl-consent", "dpdp-consent-purpose"],
+  "ruleWhy": {
+    "sebi-ai-responsibility": "This rule is about a SEBI-regulated person's responsibility when it uses AI tools. An avatar appears here, but ask whose tool it is and what the firm's own link to it was.",
+    "rbi-dl-consent": "This rule is about data collected by a non-bank lender's lending apps. Check whether this firm and this feature fit that.",
+    "dpdp-consent-purpose": "This rule is about notice and consent for a stated purpose in processing personal data. The complaint and the evidence turn on something else."
+  },
   "solution": { "culprit": "broker", "rule": "sebi-unregistered-association", "proof": ["referral-fee", "not-registered", "video-still", "no-diligence"], "minProof": 2 },
   "debrief": {
     "summary": "Jheelpath Securities broke SEBI's 2024 rule on associating with unregistered persons. A regulated entity must not deal, through money or referrals, with anyone giving securities advice without registration or making return claims SEBI has not permitted. Paying an unregistered channel with an 80% win-rate claim per funded account is exactly that.",
     "wrong": "Growth onboarded a partner like any affiliate, checking tax and bank details but not registration or claims.",
     "fixes": ["Check SEBI registration before any partner agreement", "Review partner content for return or performance claims", "No referral fees to unregistered persons", "Monitor where new accounts come from and flag sudden spikes for review"],
+    "reflect": [
+      { "text": "Ask the channel to add 'not investment advice' to each video", "fits": false, "note": "A label does not change who is being paid for referrals, or the claims being made." },
+      { "text": "Check a partner's SEBI registration and return claims before signing or paying", "fits": true, "note": "This closes the gap in the file: the checklist asked for tax and bank details only." },
+      { "text": "Lower the fee paid for each funded account", "fits": false, "note": "A smaller payment is still a paid link with the same partner." }
+    ],
     "lesson": "An AI avatar doesn't change who is accountable. The regulated firm that pays for the traffic owns the association."
   }
 }

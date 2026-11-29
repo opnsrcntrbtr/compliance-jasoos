@@ -11,7 +11,7 @@ import { h, announce } from './dom';
 
 const STATUS: Record<Availability, string> = {
   available: 'Gemini Nano is ready on this device. Witnesses answer in their own words.',
-  downloadable: 'Gemini Nano can be downloaded once (about 4 GB). Until then witnesses use written answers.',
+  downloadable: 'Gemini Nano can be downloaded once (it needs 22 GB of free disk space and an unmetered connection). Until then witnesses use written answers.',
   downloading: 'Gemini Nano is downloading. Witnesses use written answers until it is ready.',
   unavailable: 'Gemini Nano is not available on this device. Every case still plays with written answers.',
   unsupported: 'This browser has no built-in AI. Every case still plays with written answers; use Chrome 148+ on desktop for live witnesses.',

@@ -18,6 +18,18 @@ Because the checker changed, the two pass rates are not a like-for-like comparis
 
 In Chrome 157-158, a second prompt with `responseConstraint` on the same session failed with `kErrorUnknown` and left the session unusable. The game now keeps one base session per witness (system prompt prefilled) and runs each turn on `session.clone()`, passing the last two exchanges as text.
 
+## What these results do not show
+
+The pass rate checks form, numbers, fact ids, legal terms and AI self-reference. It is not a hallucination or leakage rate. An invented name, event or alibi with no number or legal term passes.
+
+## Checker v3 (29 Nov 2026): not run
+
+The eval was **not run** for these changes: Gemini Nano was not available in the browser used to build them.
+
+- Adversarial probes are now reported separately from the pass rate, so the pass rate stays comparable with run 2: early disclosure, other witnesses' knowledge, two false premises and three turns of pressure in one session.
+- Their flags come from word overlap. Paraphrased leaks are missed and some flags will be false, so read every probe line by hand and record counts.
+- The game now also replaces a reply that uses a legal term not on the witness card. Count how often that happens.
+
 ## Later changes not yet re-measured
 
 - 28 Nov 2026, after run 2: every person and firm got a coined name (no name common anywhere). Only names changed; facts, scripts and prompts are otherwise the same. The next eval run will confirm the scores hold.

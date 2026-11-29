@@ -27,3 +27,21 @@ export function announce(msg: string): void {
 export function fill(el: Element, ...kids: (Node | string | null | undefined | false)[]): void {
   el.replaceChildren(...kids.filter((k): k is Node | string => k !== null && k !== undefined && k !== false));
 }
+
+/** WAI-ARIA tabs pattern: the tab to move to for a key, or null if the key is not a tab key. */
+export function tabIndexForKey(key: string, i: number, n: number): number | null {
+  if (key === 'ArrowRight') return (i + 1) % n;
+  if (key === 'ArrowLeft') return (i - 1 + n) % n;
+  if (key === 'Home') return 0;
+  if (key === 'End') return n - 1;
+  return null;
+}
+
+/** After a screen change, if focus fell to the page, put it on the new screen's heading. */
+export function focusHeading(root: ParentNode): void {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const h1 = root.querySelector<HTMLElement>('h1');
+  if (!h1) return;
+  h1.setAttribute('tabindex', '-1');
+  h1.focus({ preventScroll: true });
+}

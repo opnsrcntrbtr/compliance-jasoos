@@ -2,6 +2,7 @@
 // and every case can be solved with written answers alone (no model needed).
 import { readFileSync, readdirSync } from 'node:fs';
 import type { Case, Rule } from '../src/engine/types.ts';
+import { isOfficialUrl } from './official-url.ts';
 
 const rules: Rule[] = JSON.parse(readFileSync('rules/rules.json', 'utf8'));
 const ruleIds = new Set(rules.map((r) => r.id));
@@ -9,7 +10,7 @@ const errors: string[] = [];
 const err = (where: string, msg: string) => errors.push(`${where}: ${msg}`);
 
 for (const r of rules) {
-  if (!/^https:\/\//.test(r.url)) err(`rule ${r.id}`, 'url must be https');
+  if (!isOfficialUrl(r.url)) err(`rule ${r.id}`, 'url must be https on an official host (put commentary in `secondary`)');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) err(`rule ${r.id}`, 'checkedOn must be YYYY-MM-DD');
   if (!r.inForce) err(`rule ${r.id}`, 'inForce is required');
 }
@@ -44,6 +45,11 @@ for (const file of files) {
   for (const id of [s.rule, ...(s.altRules ?? []), ...c.rules]) if (!ruleIds.has(id)) err(at, `rule ${id} is not in the rule book`);
   if (!c.rules.includes(s.rule)) err(at, 'the solution rule must be offered in the accusation');
   if (c.rules.length < 3) err(at, 'offer at least 3 rules so the choice is real');
+  // Every wrong choice must explain itself.
+  for (const x of c.suspects) if (x.id !== s.culprit && !x.why) err(at, `wrong suspect ${x.id} needs why`);
+  for (const id of c.rules) if (id !== s.rule && !s.altRules?.includes(id) && !c.ruleWhy?.[id]) err(at, `wrong rule ${id} needs ruleWhy`);
+  const reflect = c.debrief.reflect ?? [];
+  if (reflect.length !== 3 || !reflect.some((o) => o.fits) || !reflect.some((o) => !o.fits)) err(at, 'debrief.reflect needs 3 options, with at least one that fits and one that does not');
   const proofReachable = s.proof.filter((id) => reachable.has(id)).length;
   if (proofReachable < s.minProof) err(at, `only ${proofReachable} proof facts are reachable; ${s.minProof} needed`);
   for (const id of s.proof) if (!factIds.has(id)) err(at, `proof ${id} is not a fact`);

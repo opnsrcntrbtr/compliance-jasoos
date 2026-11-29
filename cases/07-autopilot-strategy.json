@@ -52,15 +52,24 @@
   ],
   "suspects": [
     { "id": "toofanpeth", "name": "Toofanpeth Securities", "note": "The broker offering Autopilot" },
-    { "id": "chamakbit", "name": "Chamakbit Labs", "note": "Built and runs the strategy" },
-    { "id": "customers", "name": "The customers who switched it on", "note": "Chose to use Autopilot" }
+    { "id": "chamakbit", "name": "Chamakbit Labs", "note": "Built and runs the strategy", "why": "The partner built the strategy and sends the orders. Read how the rule book describes its role, and whose system the orders go into." },
+    { "id": "customers", "name": "The customers who switched it on", "note": "Chose to use Autopilot", "why": "Switching a feature on does not make a customer responsible for how it was offered, approved or connected." }
   ],
   "rules": ["sebi-retail-algo", "sebi-ai-responsibility", "sebi-unregistered-association", "certin-6-hours"],
+  "ruleWhy": {
+    "sebi-unregistered-association": "This rule is about associating with people who give unregistered securities advice or make unpermitted return claims. Check whether the evidence turns on advice or return claims, or on how orders reached the market.",
+    "certin-6-hours": "This rule is about reporting cyber incidents such as data leaks, and keeping logs. Nothing in the file shows data leaking or an attack."
+  },
   "solution": { "culprit": "toofanpeth", "rule": "sebi-retail-algo", "altRules": ["sebi-ai-responsibility"], "proof": ["launch-page", "not-registered", "vendor-direct", "legal-memo"], "minProof": 2 },
   "debrief": {
-    "summary": "Toofanpeth broke SEBI's retail algo framework (circular of 4 Feb 2025), which applies to all stock brokers from 1 April 2026. Retail algo products, including a partner's strategy, must go through the broker and be registered with the exchange before customers use them. Autopilot was never registered, had no exchange algo identifier, and its orders came straight from the partner's server untagged. SEBI's rule that a firm is solely responsible for its AI tools also points at Toofanpeth, so naming that rule instead earns partial credit.",
+    "summary": "Toofanpeth broke SEBI's retail algo framework (set out on 4 Feb 2025 and now in the Stock Brokers master circular), which applies to all stock brokers from 1 April 2026. Retail algo products, including a partner's strategy, must go through the broker and be registered with the exchange before customers use them. Autopilot was never registered, had no exchange algo identifier, and its orders came straight from the partner's server untagged. SEBI's rule that a firm is solely responsible for its AI tools also points at Toofanpeth, so naming that rule instead earns partial credit.",
     "wrong": "Product treated a launch date as more binding than a legal memo, and let a partner's server trade on customers' keys with no broker controls.",
     "fixes": ["Register every retail algo strategy with the exchange before launch", "Route partner orders through broker systems that tag and check algo orders", "Kill switches and order-rate limits per strategy", "A launch gate that legal sign-off cannot be skipped past"],
+    "reflect": [
+      { "text": "Block launch until the exchange has approved the algo and partner orders pass through the broker's controls", "fits": true, "note": "This addresses both the missing approval and the untagged orders in the file." },
+      { "text": "Add a risk warning before a customer switches Autopilot on", "fits": false, "note": "A warning informs the customer. It does not get the strategy approved or route its orders through the broker." },
+      { "text": "Limit Autopilot to customers who trade often", "fits": false, "note": "A smaller audience would still be trading on a strategy that was never submitted." }
+    ],
     "lesson": "An AI that trades for customers is a regulated algo first and a feature second."
   }
 }

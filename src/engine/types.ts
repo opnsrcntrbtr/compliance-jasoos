@@ -9,6 +9,7 @@ export interface Rule {
   url: string; // official source where one was verified
   secondary?: { label: string; url: string };
   checkedOn: string; // ISO date the summary was checked against the source
+  notice?: string; // shown to players while a citation is being re-checked
 }
 
 export interface Fact {
@@ -38,7 +39,7 @@ export interface Witness {
   script: ScriptLine[];
 }
 
-export interface Suspect { id: string; name: string; note: string }
+export interface Suspect { id: string; name: string; note: string; why?: string /* wrong options only: shown after choosing them */ }
 
 export interface Case {
   id: string;
@@ -53,6 +54,8 @@ export interface Case {
   witnesses: Witness[];
   suspects: Suspect[];
   rules: string[]; // rule ids offered in the accusation (includes distractors)
+  ruleWhy?: Record<string, string>; // for each wrong rule: why it does not fit, without naming the answer
   solution: { culprit: string; rule: string; altRules?: string[]; proof: string[]; minProof: number };
-  debrief: { summary: string; wrong: string; fixes: string[]; lesson: string };
+  /** `reflect`: authored changes the player picks from before reading the answer. Ungraded and never scored. */
+  debrief: { summary: string; wrong: string; fixes: string[]; reflect: { text: string; fits: boolean; note: string }[]; lesson: string };
 }

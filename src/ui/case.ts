@@ -1,12 +1,13 @@
 import type { Case, Witness } from '../engine/types';
 import { accuse, breakdown, discover, factById, MAX_HINTS, MAX_STRIKES, newState, SCORE, takeHint, type CaseState } from '../engine/engine';
 import { hintText } from '../engine/hints';
+import { wrongWhy } from '../engine/feedback';
 import { startTutorial } from './tutorial';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
-import { loadPrefs, saveResult } from '../store';
-import { h, link, announce } from './dom';
+import { loadPrefs, recordFirstTry, saveResult } from '../store';
+import { h, link, announce, tabIndexForKey } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
 
@@ -63,7 +64,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   hintBtn.addEventListener('click', () => {
     if (!takeHint(state)) return;
     hintBox.append(h('p', { class: 'hint' }, h('strong', {}, `Hint ${state.hints}: `), hintText(c, state.hints, state.found)));
-    drawHintBtn(); drawMeter(); announce(`Hint ${state.hints} taken, minus ${SCORE.hint} points`);
+    drawHintBtn(); drawMeter(); if (hintBtn.disabled) { const last = hintBox.lastElementChild as HTMLElement; last.tabIndex = -1; last.focus(); } announce(`Hint ${state.hints} taken, minus ${SCORE.hint} points`);
   });
   drawHintBtn();
   const rail = h('aside', { class: 'rail', 'aria-label': 'Case file and rule book' },
@@ -77,6 +78,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       return h('details', { class: 'rule' },
         h('summary', {}, r.short),
         h('p', { class: 'rule-title' }, r.title),
+        r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
         h('p', {}, r.summary),
         h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
         h('p', { class: 'small' }, link(r.url, 'Source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
@@ -100,7 +102,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       return h('article', { class: `card ${paperFor(f.title)} ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
         h('h3', {}, f.title),
         h('p', { class: 'evidence' }, f.text),
-        h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); } }, on ? 'Unpin' : 'Pin as proof'),
+        h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); cards.querySelector<HTMLElement>(`[data-id="${id}"] button`)?.focus(); } }, on ? 'Unpin' : 'Pin as proof'),
       );
     }));
     requestAnimationFrame(drawStrings);
@@ -133,18 +135,28 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const form = h('form', { class: 'ask' }, input, send);
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Witnesses' });
   const who = h('div', { class: 'who' });
+  const panel = h('div', { class: 'chat-panel', role: 'tabpanel', id: 'witness-panel' });
   const moods = new Map<string, string>();
   const transcripts = new Map<string, HTMLElement[]>();
 
   const bubble = (cls: string, text: string, meta?: string) => h('div', { class: `msg ${cls}` }, h('p', {}, text), meta ? h('span', { class: 'meta' }, meta) : null);
   const drawWitness = () => {
-    tabs.replaceChildren(...c.witnesses.map((w) => h('button', { role: 'tab', type: 'button', 'aria-selected': w.id === current.id ? 'true' : 'false', onclick: () => { current = w; drawWitness(); } }, portrait(w.id, moods.get(w.id), 22), w.name.split(' ')[0])));
+    tabs.replaceChildren(...c.witnesses.map((w, i) => h('button', { role: 'tab', type: 'button', id: `tab-${w.id}`, 'aria-controls': 'witness-panel', 'aria-selected': w.id === current.id ? 'true' : 'false', tabindex: w.id === current.id ? 0 : -1,
+      onclick: () => selectWitness(i),
+      onkeydown: ((e: KeyboardEvent) => { const to = tabIndexForKey(e.key, i, c.witnesses.length); if (to !== null) { e.preventDefault(); selectWitness(to); } }) as EventListener }, portrait(w.id, moods.get(w.id), 22), w.name.split(' ')[0])));
+    panel.setAttribute('aria-labelledby', `tab-${current.id}`);
     who.replaceChildren(portrait(current.id, moods.get(current.id) ?? 'calm', 64), h('div', {}, h('strong', {}, current.name), h('span', { class: 'muted small' }, current.role)));
     if (!transcripts.has(current.id)) transcripts.set(current.id, [bubble('them', current.opener)]);
     log.replaceChildren(...transcripts.get(current.id)!);
     chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
     log.scrollTop = log.scrollHeight;
     if (live) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
+  };
+
+  const selectWitness = (i: number) => {
+    current = c.witnesses[i];
+    drawWitness();
+    (tabs.children[i] as HTMLElement).focus();
   };
 
   let busy = false;
@@ -179,7 +191,8 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   };
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
 
-  const chat = h('section', { class: 'chat', 'aria-label': 'Interrogation' }, tabs, who, log, chips, form);
+  panel.append(who, log, chips, form);
+  const chat = h('section', { class: 'chat', 'aria-label': 'Interrogation' }, tabs, panel);
 
   // ---------- accusation ----------
   const culprit = h('select', { 'aria-label': 'Who is accountable' }, h('option', { value: '' }, 'Who is accountable?'), ...c.suspects.map((s) => h('option', { value: s.id }, s.name)));
@@ -194,11 +207,15 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   };
   culprit.addEventListener('change', drawAccuse);
   rule.addEventListener('change', drawAccuse);
+  let firstPlay = false; // true only if this play set the learning record
   accuseBtn.addEventListener('click', () => {
     const v = accuse(c, state, culprit.value, rule.value, [...pinned]);
+    if (state.attempts.length === 1) firstPlay = recordFirstTry(c.id, { ...state.attempts[0], hints: state.hints });
     drawStrikes(); drawMeter();
     if (v.kind === 'wrong') {
-      feedback.textContent = `${WRONG[v.reason]} ${v.strikesLeft} accusation${v.strikesLeft === 1 ? '' : 's'} left.`;
+      const why = wrongWhy(c, v.reason, culprit.value, rule.value);
+      const text = why ? `${v.reason === 'rule' ? 'Right party; wrong rule. ' : ''}${why}` : WRONG[v.reason];
+      feedback.textContent = `${text} ${v.strikesLeft} accusation${v.strikesLeft === 1 ? '' : 's'} left.`;
       feedback.className = 'feedback bad';
       announce(feedback.textContent);
       return;
@@ -206,7 +223,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     const solved = v.kind === 'solved';
     const { best } = saveResult(c.id, { solved, score: solved ? v.score : 0, strikes: state.strikes, hints: state.hints, mainRule: solved && rule.value === c.solution.rule, found: [...state.found], attempts: state.attempts });
     voices.forEach((x) => x.destroy());
-    renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule);
+    renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule, firstPlay);
   });
   // ---------- phone layout: one pane at a time, switched from a bottom tab bar ----------
   const paneTabs = h('nav', { class: 'pane-tabs', 'aria-label': 'Case sections' });
@@ -215,13 +232,22 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const drawPanes = () => {
     screen.dataset.pane = pane;
     paneTabs.replaceChildren(...([['rail', 'Case file'], ['board', 'Evidence'], ['chat', 'Witnesses']] as const).map(([id, label]) =>
-      h('button', { type: 'button', 'aria-pressed': pane === id ? 'true' : 'false', onclick: () => { pane = id; if (id === 'board') unseen = 0; drawPanes(); window.scrollTo(0, 0); } },
+      h('button', { type: 'button', 'aria-pressed': pane === id ? 'true' : 'false', onclick: () => { pane = id; if (id === 'board') unseen = 0; drawPanes(); (paneTabs.querySelector('[aria-pressed="true"]') as HTMLElement).focus({ preventScroll: true }); window.scrollTo(0, 0); } },
         label, id === 'board' && unseen ? h('span', { class: 'dot', 'aria-label': `${unseen} new` }, String(unseen)) : null)));
   };
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
     h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);
 
+  // Skip links are buttons: a real #anchor would be read by the hash router.
+  const skipTo = (label: string, show: 'board' | 'chat' | null, target: () => HTMLElement | null) =>
+    h('button', { class: 'skip', type: 'button', onclick: () => { if (show) { pane = show; drawPanes(); } target()?.focus(); } }, label);
+  const skips = h('div', { class: 'skips' },
+    skipTo('Skip to evidence', 'board', () => { board.tabIndex = -1; return board; }),
+    skipTo('Skip to witnesses', 'chat', () => tabs.querySelector<HTMLElement>('[aria-selected="true"]')),
+    skipTo('Skip to accusation', null, () => culprit));
+
   const screen = h('div', { class: 'case-screen' },
+      skips,
       h('header', { class: 'case-head' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),

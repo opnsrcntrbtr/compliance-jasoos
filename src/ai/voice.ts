@@ -1,5 +1,6 @@
 import type { Case, Witness } from '../engine/types';
-import { allowedNumbers, factById, factsForTurn, inventsNumbers, scriptedAnswer } from '../engine/engine';
+import { factById, factsForTurn, scriptedAnswer } from '../engine/engine';
+import { replyProblem } from './guards';
 import { NanoWitness, nanoAvailability, type Availability } from './nano';
 
 export interface Reply { line: string; reveals: string[]; source: 'nano' | 'script'; ms: number; fellBack?: string; mood?: string }
@@ -20,14 +21,13 @@ export class WitnessVoice {
         if (this.warming) await this.warming;
         this.nano ??= await NanoWitness.create(this.c, this.w);
         const r = await this.nano.ask(question, chip?.a);
-        const tooLong = r.line.split(/\s+/).length > 80;
-        const invented = inventsNumbers(r.line, allowedNumbers(this.c, this.w));
-        if (!tooLong && !invented && r.line.trim()) {
+        const problem = replyProblem(this.c, this.w, r.line);
+        if (!problem) {
           // A chip's facts are always unlocked; free questions unlock only facts the model proposed AND the question touches.
           const reveals = chip ? factsForTurn(this.c, this.w, question, [], chip.reveals) : factsForTurn(this.c, this.w, question, r.factIds);
           return { line: r.line, reveals, source: 'nano', ms: performance.now() - t0, mood: r.mood };
         }
-        return { ...this.fallback(question, scripted, chip), ms: performance.now() - t0, fellBack: tooLong ? 'too long' : invented ? 'invented a number' : 'empty' };
+        return { ...this.fallback(question, scripted, chip), ms: performance.now() - t0, fellBack: problem };
       } catch (e) {
         return { ...this.fallback(question, scripted, chip), ms: performance.now() - t0, fellBack: String((e as Error)?.message ?? e).slice(0, 80) };
       }

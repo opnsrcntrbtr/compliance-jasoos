@@ -7,8 +7,9 @@ import { postCase } from '../leaderboard';
 import { rankFor } from '../engine/codename';
 import { BADGES, cleanStreak, earnedBadges } from '../engine/badges';
 import { sharePanel } from './share';
+import { compareProof } from '../engine/feedback';
 
-export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true): void {
+export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
   const r = ruleById(c.solution.rule)!;
   const missed = c.facts.filter((f) => !state.found.includes(f.id));
   const progress = loadProgress();
@@ -75,29 +76,69 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   const badgeBox = fresh.length ? h('section', { class: 'badges-new', 'aria-label': 'Badges earned' },
     ...fresh.map((x) => h('div', { class: 'badge earned' }, h('span', { class: 'badge-seal', 'aria-hidden': 'true' }, '★'), h('div', {}, h('strong', {}, x.title), h('span', { class: 'muted small' }, x.how))))) : null;
 
+  // ---------- stage 1: commit to a change before reading (skippable, ungraded, never stored or sent) ----------
+  const cmp = compareProof(c, lastProof);
+  const titles = (ids: string[]) => ids.map((id) => factById(c, id)!.title);
+  const proofCol = (heading: string, ids: string[], empty: string) => h('div', {}, h('h3', {}, heading), ids.length ? h('ul', {}, ...titles(ids).map((x) => h('li', {}, x))) : h('p', { class: 'muted small' }, empty));
+  const yours = h('p', { class: 'reflect-note' });
+  const reveal = h('div', { class: 'reveal', hidden: true });
+  const compareBtn = h('button', { class: 'btn', type: 'submit', disabled: true }, 'Compare with the file');
+  const radios = c.debrief.reflect.map((o, i) => h('input', { type: 'radio', name: 'reflect', value: String(i), onchange: () => { compareBtn.disabled = false; } }));
+  const show = (choice: number | null) => {
+    const o = choice === null ? null : c.debrief.reflect[choice];
+    if (o) yours.replaceChildren(h('strong', {}, o.fits ? 'Your change goes at the cause. ' : 'Your change leaves the cause in place. '), `You chose: ${o.text}. ${o.note}`);
+    yours.hidden = !o;
+    ask.remove();
+    reveal.hidden = false;
+    const first = reveal.querySelector<HTMLElement>('h2')!;
+    first.tabIndex = -1; first.focus();
+  };
+  const ask = h('form', { class: 'reflect', onsubmit: ((e: Event) => { e.preventDefault(); const picked = radios.find((r) => r.checked); if (picked) show(Number(picked.value)); }) as EventListener },
+    h('fieldset', {},
+      h('legend', {}, 'Before you read the file: which one change would you make?'),
+      ...c.debrief.reflect.map((o, i) => h('label', {}, radios[i], h('span', {}, o.text)))),
+    h('p', { class: 'muted small' }, 'Not scored. Your choice is not saved or sent.'),
+    h('div', { class: 'actions' }, compareBtn, h('button', { class: 'btn ghost', type: 'button', onclick: () => show(null) }, 'Skip to the file')));
+
+  // ---------- stage 2: your pins beside the answer, one take-away, the explanation, then the score ----------
+  reveal.append(...[
+    h('h2', {}, 'Your proof and the file'),
+    h('p', { class: 'muted small' }, firstPlay ? 'Your first accusation on this case is saved in your learning record, on this device only (see Profile).' : 'Practice run: your learning record keeps only your first try.'),
+    yours,
+    h('div', { class: 'proof-compare' },
+      proofCol('Key cards you pinned', cmp.key, 'None.'),
+      proofCol('Key cards you did not pin', cmp.missed, 'None. You had every key card.'),
+      proofCol('Pinned, but not proof', cmp.extra, 'None.')),
+    h('p', { class: 'kicker' }, 'Take this with you'),
+    h('p', { class: 'lesson' }, c.debrief.lesson),
+    h('p', { class: 'lede' }, c.debrief.summary),
+    h('section', { class: 'rule-card' },
+      h('p', { class: 'kicker' }, 'The real rule'),
+      h('h2', {}, r.title),
+      r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
+      h('p', {}, r.summary),
+      h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
+      h('p', {}, link(r.url, 'Read the source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
+    ),
+    h('div', { class: 'two' },
+      h('section', {}, h('h2', {}, 'What went wrong'), h('p', {}, c.debrief.wrong)),
+      h('section', {}, h('h2', {}, 'What the team should have built'), h('ul', {}, ...c.debrief.fixes.map((f) => h('li', {}, f)))),
+    ),
+    h('p', { class: 'muted small' }, `You asked ${state.asked} question${state.asked === 1 ? '' : 's'} and found ${state.found.length} of ${c.facts.length} pieces of evidence.${missed.length ? ` Missed: ${missed.map((f) => factById(c, f.id)!.title).join(', ')}.` : ''}`),
+    solved ? h('h2', {}, `Your score: ${state.score} points`) : null,
+    scoreBox,
+    badgeBox,
+    shareSlot,
+  ].filter((x): x is Exclude<typeof x, null> => x !== null));
+
   root.replaceChildren(
     h('main', { class: 'debrief' },
       h('div', { class: `stamp ${solved ? 'ok' : 'bad'}`, role: 'img', 'aria-label': solved ? 'Breach confirmed' : 'Case closed unsolved' }, solved ? (state.strikes === 0 && state.hints === 0 ? 'CLEAN SOLVE' : 'BREACH CONFIRMED') : 'CLOSED UNSOLVED'),
       h('p', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')} · ${c.title}`),
-      h('h1', {}, solved ? `Solved: ${state.score} points` : 'Out of accusations'),
+      h('h1', {}, solved ? 'Case solved' : 'Out of accusations'),
       note ? h('p', { class: 'callout' }, note) : null,
-      scoreBox,
-      badgeBox,
-      h('p', { class: 'lede' }, c.debrief.summary),
-      h('section', { class: 'rule-card' },
-        h('p', { class: 'kicker' }, 'The real rule'),
-        h('h2', {}, r.title),
-        h('p', {}, r.summary),
-        h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
-        h('p', {}, link(r.url, 'Read the source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
-      ),
-      h('div', { class: 'two' },
-        h('section', {}, h('h2', {}, 'What went wrong'), h('p', {}, c.debrief.wrong)),
-        h('section', {}, h('h2', {}, 'What the team should have built'), h('ul', {}, ...c.debrief.fixes.map((f) => h('li', {}, f)))),
-      ),
-      h('p', { class: 'lesson' }, c.debrief.lesson),
-      h('p', { class: 'muted small' }, `You asked ${state.asked} question${state.asked === 1 ? '' : 's'} and found ${state.found.length} of ${c.facts.length} pieces of evidence.${missed.length ? ` Missed: ${missed.map((f) => factById(c, f.id)!.title).join(', ')}.` : ''}`),
-      shareSlot,
+      ask,
+      reveal,
       h('div', { class: 'actions' },
         h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, 'Case files'),
         onNext ? h('button', { class: 'btn', type: 'button', onclick: onNext }, 'Next case →') : null,

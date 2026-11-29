@@ -1,5 +1,7 @@
 // Progress lives in this browser. Best scores are posted to the leaderboard under your codename
 // (automatic by default; switch off in Settings). Nothing else leaves the device.
+import { compareProof } from './engine/feedback';
+import type { Case } from './engine/types';
 import type { Attempt } from './engine/engine';
 import { isCodename, migrateCodename, randomCodename } from './engine/codename';
 
@@ -25,6 +27,7 @@ const RUNS = 'cd-runs-v1';
 const HISTORY = 'cd-history-v1';
 const PREFS = 'cd-prefs-v1';
 const PROFILE = 'cd-profile-v1';
+const FIRST = 'cd-first-v1';
 
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? 'null') as T) ?? d; } catch { return d; } };
 const write = (k: string, v: unknown): void => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage may be blocked; play still works */ } };
@@ -79,10 +82,10 @@ export const legacy = (p: Progress = loadProgress()): string[] => Object.entries
 export const totalScore = (p: Progress = loadProgress()): number => Object.values(p).reduce((a, r) => a + (r.solved ? r.score : 0), 0);
 
 export function exportProgress(): string {
-  return JSON.stringify({ exportedAt: new Date().toISOString(), profile: loadProfile(), progress: loadProgress(), runs: loadRuns(), history: loadHistory(), prefs: loadPrefs() }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), profile: loadProfile(), progress: loadProgress(), runs: loadRuns(), history: loadHistory(), firstTries: loadFirstTries(), prefs: loadPrefs() }, null, 2);
 }
 export function resetProgress(): void {
-  for (const k of [KEY, RUNS, HISTORY]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+  for (const k of [KEY, RUNS, HISTORY, FIRST]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
 }
 
 // ---------- profile: a generated codename, never free text ----------
@@ -111,3 +114,37 @@ export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; t
 const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [] };
 export const loadPrefs = (): Prefs => ({ ...BASE, ...read<Partial<Prefs>>(PREFS, {}) });
 export const savePrefs = (p: Partial<Prefs>): void => write(PREFS, { ...loadPrefs(), ...p });
+
+// ---------- learning record: the first accusation on each case. Stays in this browser; nothing here is sent. ----------
+export interface FirstTry { at: string; culprit: string; rule: string; proof: string[]; hints: number }
+export type FirstTries = Record<string, FirstTry>;
+export const loadFirstTries = (): FirstTries => read<FirstTries>(FIRST, {});
+
+/** Freeze a first accusation. Returns false for practice: already recorded, or the case was finished before. */
+export function recordFirstTry(caseId: string, t: Omit<FirstTry, 'at'>): boolean {
+  const all = loadFirstTries();
+  if (all[caseId] || loadProgress()[caseId] || loadRuns().some((r) => r.caseId === caseId)) return false;
+  all[caseId] = { at: new Date().toISOString(), culprit: t.culprit, rule: t.rule, proof: [...t.proof], hints: t.hints };
+  write(FIRST, all);
+  return true;
+}
+
+export function skillSummary(all: FirstTries, cases: Case[]) {
+  const sum = { cases: 0, culpritRight: 0, ruleRight: 0, keyPinned: 0, keyTotal: 0, extraPinned: 0, withHints: 0 };
+  for (const c of cases) {
+    const t = all[c.id];
+    if (!t) continue;
+    const cmp = compareProof(c, t.proof);
+    sum.cases += 1;
+    if (t.culprit === c.solution.culprit) sum.culpritRight += 1;
+    if (t.rule === c.solution.rule) sum.ruleRight += 1;
+    sum.keyPinned += cmp.key.length;
+    sum.keyTotal += c.solution.proof.length;
+    sum.extraPinned += cmp.extra.length;
+    if (t.hints > 0) sum.withHints += 1;
+  }
+  return sum;
+}
+
+export const exportFirstTries = (): string => JSON.stringify({ exportedAt: new Date().toISOString(), firstTries: loadFirstTries() }, null, 2);
+export function deleteFirstTries(): void { try { localStorage.removeItem(FIRST); } catch { /* ignore */ } }

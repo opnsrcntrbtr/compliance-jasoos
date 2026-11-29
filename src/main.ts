@@ -10,6 +10,7 @@ import { renderAccount } from './ui/account-page';
 import { renderLeague } from './ui/league-page';
 import { renderPost } from './ui/post-page';
 import { loadPrefs } from './store';
+import { focusHeading } from './ui/dom';
 
 const root = document.getElementById('app')!;
 
@@ -19,28 +20,29 @@ const profile = () => (location.hash = '#/profile');
 const settings = () => (location.hash = '#/settings');
 const openCase = (id: string) => (location.hash = `#/case/${id}`);
 
-function route(): void {
+function route(): Promise<void> {
   document.body.classList.toggle('no-motion', !loadPrefs().motion);
-  if (location.hash.startsWith('#/leaderboard')) { window.scrollTo(0, 0); void renderBoard(root, home, profile); return; }
-  if (location.hash.startsWith('#/profile')) { window.scrollTo(0, 0); void renderProfile(root, home, openCase, board); return; }
+  if (location.hash.startsWith('#/leaderboard')) { window.scrollTo(0, 0); return Promise.resolve(renderBoard(root, home, profile)); }
+  if (location.hash.startsWith('#/profile')) { window.scrollTo(0, 0); return Promise.resolve(renderProfile(root, home, openCase, board)); }
   const go = (hash: string) => { location.hash = hash; };
-  if (location.hash.startsWith('#/account')) { window.scrollTo(0, 0); void renderAccount(root, home, go); return; }
+  if (location.hash.startsWith('#/account')) { window.scrollTo(0, 0); return Promise.resolve(renderAccount(root, home, go)); }
   const lg = location.hash.match(/^#\/league\/([\w-]{8})/);
-  if (lg) { window.scrollTo(0, 0); void renderLeague(root, lg[1], home, go); return; }
+  if (lg) { window.scrollTo(0, 0); return Promise.resolve(renderLeague(root, lg[1], home, go)); }
   const pp = location.hash.match(/^#\/post\/([\w-]+)/);
-  if (pp) { window.scrollTo(0, 0); void renderPost(root, pp[1], home); return; }
-  if (location.hash.startsWith('#/settings')) { window.scrollTo(0, 0); void renderSettings(root, home); return; }
+  if (pp) { window.scrollTo(0, 0); return Promise.resolve(renderPost(root, pp[1], home)); }
+  if (location.hash.startsWith('#/settings')) { window.scrollTo(0, 0); return Promise.resolve(renderSettings(root, home)); }
   const m = location.hash.match(/^#\/case\/([\w-]+)/);
   const c = m ? CASES.find((x) => x.id === m[1]) : undefined;
   window.scrollTo(0, 0);
-  if (!c) { void renderHome(root, openCase, board, profile, settings); return; }
+  if (!c) return Promise.resolve(renderHome(root, openCase, board, profile, settings));
   const i = CASES.indexOf(c);
   const next = CASES[i + 1];
-  void renderCase(root, c, home, next ? () => (location.hash = `#/case/${next.id}`) : null, board);
+  return renderCase(root, c, home, next ? () => (location.hash = `#/case/${next.id}`) : null, board);
 }
 
-window.addEventListener('hashchange', route);
-route();
+// In-app navigation moves focus to the new screen; the first page load leaves it alone.
+window.addEventListener('hashchange', () => void route().then(() => focusHeading(root)));
+void route();
 // Post any best scores that did not reach the leaderboard last time (for example, while offline).
 void (async () => {
   // Signed in with LinkedIn? Tie this device's codename to the account (or adopt the account's) before posting.

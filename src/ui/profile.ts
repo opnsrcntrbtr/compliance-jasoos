@@ -1,6 +1,6 @@
 import { CASES } from '../content';
 import { fetchPlayer } from '../leaderboard';
-import { legacy, loadHistory, loadProfile, loadProgress, loadRuns, totalScore, unposted } from '../store';
+import { deleteFirstTries, exportFirstTries, loadFirstTries, skillSummary, legacy, loadHistory, loadProfile, loadProgress, loadRuns, totalScore, unposted } from '../store';
 import { rankFor, RANKS, rankInitials } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { BADGES, bestStreak, cleanStreak, earnedBadges } from '../engine/badges';
@@ -52,6 +52,35 @@ export async function renderProfile(root: HTMLElement, onExit: () => void, openC
       );
     })));
 
+  // learning record: first tries only, kept in this browser
+  const skills = h('section', { class: 'skills-practised' });
+  const drawSkills = (done = '') => {
+    const k = skillSummary(loadFirstTries(), CASES);
+    const title = h('h2', {}, 'Skills practised');
+    const note = h('p', { class: 'muted small' }, 'Counted from your first accusation on each case and kept only in this browser; the record itself is never sent. (Posting a score still sends that play\'s case log, which lists its accusations.) Cases you finished before this record existed are not counted. This is practice data, not a certificate or a measure of what you have learned.');
+    const save = () => {
+      const url = URL.createObjectURL(new Blob([exportFirstTries()], { type: 'application/json' }));
+      h('a', { href: url, download: 'compliance-detective-learning-record.json' }).click();
+      URL.revokeObjectURL(url);
+    };
+    let armed = false;
+    const del = h('button', { class: 'btn ghost small', type: 'button', onclick: () => {
+      if (!armed) { armed = true; del.textContent = 'Press again to delete'; return; }
+      deleteFirstTries(); drawSkills('Learning record deleted.');
+    } }, 'Delete record');
+    const status = h('p', { class: 'small', role: 'status' }, done);
+    skills.replaceChildren(title, note, ...(k.cases ? [
+      h('ul', {},
+        h('li', {}, `Right party first time: ${k.culpritRight} of ${k.cases}`),
+        h('li', {}, `Right rule first time: ${k.ruleRight} of ${k.cases}`),
+        h('li', {}, `Key evidence pinned first time: ${k.keyPinned} of ${k.keyTotal} cards, with ${k.extraPinned} other card${k.extraPinned === 1 ? '' : 's'} pinned`),
+        h('li', {}, `First tries made after taking a hint: ${k.withHints} of ${k.cases}`)),
+      h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', type: 'button', onclick: save }, 'Export record'), del),
+    ] : [h('p', { class: 'small' }, 'No first tries recorded yet.')]), status);
+    if (done) { title.tabIndex = -1; title.focus(); }
+  };
+  drawSkills();
+
   root.replaceChildren(h('main', { class: 'profile-page' },
     h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'),
     h('section', { class: 'profile-hero' },
@@ -69,6 +98,7 @@ export async function renderProfile(root: HTMLElement, onExit: () => void, openC
       h('section', {}, h('h2', {}, 'Rank'), ladder, rank.next ? h('p', { class: 'small' }, `${rank.next.at - total} points to ${rank.next.title}.`) : h('p', { class: 'small' }, 'Top rank reached.')),
       h('section', {}, h('h2', {}, 'Points over time'), spark),
     ),
+    skills,
     h('section', {}, h('h2', {}, 'Badges'), h('div', { class: 'badge-grid' }, ...BADGES.map((b) =>
       h('div', { class: `badge ${earned.has(b.id) ? 'earned' : 'locked'}` }, h('span', { class: 'badge-seal', 'aria-hidden': 'true' }, earned.has(b.id) ? '★' : '☆'), h('div', {}, h('strong', {}, b.title), h('span', { class: 'muted small' }, b.how)))))),
     h('section', {}, h('h2', {}, 'Cases'), h('div', { class: 'tbl-wrap' }, caseTable)),

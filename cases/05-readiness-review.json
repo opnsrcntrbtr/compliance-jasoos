@@ -52,15 +52,25 @@
   ],
   "suspects": [
     { "id": "amc", "name": "Ghatwara Mutual Fund", "note": "The data fiduciary planning the training" },
-    { "id": "jamunika-s", "name": "Jamunika Pahadkar personally", "note": "Leads Project Echo" },
-    { "id": "nobody", "name": "Nobody: no rule applies yet", "note": "The duties start in May 2027" }
+    { "id": "jamunika-s", "name": "Jamunika Pahadkar personally", "note": "Leads Project Echo", "why": "Leading a project does not by itself make a person the one who decides why and how investors' data is used. Look at whose notice investors were given." },
+    { "id": "nobody", "name": "Nobody: no rule applies yet", "note": "The duties start in May 2027", "why": "A later start date changes when a duty bites, not whether the plan will run into it. Compare the training and launch dates with the dates in the rule book." }
   ],
   "rules": ["dpdp-consent-purpose", "dpdp-breach-72h", "sebi-ai-responsibility", "rbi-dl-consent"],
+  "ruleWhy": {
+    "dpdp-breach-72h": "This rule is about what to do once a personal data breach is known. The file describes a plan, not a breach.",
+    "sebi-ai-responsibility": "This rule is about a SEBI-regulated person's responsibility when it uses AI tools. It may matter for the assistant, but ask which rule decides whether these chats can be used for training at all.",
+    "rbi-dl-consent": "This rule is about data collected by a non-bank lender's lending apps. Check whether this firm and this plan fit that."
+  },
   "solution": { "culprit": "amc", "rule": "dpdp-consent-purpose", "proof": ["project-plan", "privacy-notice", "no-new-consent", "timeline", "no-anonymisation"], "minProof": 2 },
   "debrief": {
     "summary": "Ghatwara, as the data fiduciary, is planning to use investor data for a new purpose. Under the DPDP Act, 2023, consent covers only the data needed for the purpose stated in the notice (sections 5 and 6); training a model is a new purpose the notice never mentioned. These duties apply from 13 May 2027 under the DPDP Rules, 2025, so \"nothing applies yet\" is a trap: the model trained in December would still be serving investors after that date. SEBI's 2025 AI rule also keeps the fund responsible for the assistant's output.",
     "wrong": "The plan treats service chats as free training data and drops anonymisation to save two weeks.",
     "fixes": ["A fresh, specific notice and consent for training, or train only on anonymised data", "Remove names, PAN, folio and phone numbers before training", "Plan the launch around 13 May 2027, not just today's rules", "Record the decision and the data used for audit"],
+    "reflect": [
+      { "text": "Train now and rely on the existing service notice", "fits": false, "note": "The file's notice says nothing about training. This keeps the plan as it is." },
+      { "text": "Remove personal identifiers before training, and settle notice and consent for this purpose before launch", "fits": true, "note": "This deals with both what goes into the model and what investors were told, before the dates arrive." },
+      { "text": "Delay the question until May 2027", "fits": false, "note": "Training and launch come first. By then the data would already be inside the model." }
+    ],
     "lesson": "A readiness review looks at the date a rule starts and the date your product will still be running."
   }
 }
