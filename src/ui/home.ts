@@ -119,7 +119,7 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
     h('main', { class: 'home' },
       h('header', { class: 'home-head' },
         h('p', { class: 'kicker' }, 'A game for aspiring AI product managers'),
-        h('h1', {}, 'Compliance ', h('em', {}, 'Detective')),
+        h('h1', {}, 'Compliance ', h('em', {}, 'Jasoos')),
         h('p', { class: 'lede' }, 'AI features at Indian financial firms are breaking real rules. Question the witnesses, link the evidence, and name who is accountable, which rule they broke, and the proof.'),
         h('div', { class: 'nano-status' }, light, statusText),
         (avail === 'downloadable' || avail === 'downloading') ? h('div', { class: 'wake' }, wake, bar) : null,

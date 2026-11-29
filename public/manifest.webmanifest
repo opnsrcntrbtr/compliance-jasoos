@@ -1,6 +1,6 @@
 {
-  "name": "Compliance Detective",
-  "short_name": "Compliance Det.",
+  "name": "Compliance Jasoos",
+  "short_name": "Compliance Jasoos",
   "description": "A noir investigation game about AI products breaking real Indian rules, with witnesses voiced by Chrome's on-device Gemini Nano.",
   "start_url": "./",
   "scope": "./",

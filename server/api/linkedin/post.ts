@@ -42,7 +42,7 @@ export async function handle(req: Req, res: Res, f: typeof fetch = fetch, sleep?
     const [n] = await pipeline([['INCR', `postlim:${sub}:${day}`], ['EXPIRE', `postlim:${sub}:${day}`, 90000]], f);
     if (Number(n) > PER_DAY) { res.status(429).json({ error: `up to ${PER_DAY} posts a day from the game` }); return; }
 
-    const title = `Compliance Detective · Case ${String(c.number).padStart(2, '0')}: ${c.title}`;
+    const title = `Compliance Jasoos · Case ${String(c.number).padStart(2, '0')}: ${c.title}`;
     const { urn, ready } = await postDocument(cfg, token, sub, pdf, title, commentary, f, sleep);
     const commented = comment.trim() ? await addComment(cfg, token, sub, urn, comment, f, sleep) : false;
     res.status(200).json({ ok: true, urn, url: postUrl(urn), commented, processing: !ready });

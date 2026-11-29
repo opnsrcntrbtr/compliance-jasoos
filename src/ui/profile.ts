@@ -60,7 +60,7 @@ export async function renderProfile(root: HTMLElement, onExit: () => void, openC
     const note = h('p', { class: 'muted small' }, 'Counted from your first accusation on each case and kept only in this browser; the record itself is never sent. (Posting a score still sends that play\'s case log, which lists its accusations.) Cases you finished before this record existed are not counted. This is practice data, not a certificate or a measure of what you have learned.');
     const save = () => {
       const url = URL.createObjectURL(new Blob([exportFirstTries()], { type: 'application/json' }));
-      h('a', { href: url, download: 'compliance-detective-learning-record.json' }).click();
+      h('a', { href: url, download: 'compliance-jasoos-learning-record.json' }).click();
       URL.revokeObjectURL(url);
     };
     let armed = false;

@@ -1,6 +1,6 @@
 ---
 name: write-case
-description: Author a new Compliance Detective case grounded in a real Indian rule, with witness cards Gemini Nano can voice and a solution the engine can check.
+description: Author a new Compliance Jasoos case grounded in a real Indian rule, with witness cards Gemini Nano can voice and a solution the engine can check.
 ---
 
 # Write a case

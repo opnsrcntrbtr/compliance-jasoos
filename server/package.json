@@ -1,8 +1,8 @@
 {
-  "name": "compliance-detective-leaderboard",
+  "name": "compliance-jasoos-leaderboard",
   "private": true,
   "version": "0.2.0",
-  "description": "Leaderboard API for Compliance Detective: replays each submitted case log with the game's own engine.",
+  "description": "Leaderboard API for Compliance Jasoos: replays each submitted case log with the game's own engine.",
   "engines": {
     "node": ">=20"
   },

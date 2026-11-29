@@ -1,10 +1,10 @@
-# Case study: Compliance Detective
+# Case study: Compliance Jasoos
 
-Last updated 29 Nov 2026. Full evidence and limits are in the [research report](../reports/Compliance%20Detective%20enhancement%20research.md). The [baseline audit](audit-baseline.md) records the starting point. For learning, not legal advice.
+Last updated 29 Nov 2026. Full evidence and limits are in the [research report](../reports/Compliance%20Jasoos%20enhancement%20research.md). The [baseline audit](audit-baseline.md) records the starting point. For learning, not legal advice.
 
 ## The problem
 
-AI product managers have to judge who is accountable when an AI feature breaks a rule, what proves it and what should have been built. Compliance Detective turns that judgement into an investigation. Each case is an AI feature at a fictional Indian financial firm.
+AI product managers have to judge who is accountable when an AI feature breaks a rule, what proves it and what should have been built. Compliance Jasoos turns that judgement into an investigation. Each case is an AI feature at a fictional Indian financial firm.
 
 ## Learning goals
 
@@ -121,6 +121,7 @@ Three questions: do players improve on matched unseen scenarios; does any gain l
 | 29 Nov 2026 | voices final | End-of-loop checks with a fake speech engine and a fake on-device model: no AI-written or typed text reached a network voice. Simulated mobile LCP 2.6 s to 2.7 s; unchanged at 1.5 s with applied throttling (see [audit](audit-baseline.md)). Not heard on any real voice. | build, validation and 180 tests pass |
 | 29 Nov 2026 | voices fix | **Found on a real device:** the second and third witnesses sounded unreal. Cause: witnesses took successive on-device voices, and on the tester's Mac the second and third were Apple's novelty voices "Albert" and "Bad News"; the fake test voices had no such entries. Now every witness uses one best voice at normal pitch, novelty and old synthetic voices are left out, and the player can choose the voice in Settings. Tests use the Mac's real voice order. The new voice list was confirmed on that Mac; the sound itself has not been re-judged by a listener. | build, validation and 187 tests pass |
 | 29 Nov 2026 | v0.8 release | Read-aloud published. | build, validation and tests pass |
+| 29 Nov 2026 | v0.9 | The game is now called Compliance Jasoos (*jasoos*: detective). The web address, saved progress, case ids and scoring are unchanged. Earlier entries use the new name. | build, validation and tests pass |
 
 ### Rule-change log
 

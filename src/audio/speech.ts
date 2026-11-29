@@ -23,7 +23,7 @@ export interface SpeechPort {
 
 /** Fixed interface sentences that may be spoken. */
 export const UI_TEXT = {
-  'voice-test': 'This is a voice test for Compliance Detective. Read the case file, question the witnesses, and pin the proof.',
+  'voice-test': 'This is a voice test for Compliance Jasoos. Read the case file, question the witnesses, and pin the proof.',
 } as const;
 
 export type SpeechRef =

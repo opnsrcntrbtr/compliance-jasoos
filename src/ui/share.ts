@@ -6,7 +6,7 @@ import type { Case } from '../engine/types';
 import type { Attempt } from '../engine/engine';
 import { h, announce } from './dom';
 
-export const CASE_STUDY = 'https://ainpm.in/work/compliance-detective/';
+export const CASE_STUDY = 'https://ainpm.in/work/compliance-jasoos/';
 export const SITE = 'https://ainpm.in';
 export const PLAY = 'https://play.ainpm.in';
 
@@ -31,7 +31,7 @@ export function postText(s: ShareInfo): string {
     '',
     resultLine(s),
     '',
-    `I scored ${s.score}/110${s.clean ? ' with a clean solve' : ''}${rank} in Compliance Detective, a free noir game for aspiring #AIProductManagement folks. Witnesses are voiced by an on-device AI, so they dodge, deflect and hold things back.`,
+    `I scored ${s.score}/110${s.clean ? ' with a clean solve' : ''}${rank} in Compliance Jasoos, a free noir game for aspiring #AIProductManagement folks. Witnesses are voiced by an on-device AI, so they dodge, deflect and hold things back.`,
     '',
     `The takeaway that stuck with me: ${s.c.debrief.lesson}`,
     '',
@@ -89,7 +89,7 @@ function frame(ctx: CanvasRenderingContext2D, s: ShareInfo, page: number, of: nu
   g.addColorStop(0, 'rgba(247,194,122,.50)'); g.addColorStop(0.45, 'rgba(107,74,42,.22)'); g.addColorStop(1, 'rgba(20,22,26,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = C.saffronB; ctx.font = `700 26px ${SANS}`; ctx.textAlign = 'left';
-  ctx.fillText(`COMPLIANCE DETECTIVE · CASE ${pad(s.c.number)}`, 72, 96);
+  ctx.fillText(`COMPLIANCE JASOOS · CASE ${pad(s.c.number)}`, 72, 96);
   ctx.textAlign = 'right'; ctx.fillStyle = C.quiet; ctx.font = `600 24px ${MONO}`;
   if (of > 1) ctx.fillText(`${page}/${of}`, W - 72, 96);
   ctx.font = `500 22px ${SANS}`; ctx.fillText('A game by Ian Pinto · ainpm.in', W - 72, H - 60);
@@ -187,7 +187,7 @@ function slides(s: ShareInfo): Slide[] {
       ctx.fillStyle = C.paper; ctx.font = `700 96px ${SERIF}`; ctx.fillText(`Can you beat ${s.score}?`, 72, 330);
       ctx.fillStyle = C.quiet; ctx.font = `500 36px ${SANS}`;
       wrap(ctx, 'Seven cases. Real Indian rules. Witnesses voiced by on-device AI. Free, no sign-up.', 72, 410, W - 144, 50, 3);
-      const links: [string, string][] = [['Play free', 'play.ainpm.in'], ['How it was built', 'ainpm.in/work/compliance-detective'], ['AI-native product management', 'ainpm.in']];
+      const links: [string, string][] = [['Play free', 'play.ainpm.in'], ['How it was built', 'ainpm.in/work/compliance-jasoos'], ['AI-native product management', 'ainpm.in']];
       let y = 620;
       for (const [k, v] of links) {
         ctx.fillStyle = C.raised; ctx.fillRect(72, y - 62, W - 144, 110);
@@ -246,7 +246,7 @@ export function buildPdf(jpegs: Uint8Array[], w = W, hh = H): Blob {
   const total = 3 + n * 3;
   push(`xref\n0 ${total}\n0000000000 65535 f \n`);
   for (let i = 1; i < total; i++) push(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
-  push(`trailer\n<< /Size ${total} /Root 1 0 R /Info << /Title (Compliance Detective case file) /Author (Compliance Detective by Ian Pinto) >> >>\nstartxref\n${xref}\n%%EOF\n`);
+  push(`trailer\n<< /Size ${total} /Root 1 0 R /Info << /Title (Compliance Jasoos case file) /Author (Compliance Jasoos by Ian Pinto) >> >>\nstartxref\n${xref}\n%%EOF\n`);
   const out = new Uint8Array(len); let o = 0;
   for (const p of parts) { out.set(p, o); o += p.length; }
   return new Blob([out], { type: 'application/pdf' });
@@ -275,7 +275,7 @@ function save(blob: Blob, name: string): void {
 export function sharePanel(s: ShareInfo): HTMLElement {
   const status = h('p', { class: 'small muted', role: 'status' });
   const strip = h('div', { class: 'slides', role: 'list', 'aria-label': 'Carousel slides preview' });
-  const base = `compliance-detective-case-${pad(s.c.number)}`;
+  const base = `compliance-jasoos-case-${pad(s.c.number)}`;
   let pdf: Blob | null = null, img: Blob | null = null;
   void drawCarousel(s).then((r) => {
     pdf = r.pdf;

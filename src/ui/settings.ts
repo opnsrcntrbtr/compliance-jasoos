@@ -26,9 +26,9 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
   const exportBtn = h('button', { class: 'btn ghost small', type: 'button' }, 'Download my data');
   exportBtn.addEventListener('click', () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: 'compliance-detective-progress.json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: 'compliance-jasoos-progress.json' });
     document.body.append(a); a.click(); a.remove();
-    status.textContent = 'Saved compliance-detective-progress.json';
+    status.textContent = 'Saved compliance-jasoos-progress.json';
   });
   let armed = false;
   const reset = h('button', { class: 'btn ghost small danger', type: 'button' }, 'Reset progress on this device');

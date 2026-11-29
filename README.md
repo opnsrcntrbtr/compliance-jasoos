@@ -1,4 +1,4 @@
-# Compliance Detective
+# Compliance Jasoos
 
 **A noir investigation game for aspiring AI product managers.** AI features at fictional Indian financial firms have broken real rules. Question the witnesses, pin the evidence, and name who is accountable, which rule they broke, and the proof.
 

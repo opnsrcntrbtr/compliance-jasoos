@@ -149,7 +149,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
         h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, 'Case files'),
         onNext ? h('button', { class: 'btn', type: 'button', onclick: onNext }, 'Next case →') : null,
       ),
-      h('p', { class: 'muted small' }, 'For learning, not legal advice. Want to go deeper? ', link('https://ainpm.in/work/compliance-detective/', 'How this game was built'), ' · ', link('https://ainpm.in/articles/india-ai-regulation-for-product-managers/', 'India AI regulation for PMs')),
+      h('p', { class: 'muted small' }, 'For learning, not legal advice. Want to go deeper? ', link('https://ainpm.in/work/compliance-jasoos/', 'How this game was built'), ' · ', link('https://ainpm.in/articles/india-ai-regulation-for-product-managers/', 'India AI regulation for PMs')),
     ),
   );
   root.querySelector('h1')?.setAttribute('tabindex', '-1');

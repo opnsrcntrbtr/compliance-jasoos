@@ -37,7 +37,7 @@ export async function renderLeague(root: HTMLElement, id: string, onExit: () => 
   const rows = b.rows ?? [];
   const copy = h('button', { class: 'btn ghost small', type: 'button' }, 'Copy invite link');
   copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(leagueLink(id)); status.textContent = 'Invite link copied. Paste it in a LinkedIn post or message to your connections.'; } catch { status.textContent = leagueLink(id); } });
-  const inviteText = `Join my Compliance Detective league: spot how AI features break real Indian rules, and see who ranks first. ${leagueLink(id)}`;
+  const inviteText = `Join my Compliance Jasoos league: spot how AI features break real Indian rules, and see who ranks first. ${leagueLink(id)}`;
   const copyMsg = h('button', { class: 'btn ghost small', type: 'button' }, 'Copy invite message');
   copyMsg.addEventListener('click', async () => { try { await navigator.clipboard.writeText(inviteText); status.textContent = 'Invite message copied.'; } catch { status.textContent = inviteText; } });
 

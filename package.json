@@ -1,6 +1,6 @@
 {
-  "name": "compliance-detective",
-  "version": "0.8.0",
+  "name": "compliance-jasoos",
+  "version": "0.9.0",
   "private": true,
   "description": "A noir investigation game about AI products breaking real Indian rules. Witnesses are voiced by Chrome's on-device Gemini Nano.",
   "license": "MIT",

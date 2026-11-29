@@ -1,4 +1,4 @@
-# Compliance Detective
+# Compliance Jasoos
 
 A noir investigation game for aspiring AI product managers. Each case is an AI feature at a fictional Indian financial firm that broke a real Indian rule. Witnesses are voiced by Chrome's on-device Gemini Nano (Prompt API, `LanguageModel`); everything else is deterministic.
 

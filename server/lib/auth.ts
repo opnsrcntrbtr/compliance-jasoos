@@ -38,6 +38,7 @@ export function randomToken(bytes = 32): string { const a = new Uint8Array(bytes
 export async function sha256(s: string): Promise<string> { return b64url(await subtle.digest('SHA-256', enc.encode(s))); }
 
 async function key(secret: string): Promise<CryptoKey> {
+  // The label keeps the game's former name on purpose: changing it would make stored tokens unreadable.
   const raw = await subtle.digest('SHA-256', enc.encode(`compliance-detective:token-key:${secret}`));
   return subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }

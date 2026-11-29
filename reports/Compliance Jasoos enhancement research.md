@@ -117,7 +117,7 @@ The safest distinction is: "In our limited search on 29 November 2026, we did no
 | Layered witness guardrails | Describe what each catches and misses; claim no prevention | Audited error counts, model and browser version, latency |
 | On-device voice and limited data | State exceptions beside the benefit | Data-flow account matching the privacy page |
 
-Privacy wording needs particular precision. The [README](../README.md) opens with "No servers" in its witness description, but **best scores post to a server by default** unless switched off, and LinkedIn sign-in is optional. Scope that sentence to witness inference. The home-page copy already pairs on-device play with score posting ([code](../src/ui/home.ts)). The app links to an [existing case study](https://ainpm.in/work/compliance-detective/), which this research did not review.
+Privacy wording needs particular precision. The [README](../README.md) opens with "No servers" in its witness description, but **best scores post to a server by default** unless switched off, and LinkedIn sign-in is optional. Scope that sentence to witness inference. The home-page copy already pairs on-device play with score posting ([code](../src/ui/home.ts)). The app links to an [existing case study](https://ainpm.in/work/compliance-jasoos/), which this research did not review.
 
 State LO1 to LO6 as the learning goals and label them "skills practised", not certification. Case tags can point to broad areas in the [IAPP AIGP body of knowledge](https://assets.contentstack.io/v3/assets/bltd4dd5b2d705252bc/blt0d33152fd20bc134/AIGP_Cert%20BOK.pdf), such as stakeholder responsibility, data minimisation, vendor risk and incident management. The pages read named no Indian instrument, and alignment is not certification.
 
