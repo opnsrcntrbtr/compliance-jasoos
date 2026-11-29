@@ -2,6 +2,10 @@ import type { Case, Witness } from '../engine/types';
 import { accuse, breakdown, discover, factById, MAX_HINTS, MAX_STRIKES, newState, SCORE, takeHint, type CaseState } from '../engine/engine';
 import { hintText } from '../engine/hints';
 import { wrongWhy } from '../engine/feedback';
+import { speaker } from '../audio/app';
+import { replyRef } from '../audio/witness';
+import type { SpeechRef } from '../audio/speech';
+import { canListen, listen, listenControl, listenTo } from './listen';
 import { startTutorial } from './tutorial';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
@@ -70,6 +74,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const rail = h('aside', { class: 'rail', 'aria-label': 'Case file and rule book' },
     h('h2', {}, 'Case file'),
     ...c.brief.map((p) => h('p', {}, p)),
+    listenTo(`brief-${c.id}`, 'the case file', { kind: 'brief', caseId: c.id }),
     hintBtn, hintBox,
     h('h2', {}, 'Rule book'),
     h('p', { class: 'muted small' }, 'Real rules, paraphrased. Open a rule to read it and follow the source.'),
@@ -79,6 +84,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
         h('summary', {}, r.short),
         h('p', { class: 'rule-title' }, r.title),
         r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
+        listenTo(`rule-${id}`, `the rule: ${r.short}`, { kind: 'rule', ruleId: id }),
         h('p', {}, r.summary),
         h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
         h('p', { class: 'small' }, link(r.url, 'Source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
@@ -138,6 +144,24 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const panel = h('div', { class: 'chat-panel', role: 'tabpanel', id: 'witness-panel' });
   const moods = new Map<string, string>();
   const transcripts = new Map<string, HTMLElement[]>();
+  // ---------- read aloud: one control under the transcript, so nothing is added to the announced chat log ----------
+  const spoken = new Map<string, { label: string; ref: SpeechRef }[]>();
+  const picker = h('select', { class: 'reply-pick', 'aria-label': 'Reply to read aloud', onchange: () => speaker?.stop() });
+  const replyKey = `reply-${c.id}`;
+  const speechFor = (i: number) => {
+    const list = spoken.get(current.id)!;
+    return { ref: list[i].ref, opts: { interview: live ? 'ai' as const : 'written' as const } };
+  };
+  const listenBar = canListen() ? h('div', { class: 'listen-bar' }, picker, listenControl(replyKey, 'the chosen reply', () => speechFor(Number(picker.value)))) : null;
+  const repliesOf = (w: Witness) => {
+    if (!spoken.has(w.id)) spoken.set(w.id, [{ label: 'Opening line', ref: { kind: 'witness', caseId: c.id, witnessId: w.id, line: 'opener' } }]);
+    return spoken.get(w.id)!;
+  };
+  const drawPicker = () => {
+    const list = repliesOf(current);
+    picker.replaceChildren(...list.map((x, i) => h('option', { value: String(i) }, x.label)));
+    picker.value = String(list.length - 1);
+  };
 
   const bubble = (cls: string, text: string, meta?: string) => h('div', { class: `msg ${cls}` }, h('p', {}, text), meta ? h('span', { class: 'meta' }, meta) : null);
   const drawWitness = () => {
@@ -148,12 +172,14 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     who.replaceChildren(portrait(current.id, moods.get(current.id) ?? 'calm', 64), h('div', {}, h('strong', {}, current.name), h('span', { class: 'muted small' }, current.role)));
     if (!transcripts.has(current.id)) transcripts.set(current.id, [bubble('them', current.opener)]);
     log.replaceChildren(...transcripts.get(current.id)!);
+    drawPicker();
     chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
     log.scrollTop = log.scrollHeight;
     if (live) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
   };
 
   const selectWitness = (i: number) => {
+    speaker?.stop();
     current = c.witnesses[i];
     drawWitness();
     (tabs.children[i] as HTMLElement).focus();
@@ -163,6 +189,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const ask = async (q: string, chip?: { a: string; reveals: string[] }) => {
     if (busy || !q.trim()) return;
     busy = true; send.disabled = true;
+    speaker?.stop();
     const t = transcripts.get(current.id)!;
     const mine = bubble('me', q);
     const wait = bubble('them thinking', '…');
@@ -176,6 +203,13 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     const meta = r.source === 'nano' ? `Gemini Nano · ${(r.ms / 1000).toFixed(1)} s` : r.fellBack ? `Written answer (Nano reply rejected: ${r.fellBack})` : 'Written answer';
     const reply = bubble('them', r.line, meta);
     wait.replaceWith(reply); t[t.indexOf(wait)] = reply;
+    const said = repliesOf(w);
+    said.push({ label: `Reply ${said.length}`, ref: replyRef(c.id, w, r) });
+    if (w.id === current.id) {
+      drawPicker();
+      // Only after the player has acted (asked), and only if they chose it.
+      if (listenBar && loadPrefs().autoRead) { const s = speechFor(said.length - 1); listen(replyKey, s.ref, s.opts); }
+    }
     // Mood: Nano reports its own; written answers turn guarded when they give something away.
     const mood = r.mood ?? (fresh.length ? 'defensive' : 'calm');
     moods.set(w.id, mood);
@@ -191,7 +225,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   };
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
 
-  panel.append(who, log, chips, form);
+  panel.append(who, log, h('div', { class: 'chat-foot' }, listenBar, chips), form);
   const chat = h('section', { class: 'chat', 'aria-label': 'Interrogation' }, tabs, panel);
 
   // ---------- accusation ----------
@@ -221,6 +255,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       return;
     }
     const solved = v.kind === 'solved';
+    speaker?.stop();
     const { best } = saveResult(c.id, { solved, score: solved ? v.score : 0, strikes: state.strikes, hints: state.hints, mainRule: solved && rule.value === c.solution.rule, found: [...state.found], attempts: state.attempts });
     voices.forEach((x) => x.destroy());
     renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule, firstPlay);
@@ -249,7 +284,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const screen = h('div', { class: 'case-screen' },
       skips,
       h('header', { class: 'case-head' },
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => { voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { speaker?.stop(); voices.forEach((x) => x.destroy()); onExit(); } }, '← Case files'),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
         meter, mode, strikes,
       ),

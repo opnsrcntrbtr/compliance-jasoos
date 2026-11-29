@@ -144,7 +144,7 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       ),
       h('footer', { class: 'home-foot' },
         h('p', {}, 'For learning, not legal advice. Firms and people are fictional; the rules are real, linked to their sources and checked on 28 Nov 2026.'),
-        h('p', {}, 'Play runs in your browser and nothing you type leaves this device. Your best scores post to the leaderboard under your codename (switch off in Settings). ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
+        h('p', {}, 'Play runs in your browser and nothing you type leaves this device. Your best scores post to the leaderboard under your codename (switch off in Settings). Read aloud is optional; if you also switch on Google online voices, the game text being read goes to Google. ', h('a', { href: 'https://ainpm.in/', target: '_blank', rel: 'noopener' }, 'Made by Ian Pinto, ainpm.in')),
       ),
     ),
   );

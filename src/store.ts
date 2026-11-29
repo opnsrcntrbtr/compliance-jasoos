@@ -1,6 +1,7 @@
 // Progress lives in this browser. Best scores are posted to the leaderboard under your codename
 // (automatic by default; switch off in Settings). Nothing else leaves the device.
 import { compareProof } from './engine/feedback';
+import { RATES } from './audio/speech';
 import type { Case } from './engine/types';
 import type { Attempt } from './engine/engine';
 import { isCodename, migrateCodename, randomCodename } from './engine/codename';
@@ -110,9 +111,14 @@ export function rerollCodename(): Profile {
   return next;
 }
 
-export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; tutorialDone: boolean; seenBadges: string[] }
-const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [] };
-export const loadPrefs = (): Prefs => ({ ...BASE, ...read<Partial<Prefs>>(PREFS, {}) });
+export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; tutorialDone: boolean; seenBadges: string[]; readAloud: boolean; googleVoices: boolean; autoRead: boolean; rate: number; voiceName: string }
+const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [], readAloud: false, googleVoices: false, autoRead: false, rate: 1, voiceName: '' };
+export const loadPrefs = (): Prefs => {
+  const p = { ...BASE, ...read<Partial<Prefs>>(PREFS, {}) };
+  // Speech settings are on only when saved as exactly true.
+  return { ...p, readAloud: p.readAloud === true, googleVoices: p.googleVoices === true, autoRead: p.autoRead === true, voiceName: typeof p.voiceName === 'string' ? p.voiceName : '' };
+};
+export const voiceRate = (): number => { const r = loadPrefs().rate; return (RATES as readonly number[]).includes(r) ? r : 1; };
 export const savePrefs = (p: Partial<Prefs>): void => write(PREFS, { ...loadPrefs(), ...p });
 
 // ---------- learning record: the first accusation on each case. Stays in this browser; nothing here is sent. ----------

@@ -13,7 +13,7 @@ a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th
 </style>
 </head>
 <body><main>
-<p class="muted">Compliance Detective · updated 28 Nov 2026</p>
+<p class="muted">Compliance Detective · updated 29 Nov 2026</p>
 <h1>Privacy</h1>
 <p>Compliance Detective is a free learning game by Ian Pinto (<a href="https://ainpm.in">ainpm.in</a>). It is built to collect as little as possible. Questions or deletion requests: use <em>Delete my account</em> in the game, or contact Ian through <a href="https://ainpm.in">ainpm.in</a>.</p>
 
@@ -24,6 +24,13 @@ a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th
 <tr><td>Questions you type to witnesses</td><td>Your device only (on-device AI)</td><td>To voice the witnesses. Never sent to a server.</td></tr>
 <tr><td>Best score per case, under your codename, with the case log needed to check it</td><td>Leaderboard server (Vercel, Upstash Redis in Mumbai)</td><td>To rank scores. You can switch automatic posting off in Settings.</td></tr>
 <tr><td>A per-minute counter keyed by IP address</td><td>Leaderboard server, deleted after 2 minutes</td><td>To stop abuse</td></tr>
+</table>
+
+<h2>Read aloud (optional, off by default)</h2>
+<p>Read aloud uses a voice on your device unless you also switch on Google online voices. In AI-voiced interviews, witnesses always use a voice on your device. Your read-aloud settings are kept in your browser. Read aloud is off on Android, and on touch devices that report themselves as Linux, because Chrome cannot confirm there that a voice runs on the device.</p>
+<table>
+<tr><th>What</th><th>Where</th><th>Why</th></tr>
+<tr><td>Only if you switch on Google online voices: the game’s written text that is being read (witness lines, case files, rules and debriefs), with language and voice settings, plus network details such as your IP address and browser information. Not what you type, AI-generated text, or text that depends on how you played.</td><td>Sent by Chrome directly to Google’s servers, not through the game’s server. The game does not store these requests. Google handles them under its <a href="https://policies.google.com/privacy">Privacy Policy</a>, which says server logs may include cookies. We found no statement of how long Google keeps data for this voice feature.</td><td>To create the audio. Turn it off at any time in Settings; this does not delete anything already sent.</td></tr>
 </table>
 
 <h2>If you sign in with LinkedIn (optional)</h2>
@@ -37,6 +44,6 @@ a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th
 <p>The game never reads your connections, messages, email or feed, and never posts without your click. Your name is not shown anywhere unless you choose to show it. Under India’s Digital Personal Data Protection Act, 2023, you can withdraw consent and erase this data at any time with <em>Delete my account</em>; scores then stay on the leaderboard under your codename only.</p>
 
 <h2>Not used</h2>
-<p>No advertising, no analytics trackers, no selling or sharing of data.</p>
+<p>No advertising, no analytics trackers, and no selling of data. Data goes to other companies only as described above: the services that run the leaderboard, LinkedIn if you sign in or post, and Google if you switch on Google online voices.</p>
 <p><a href="/">Back to the game</a></p>
 </main></body></html>

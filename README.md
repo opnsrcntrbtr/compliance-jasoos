@@ -2,7 +2,7 @@
 
 **A noir investigation game for aspiring AI product managers.** AI features at fictional Indian financial firms have broken real rules. Question the witnesses, pin the evidence, and name who is accountable, which rule they broke, and the proof.
 
-Witnesses are voiced by **Gemini Nano running on your own computer** through Chrome's built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The witnesses need no server or API key, and nothing you type to them leaves the device. (Separately, best scores post to a leaderboard server unless you switch that off in Settings, and LinkedIn sign-in is optional.) Without Gemini Nano, every case still plays with written answers.
+Witnesses are voiced by **Gemini Nano running on your own computer** through Chrome's built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The witnesses need no server or API key, and nothing you type to them leaves the device. (Separately, best scores post to a leaderboard server unless you switch that off in Settings, LinkedIn sign-in is optional, and if you switch on optional Google online voices, the game text being read aloud goes to Google.) Without Gemini Nano, every case still plays with written answers.
 
 Play: https://play.ainpm.in (installable as a desktop app from Chrome on Mac and Windows)
 
@@ -28,6 +28,18 @@ Each rule shows the date it was last checked against its source (`checkedOn` in 
 - Replies are constrained to JSON (`responseConstraint`): a line of dialogue and the ids of facts it states.
 - The engine accepts a fact only if the witness knows it and the question is about it; replies that are empty or too long, or that contain a number or a legal term not on the witness card, fall back to the written answer. These checks control form and a few risky words; they do not prove that a reply is true.
 - Guilt, evidence and rules are never decided by the model.
+
+## Read aloud (optional, off by default)
+
+Switch it on in Settings to get Listen buttons for witness replies, the case file, rule cards and the fixed parts of the debrief. The text always stays on screen.
+
+- One natural voice reads every witness; novelty and old synthetic voices are left out. Choose another voice in Settings, or try them on the voice test page (`#/voices`).
+- By default only a voice the browser reports as on-device is used. If there is none, nothing is read.
+- **Google online voices** are a separate switch, shown with a notice only where Chrome lists them. Chrome then sends the game text being read to Google. They receive only text written into the game: never what you type, AI replies, or anything built from how you played. In AI-voiced interviews, witnesses always use an on-device voice. We found no official promise that these voices will stay available to websites.
+- Off on Android, and on touch devices that report themselves as Linux, because an on-device voice cannot be confirmed there.
+- Listening has not been shown to improve learning; it is an access option.
+
+Research and limits: [report](reports/Chrome%20network%20voices%20for%20game%20narration.md).
 
 ## Requirements for live witnesses
 

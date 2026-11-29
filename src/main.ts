@@ -5,6 +5,7 @@ import { renderCase } from './ui/case';
 import { renderBoard } from './ui/board';
 import { renderProfile } from './ui/profile';
 import { renderSettings } from './ui/settings';
+import { renderVoices } from './ui/voices-page';
 import { postPending } from './leaderboard';
 import { renderAccount } from './ui/account-page';
 import { renderLeague } from './ui/league-page';
@@ -30,6 +31,7 @@ function route(): Promise<void> {
   if (lg) { window.scrollTo(0, 0); return Promise.resolve(renderLeague(root, lg[1], home, go)); }
   const pp = location.hash.match(/^#\/post\/([\w-]+)/);
   if (pp) { window.scrollTo(0, 0); return Promise.resolve(renderPost(root, pp[1], home)); }
+  if (location.hash.startsWith('#/voices')) { window.scrollTo(0, 0); return Promise.resolve(renderVoices(root, home)); }
   if (location.hash.startsWith('#/settings')) { window.scrollTo(0, 0); return Promise.resolve(renderSettings(root, home)); }
   const m = location.hash.match(/^#\/case\/([\w-]+)/);
   const c = m ? CASES.find((x) => x.id === m[1]) : undefined;

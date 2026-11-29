@@ -24,9 +24,23 @@ These are **skills practised**. No study has yet measured whether players learn 
 1. **The model never decides.** Outcomes are fixed data and the model voices witnesses. The model does propose which facts a free-typed answer reveals, and the engine gates them.
 2. **Law is fixed text with a source and a check date.** This controls what the game says. It does not prove the text is still current, so rules also need a check against the regulator's withdrawn or rescinded list.
 3. **Every case is solvable without the model.** The build enforces it. Written answers are a first-class mode, because many devices cannot run the model (the share is unknown).
-4. **Play stays on the device.** The exceptions: best scores post to the server by default (switchable in Settings), and LinkedIn sign-in is optional.
+4. **Play stays on the device.** The exceptions: best scores post to the server by default (switchable in Settings), LinkedIn sign-in is optional, and optional Google online voices (off by default) send the game text being read to Google.
 5. **Deterministic, ungraded-by-AI learning.** Feedback and any answer keys are authored in the case and rule files.
 6. **Fictional firms and people** with coined names.
+
+## Read aloud (v0.8)
+
+An optional access feature, not a claim about learning: one meta-analysis found no reliable comprehension gain from listening while reading at one's own pace ([Clinton-Lisell 2023](https://files.eric.ed.gov/fulltext/EJ1403866.pdf)). Details and sources: [voices report](../reports/Chrome%20network%20voices%20for%20game%20narration.md).
+
+| Decision | Why |
+|---|---|
+| The speech code takes content ids, not text | A network voice can then receive only text looked up from the case and rule files |
+| Typed, AI-written and play-dependent text stays on-device or unspoken | It can reveal what the player wrote or did |
+| Every utterance names its voice | The browser's default voice can be a network one |
+| One voice for all witnesses, chosen from an allow-and-rank list | On a real Mac, rotating through voices gave two witnesses novelty voices. Fake test voices had missed this |
+| Off on Android and Linux touch devices | The browser's "local" flag proves nothing there |
+
+**Research attribute:** a privacy promise that depends on a browser method has to be enforced in the code that calls it, and tested against a real device's voice list as well as a fake one.
 
 ## What is distinctive
 
@@ -78,7 +92,8 @@ Three questions: do players improve on matched unseen scenarios; does any gain l
 ## Known limits
 
 - The latest witness eval (84/86 turns) is not a hallucination or leakage rate, covers one high-end machine, and predates two cases and the renamed cast.
-- No screen-reader pass or live service-worker audit has been done.
+- No screen-reader pass has been done. Offline play was checked on the live site (it works from the second visit), not audited further.
+- Read-aloud: tested mainly with a fake speech engine. One listener reported the unreal-voice fault; the fixed sound has not been confirmed in writing. The real Google request has not been captured, so what headers or cookies it carries is unknown. The Google notice has had no legal review. Not tested on Android, Windows, Linux or ChromeOS.
 - Some research sources were seen only as search summaries (the report says which; the raw research notes are kept locally and are not in the repository).
 - Accessibility target: WCAG 2.2 AA, chosen voluntarily. No legal compliance or exemption claim is made.
 
@@ -98,6 +113,14 @@ Three questions: do players improve on matched unseen scenarios; does any gain l
 | 29 Nov 2026 | 9 | **No new case.** "The Limit That Raised Itself" is blocked: the current NBFC Directions text does not confirm that such a lender may run a revolving limit, and a search summary reports a draft that would bar most NBFC revolving credit (not read). Para 8(2) was verified as quoted. | no code change |
 | 29 Nov 2026 | final | All 7 cases solved end to end with written answers. Fixed a 320 px overflow on the case 07 debrief. Accessibility 96 to 100 on the home page. **Mobile LCP regressed from 2.4 s to 2.6 s** (see [audit](audit-baseline.md)). | build, validation and 117 tests pass |
 | 29 Nov 2026 | release | The home header is now in `index.html`, so it paints before the script runs. With throttling applied in the browser, mobile LCP is 1.5 s (original and pre-fix builds: 1.9 s); the simulated score still reads 2.6 s, and the earlier "regression" did not appear under applied throttling. Case 06 now shows players that its citation is being re-checked. | build, validation and 121 tests pass |
+| 29 Nov 2026 | voices 1 | Speech module (`src/audio/speech.ts`) with a privacy guard: callers pass content ids, not text; a Google voice can receive only text resolved from the case and rule files or a fixed sentence; typed, AI-written and play-dependent text is on-device or silent; every utterance sets its voice explicitly; read-aloud is off on Android. Not yet connected to the interface. Tested with a fake speech engine only. | build, validation and tests pass |
+| 29 Nov 2026 | voices 2 | Read-aloud settings (all off by default), the Google notice shown above its switch (the switch appears only where a listed Google voice exists), and updated privacy page, README and project rule. **Security fix:** an automated review found that Android in desktop-site mode would pass the Android block; a Linux browser string on a touch device is now blocked too, checked for every spoken chunk. Not tested on a real Android device. | build, validation and 162 tests pass |
+| 29 Nov 2026 | voices 3 | Witness replies can be read aloud from one control under the chat (a menu picks the reply), so nothing is added to the announced chat log. Optional auto-read of new replies, only after the player asks. With a fake speech engine: Google off used an on-device voice; Google on used a Google voice in a written-answer interview and an on-device voice for every line in a simulated AI interview; typed text was not spoken. Fixed a pitch mismatch between a witness's written and AI lines. No real audio tested. | build, validation and 168 tests pass |
+| 29 Nov 2026 | voices 4 | Listen buttons for the case file, each rule card (including the re-check notice) and the fixed parts of the debrief; sections built from the player's play have none. Cases 01 and 06 played to the debrief with a fake speech engine, every button pressed: Google off used only an on-device voice; Google on sent only text found word for word in the case and rule files. 320 px had no sideways scroll. | build, validation and 175 tests pass |
+| 29 Nov 2026 | voices 5 | Voice test page (`#/voices`): lists the browser's voices and which the game would use; Test buttons read one fixed sentence with a chosen voice, under the same rules (no network voice with the switch off; a failed test reports failure rather than switching voice). Checked with a fake speech engine, including a browser with no voices. | build, validation and 180 tests pass |
+| 29 Nov 2026 | voices final | End-of-loop checks with a fake speech engine and a fake on-device model: no AI-written or typed text reached a network voice. Simulated mobile LCP 2.6 s to 2.7 s; unchanged at 1.5 s with applied throttling (see [audit](audit-baseline.md)). Not heard on any real voice. | build, validation and 180 tests pass |
+| 29 Nov 2026 | voices fix | **Found on a real device:** the second and third witnesses sounded unreal. Cause: witnesses took successive on-device voices, and on the tester's Mac the second and third were Apple's novelty voices "Albert" and "Bad News"; the fake test voices had no such entries. Now every witness uses one best voice at normal pitch, novelty and old synthetic voices are left out, and the player can choose the voice in Settings. Tests use the Mac's real voice order. The new voice list was confirmed on that Mac; the sound itself has not been re-judged by a listener. | build, validation and 187 tests pass |
+| 29 Nov 2026 | v0.8 release | Read-aloud published. | build, validation and tests pass |
 
 ### Rule-change log
 

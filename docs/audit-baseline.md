@@ -83,3 +83,28 @@ Lighthouse 12, mobile, production API blocked, three runs per build, all builds 
 The default score estimates timing from a fast local load; because the scripts finish before the first paint there, the estimate still makes the text wait for them. With the slowdown actually applied, the "regression" reported above did not appear, and the release paints its main text 0.4 s sooner than the original. Both are lab numbers; neither says what real players see.
 
 Also checked: 320 px home, case 06 rule book and debrief; the static header stays hidden on a deep link while the script is blocked; no page errors.
+
+## Read-aloud checks (29 Nov 2026, branch `feat/read-aloud`)
+
+All speech checks use a **fake speech engine** in headless Chromium and, for AI interviews, a fake on-device model. No real voice was played and no network traffic from a real voice was captured.
+
+| Check | Result |
+|---|---|
+| Cases 03 and 07 to the debrief, every Listen control used; Google off | 133 pieces spoken, none by a network voice |
+| Same, Google on, written answers | 133 of 133 by a Google voice; every one found word for word in the case or rule files |
+| Same, Google on, simulated AI interview | 12 AI-written pieces, none by a network voice; 93 other pieces online, all authored and by a listed Google voice |
+| Typed question | Never spoken |
+| 320 px | Case, debrief, settings and voice test screens: no sideways scroll |
+| Keyboard | Case-file, rule, first reply and debrief controls pressed with Enter; settings and voice test pages tabbed through. Other reply presses used clicks |
+| Page errors | None |
+
+Lighthouse 12, mobile, production API blocked, three runs each (compare "Release check" above):
+
+| | Simulated: LCP / score | Applied throttling: FCP / LCP / score |
+|---|---|---|
+| v0.7 release | 2.6 s / 97 | 1.5 s / 1.5 s / 100 |
+| With read-aloud | **2.7 s** / 96 | 1.5 s / 1.5 s / 100 |
+
+The main script grew from 84 to 99 KB. Accessibility, best practices and SEO stay at 100 on the home page.
+
+Not checked: any real voice, the real Google request, offline or a network drop during speech, lines over 15 seconds on a real voice, a screen reader, a real Android device, Windows, Linux, ChromeOS, Safari or Firefox.

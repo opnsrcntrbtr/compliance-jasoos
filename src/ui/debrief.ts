@@ -7,6 +7,7 @@ import { postCase } from '../leaderboard';
 import { rankFor } from '../engine/codename';
 import { BADGES, cleanStreak, earnedBadges } from '../engine/badges';
 import { sharePanel } from './share';
+import { listenTo } from './listen';
 import { compareProof } from '../engine/feedback';
 
 export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
@@ -101,6 +102,8 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
     h('div', { class: 'actions' }, compareBtn, h('button', { class: 'btn ghost', type: 'button', onclick: () => show(null) }, 'Skip to the file')));
 
   // ---------- stage 2: your pins beside the answer, one take-away, the explanation, then the score ----------
+  // Listen buttons cover fixed case text only. Nothing built from how the player played gets one.
+  const hear = (part: 'summary' | 'wrong' | 'fixes' | 'lesson', label: string) => listenTo(`debrief-${part}`, label, { kind: 'debrief', caseId: c.id, part });
   reveal.append(...[
     h('h2', {}, 'Your proof and the file'),
     h('p', { class: 'muted small' }, firstPlay ? 'Your first accusation on this case is saved in your learning record, on this device only (see Profile).' : 'Practice run: your learning record keeps only your first try.'),
@@ -111,18 +114,21 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
       proofCol('Pinned, but not proof', cmp.extra, 'None.')),
     h('p', { class: 'kicker' }, 'Take this with you'),
     h('p', { class: 'lesson' }, c.debrief.lesson),
+    hear('lesson', 'the take-away'),
     h('p', { class: 'lede' }, c.debrief.summary),
+    hear('summary', 'the case summary'),
     h('section', { class: 'rule-card' },
       h('p', { class: 'kicker' }, 'The real rule'),
       h('h2', {}, r.title),
       r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
+      listenTo('debrief-rule', 'the real rule', { kind: 'rule', ruleId: r.id }),
       h('p', {}, r.summary),
       h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),
       h('p', {}, link(r.url, 'Read the source'), r.secondary ? ' · ' : '', r.secondary ? link(r.secondary.url, r.secondary.label) : ''),
     ),
     h('div', { class: 'two' },
-      h('section', {}, h('h2', {}, 'What went wrong'), h('p', {}, c.debrief.wrong)),
-      h('section', {}, h('h2', {}, 'What the team should have built'), h('ul', {}, ...c.debrief.fixes.map((f) => h('li', {}, f)))),
+      h('section', {}, h('h2', {}, 'What went wrong'), h('p', {}, c.debrief.wrong), hear('wrong', 'what went wrong')),
+      h('section', {}, h('h2', {}, 'What the team should have built'), h('ul', {}, ...c.debrief.fixes.map((f) => h('li', {}, f))), hear('fixes', 'what the team should have built')),
     ),
     h('p', { class: 'muted small' }, `You asked ${state.asked} question${state.asked === 1 ? '' : 's'} and found ${state.found.length} of ${c.facts.length} pieces of evidence.${missed.length ? ` Missed: ${missed.map((f) => factById(c, f.id)!.title).join(', ')}.` : ''}`),
     solved ? h('h2', {}, `Your score: ${state.score} points`) : null,
