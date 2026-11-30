@@ -20,7 +20,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 ## Home and tour
 - [?] 12. **Home hero and order.** Seen: AI status box and profile sit between the player and the cases. Done: start action and case files higher; `tests/shell.test.ts` and `index.html` static header stay in step; mobile LCP not worse.
 - [?] 13. **Case folders and map.** Folder tabs and status stamps; reduce the repeat between the map and the card grid. Done: every case reachable by keyboard.
-- [ ] 14. **Tour card placement.** Seen: at 1280 the step 1 card covers the panel it highlights. Done: card never overlaps the ring when there is room beside it; failing test first for the placement function.
+- [x] 14. **Tour card placement.** Seen: at 1280 the step 1 card covers the panel it highlights. Done: card never overlaps the ring when there is room beside it; failing test first for the placement function.
 
 ## Debrief and share
 - [ ] 15. **Debrief hierarchy.** Verdict, lesson, rule and score read in a clear order with section rhythm; the stamp gets its moment. Done: staged flow and focus unchanged.
@@ -32,7 +32,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [ ] 19. **Profile, leaderboard, account, league.** One panel and table style; offline and error states with a heading and a way back. Seen: league page shows no heading when the server cannot be reached. Done: harness reports no missing heading.
 
 ## Finish
-- [ ] 20. **Whole-game pass.** Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
+- [ ] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
 
 ## Needs you
 - Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.

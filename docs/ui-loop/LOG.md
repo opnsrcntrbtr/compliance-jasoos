@@ -90,3 +90,10 @@
 - First case folder from the top: 1280 wide 1298 to 818 px; 320 wide 1737 to 1459.
 - Keyboard (Tab only): all 7 folders at 1280 and 320; all 7 map spots at 1280; on phones the map opens with Enter. No page errors.
 - Tests 201/201, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-13/`. Not checked: screen reader.
+
+## Pass 14: tour card placement
+- New `src/ui/place.ts`: below, above, right, then left of the panel, first side where the whole card fits; otherwise the bottom of the screen. The card's real size is measured.
+- Also fixed, older than this loop: the tour measured a panel before scrolling to it, so on scrolling layouts the ring and card used the old position.
+- Tests first: `tests/coach-place.test.ts`; two off-screen cases were added after the browser showed the card off screen at 800 wide, and failed before that fix. 210/210, build passes.
+- All five steps in headless Chrome: 0% of the panel covered at 1280, 1101 and 1440; at 800 only step 1 (15%); at 320 step 2 (37%, the panel fills the screen), steps 1 and 3 centred because their panel is on another tab. Ring 0 px off wherever shown; card never off screen.
+- Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-14/`.

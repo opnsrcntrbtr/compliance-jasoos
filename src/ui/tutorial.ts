@@ -1,6 +1,7 @@
 // A 60-second guided walkthrough on the first case a player opens. Skippable; replay from Settings.
 import { savePrefs } from '../store';
 import { h, focusHeading } from './dom';
+import { placeCard } from './place';
 
 const STEPS = [
   { sel: '.rail', title: 'Read the case file', text: 'Start here: what happened, and the real rules in play. Stuck later? Hints cost 10 points each.' },
@@ -29,19 +30,18 @@ export function startTutorial(root: HTMLElement): void {
   };
   const place = () => {
     const el = root.querySelector<HTMLElement>(STEPS[i].sel);
-    const r = el?.getBoundingClientRect();
-    if (!el || !r || r.width === 0) { // hidden on phones (one pane at a time): centre the card instead
+    if (!el || el.getBoundingClientRect().width === 0) { // hidden on phones (one pane at a time): centre the card instead
       ring.style.display = 'none';
       Object.assign(card.style, { top: `${Math.max(12, innerHeight / 2 - 110)}px`, left: `${Math.max(12, innerWidth / 2 - 160)}px` });
       return;
     }
     ring.style.display = '';
-    el.scrollIntoView({ block: 'nearest' });
+    // Instant, then measure: the ring and card must use where the target ends up, not where it was.
+    el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const r = el.getBoundingClientRect();
     Object.assign(ring.style, { top: `${r.top - 6}px`, left: `${r.left - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
-    const below = r.bottom + 200 < innerHeight;
-    const top = below ? r.bottom + 14 : Math.max(12, r.top - 190);
-    const left = Math.min(Math.max(12, r.left), innerWidth - 340);
-    Object.assign(card.style, { top: `${top}px`, left: `${left}px` });
+    const at = placeCard(r, { width: card.offsetWidth, height: card.offsetHeight }, { width: document.documentElement.clientWidth, height: innerHeight });
+    Object.assign(card.style, { top: `${at.top}px`, left: `${at.left}px` });
   };
   const show = () => {
     const s = STEPS[i];
