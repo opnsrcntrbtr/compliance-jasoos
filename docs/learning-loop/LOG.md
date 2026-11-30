@@ -20,6 +20,10 @@ In priority order. Nothing has been pushed, merged or deployed, and nothing is a
 8. The guide is docked in the layout (accusation bar, phone tab bar, results and review headers), not floating in a corner as in the design picture, so it never covers a control.
 9. The linking question uses the design's words, "For each: which part…"; with one card on screen, drop "For each:"?
 
+### Suggested edits for you to make (not applied)
+10. `CLAUDE.md`, golden rule 2 says UI copy must not state law that is not in `rules/rules.json`. Practice explanations restate rules in new words. Suggested addition: "Practice explanations and plain rule lines in `learning/` may restate a rule in simpler words only after the owner approves them against the rule's official source; plain lines then live in `rules.json` as `inShort`." Also add `learning/` to Layout, and `validate:learning`, `learning:review`, `learning:approve` (owner only) and `dev:review` to Commands.
+11. `.claude/skills/write-case`: add a step: "Draft `learning/cases/<id>.json` (and a plain line for any new rule in `learning/rules-in-short.json`), run `npm run validate:learning` and `npm run learning:review`; without a pack the case keeps the old pick-one question."
+
 ### Would be visible if published now (nothing approved)
 The guide (replacing the five-step tour for new players), its Settings switch, the practice-record sentence on the profile and privacy pages (set the privacy page's date), and a fix for the privacy page's sideways scroll on small phones. Checked: with the guide off, the text of home, case, results, leaderboard, account and league screens is the same as released v0.10; only settings, profile and privacy differ.
 
@@ -174,3 +178,5 @@ Screen reader; a real phone; live Gemini Nano; the three-reviews-per-visit limit
 - With nothing approved and the guide off, screen text matches released v0.10 except settings, profile and privacy; no practice record is written.
 - Accessibility 100, mobile and desktop: case, settings, profile, leaderboard, review (production) and case and review (drafts). Keyboard-only run of case 2 on the real drafts, through guide menu, linking and fixes to the file. No animations with reduced motion or the in-game switch off. All screenshot states, both builds, 320/768/1280, plus motion on: no sideways scroll or page errors. Paper contrast: 236 (production), 426 (real drafts), none below 4.5:1. Lighthouse: mobile 96/100, LCP 2.73 s; desktop 100/100.
 - README section added.
+
+- After review (same pass): blocked the on-demand files in the browser to act like a player offline before first use. Before: "Start a review" did nothing (uncaught error); the unsolved results screen said "Practice finished." when nothing had loaded. Now each says it could not load, with a way on. Main script 41.68 KB gzipped; LCP still 2.73 s.

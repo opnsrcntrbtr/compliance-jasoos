@@ -120,7 +120,14 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   // The practice screens are loaded only when a case has practice, to keep the first download small.
   const startPractice = async (host: HTMLElement, done: () => void): Promise<HTMLElement | null> => {
     let ui: typeof import('./practice');
-    try { ui = await import('./practice'); } catch { done(); return null; } // offline before it was cached: show the file
+    try { ui = await import('./practice'); } catch { // offline before it was cached
+      if (solved) done(); // the file was waiting behind practice: show it
+      else {
+        const note = h('p', { class: 'practice-summary', tabindex: -1 }, 'Practice could not load. It needs a connection the first time.');
+        host.replaceChildren(note); note.focus();
+      }
+      return null;
+    }
     if (!host.isConnected) return null; // the player left while it loaded
     const { fixesStep, focusStep, linkStep } = ui;
     const before = loadLearning().cases[c.id];

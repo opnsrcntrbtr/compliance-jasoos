@@ -11,7 +11,7 @@ import { renderAccount } from './ui/account-page';
 import { renderLeague } from './ui/league-page';
 import { renderPost } from './ui/post-page';
 import { loadPrefs } from './store';
-import { focusHeading } from './ui/dom';
+import { focusHeading, h } from './ui/dom';
 
 const root = document.getElementById('app')!;
 
@@ -20,6 +20,15 @@ const board = () => (location.hash = '#/leaderboard');
 const profile = () => (location.hash = '#/profile');
 const settings = () => (location.hash = '#/settings');
 const openCase = (id: string) => (location.hash = `#/case/${id}`);
+
+/** A screen loaded on demand could not be fetched (offline before it was ever cached). */
+function notLoaded(): void {
+  root.replaceChildren(h('main', { class: 'debrief' },
+    h('button', { class: 'btn ghost', type: 'button', onclick: home }, '← Case files'),
+    h('h1', {}, 'Review could not load'),
+    h('p', {}, 'It needs a connection the first time.'),
+    h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, 'Try again')));
+}
 
 function route(): Promise<void> {
   document.body.classList.toggle('no-motion', !loadPrefs().motion);
@@ -32,7 +41,7 @@ function route(): Promise<void> {
   const pp = location.hash.match(/^#\/post\/([\w-]+)/);
   if (pp) { window.scrollTo(0, 0); return Promise.resolve(renderPost(root, pp[1], home)); }
   if (location.hash.startsWith('#/voices')) { window.scrollTo(0, 0); return Promise.resolve(renderVoices(root, home)); }
-  if (location.hash.startsWith('#/review')) { window.scrollTo(0, 0); return import('./ui/review-page').then((m) => m.renderReview(root, home)); }
+  if (location.hash.startsWith('#/review')) { window.scrollTo(0, 0); return import('./ui/review-page').then((m) => m.renderReview(root, home), () => notLoaded()); }
   if (location.hash.startsWith('#/settings')) { window.scrollTo(0, 0); return Promise.resolve(renderSettings(root, home)); }
   const m = location.hash.match(/^#\/case\/([\w-]+)/);
   const c = m ? CASES.find((x) => x.id === m[1]) : undefined;
