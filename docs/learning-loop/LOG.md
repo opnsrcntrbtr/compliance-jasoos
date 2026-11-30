@@ -7,6 +7,7 @@
 ## Needs you
 (Collected here and in each pass.)
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
+- Pass 7: check the new privacy-page sentence about the practice record and the guide setting. The page says "updated 30 Nov 2026"; set the real date when you publish. It describes records that only start once practice material is approved.
 - Pass 3: a hint taken from the guide shows the case file's hint text in the bubble. Hints name missing evidence (as they did before), so "the guide never gives away answers" holds for its own lines, not for a paid hint. Check this is what you meant.
 - Pass 2, layout: the design's picture showed a bird floating in a corner. A floating bird would cover the question box or Accuse while scrolling, so the bird is docked in the layout and its bubble pushes content down.
 
@@ -50,3 +51,10 @@
 - Test first (module missing). 289/289; build and typecheck pass. A test shows draft words are absent from a normal bundle and present in a drafts one. The built normal game has no sample text, but nothing imports the bundle yet, so that grep only becomes meaningful from Task 7.
 - Previews confirmed: 4318 serves `dist/`, 4319 serves `dist-review/`. Lighthouse on 4318 unchanged. Protected diff empty; approvals `{}`.
 - Sample build: `LEARNING_DIR=tests/fixtures/learning npm run build:review`.
+
+## Pass 7: device record and privacy (Task 6)
+- `src/learning/record.ts` (key `cd-learning-v1`): finish date, first try at linking and fixes, review answers; damaged or old-shaped data loads as empty. `finishedDates` takes runs and progress as arguments (changed from the plan, to avoid a circular import). "Download my data", learning record export, reset and "delete record" cover it. Profile text and privacy page updated.
+- Test first (module missing), 18 new tests, including one that pins the score post to the same seven fields. 307/307.
+- The first build failed its type check (a mistake in the profile page edit), and the first browser check therefore ran against the old build; fixed and re-run. Browser at 320: with practice data and no first tries, Export and Delete appear and Delete clears the record.
+- Found and fixed, present in the released version: the privacy page scrolled sideways 36 px at 320.
+- Build and typecheck clean; Lighthouse unchanged; profile screenshots OK. Protected diff empty; approvals `{}`.

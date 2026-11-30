@@ -1,5 +1,6 @@
 // Progress lives in this browser. Best scores are posted to the leaderboard under your codename
 // (automatic by default; switch off in Settings). Nothing else leaves the device.
+import { deleteLearning, loadLearning } from './learning/record';
 import { compareProof } from './engine/feedback';
 import { RATES } from './audio/speech';
 import type { Case } from './engine/types';
@@ -83,10 +84,11 @@ export const legacy = (p: Progress = loadProgress()): string[] => Object.entries
 export const totalScore = (p: Progress = loadProgress()): number => Object.values(p).reduce((a, r) => a + (r.solved ? r.score : 0), 0);
 
 export function exportProgress(): string {
-  return JSON.stringify({ exportedAt: new Date().toISOString(), profile: loadProfile(), progress: loadProgress(), runs: loadRuns(), history: loadHistory(), firstTries: loadFirstTries(), prefs: loadPrefs() }, null, 2);
+  return JSON.stringify({ exportedAt: new Date().toISOString(), profile: loadProfile(), progress: loadProgress(), runs: loadRuns(), history: loadHistory(), firstTries: loadFirstTries(), practice: loadLearning(), prefs: loadPrefs() }, null, 2);
 }
 export function resetProgress(): void {
   for (const k of [KEY, RUNS, HISTORY, FIRST]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
+  deleteLearning();
 }
 
 // ---------- profile: a generated codename, never free text ----------
@@ -153,5 +155,5 @@ export function skillSummary(all: FirstTries, cases: Case[]) {
   return sum;
 }
 
-export const exportFirstTries = (): string => JSON.stringify({ exportedAt: new Date().toISOString(), firstTries: loadFirstTries() }, null, 2);
-export function deleteFirstTries(): void { try { localStorage.removeItem(FIRST); } catch { /* ignore */ } }
+export const exportFirstTries = (): string => JSON.stringify({ exportedAt: new Date().toISOString(), firstTries: loadFirstTries(), practice: loadLearning() }, null, 2);
+export function deleteFirstTries(): void { try { localStorage.removeItem(FIRST); } catch { /* ignore */ } deleteLearning(); }

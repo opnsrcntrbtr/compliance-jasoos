@@ -8,19 +8,19 @@
 <style>
 body{margin:0;background:#14161a;color:#e9e4da;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:760px;margin:0 auto;padding:48px 20px 64px}h1,h2{font-family:Georgia,serif;line-height:1.2}h2{color:#f0a04b;font-size:1.2rem;margin-top:2em}
-a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{border-bottom:1px solid #2c3038;padding:8px 6px;text-align:left;vertical-align:top}
+a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{border-bottom:1px solid #2c3038;padding:8px 6px;text-align:left;vertical-align:top}@media (max-width:480px){td,th{overflow-wrap:anywhere}}
 .muted{color:#a8a29e}
 </style>
 </head>
 <body><main>
-<p class="muted">Compliance Jasoos · updated 29 Nov 2026</p>
+<p class="muted">Compliance Jasoos · updated 30 Nov 2026</p>
 <h1>Privacy</h1>
 <p>Compliance Jasoos is a free learning game by Ian Pinto (<a href="https://ainpm.in">ainpm.in</a>). It is built to collect as little as possible. Questions or deletion requests: use <em>Delete my account</em> in the game, or contact Ian through <a href="https://ainpm.in">ainpm.in</a>.</p>
 
 <h2>Without signing in</h2>
 <table>
 <tr><th>What</th><th>Where</th><th>Why</th></tr>
-<tr><td>Your progress, settings, a generated codename and your learning record (your first accusation on each case)</td><td>Your browser only</td><td>To keep your scores and preferences</td></tr>
+<tr><td>Your progress, settings (including whether the guide is on), a generated codename and your learning record (your first accusation on each case and, when practice is offered, when you finished each case and your answers when linking evidence, choosing fixes and reviewing)</td><td>Your browser only</td><td>To keep your scores and preferences, and to bring reviews back when they are due</td></tr>
 <tr><td>Questions you type to witnesses</td><td>Your device only (on-device AI)</td><td>To voice the witnesses. Never sent to a server.</td></tr>
 <tr><td>Best score per case, under your codename, with the case log needed to check it</td><td>Leaderboard server (Vercel, Upstash Redis in Mumbai)</td><td>To rank scores. You can switch automatic posting off in Settings.</td></tr>
 <tr><td>A per-minute counter keyed by IP address</td><td>Leaderboard server, deleted after 2 minutes</td><td>To stop abuse</td></tr>

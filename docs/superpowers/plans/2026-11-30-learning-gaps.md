@@ -183,9 +183,9 @@ export const recordStep: (caseId: string, questionId: string, choice: number, no
 export const finishedDates: () => Record<string, string>; // record, else earliest run, else progress.at
 export const deleteLearning: () => void;
 ```
-- [ ] **Step 1: failing tests** (same localStorage stub as `tests/store.test.ts`): stored `'{'`, `'[]'`, `'{"v":0}'`, `'{"v":1,"cases":[]}'` each load as `{v:1,cases:{}}`; `markFinished` twice keeps the first; second `recordLink` returns false and keeps picks; a player with only old runs gets a finished date; `exportProgress()` includes `learning`; `resetProgress()` and `deleteLearning()` clear it; **posted fields:** with `fetch` stubbed, `submitScore` sends exactly keys `['attempts','caseId','codename','found','hints','score','v']`.
-- [ ] **Step 2–3:** key `cd-learning-v1`. Profile "delete learning record" and its export also cover it. Update the privacy row to name linking, fix and review answers and the guide setting.
-- [ ] **Step 4:** gates; commit `learning: on-device practice record, privacy text`.
+- [x] **Step 1: failing tests** (same localStorage stub as `tests/store.test.ts`): stored `'{'`, `'[]'`, `'{"v":0}'`, `'{"v":1,"cases":[]}'` each load as `{v:1,cases:{}}`; `markFinished` twice keeps the first; second `recordLink` returns false and keeps picks; a player with only old runs gets a finished date; `exportProgress()` includes `learning`; `resetProgress()` and `deleteLearning()` clear it; **posted fields:** with `fetch` stubbed, `submitScore` sends exactly keys `['attempts','caseId','codename','found','hints','score','v']`.
+- [x] **Step 2–3:** key `cd-learning-v1`. Profile "delete learning record" and its export also cover it. Update the privacy row to name linking, fix and review answers and the guide setting.
+- [x] **Step 4:** gates; commit `learning: on-device practice record, privacy text`.
 
 ### Task 7: Plain rule lines
 
