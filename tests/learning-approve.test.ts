@@ -27,7 +27,9 @@ const pack: CasePack = {
   scenario: { ...q('s1'), story: 'A lender buys a chat tool, and it tells a customer something untrue.', same: 'The firm showed the answer.' },
 };
 const lines = Object.fromEntries(c.rules.map((id) => [id, 'A short plain line.']));
-const rules: PlainRule[] = structuredClone(RULES);
+// The rule book gains plain lines on approval, so these tests start from a copy without any.
+const bare = (all: PlainRule[]) => all.map(({ inShort: _approved, ...r }) => r);
+const rules: PlainRule[] = bare(structuredClone(RULES));
 const input = () => ({ pack, c, rules, lines, approvals: {}, on: '2026-12-01' });
 
 describe('approval', () => {
@@ -36,7 +38,7 @@ describe('approval', () => {
     const out = approve(c.id, input());
     for (const id of c.rules) expect(out.rules.find((r) => r.id === id)?.inShort).toBe('A short plain line.');
     for (const r of out.rules.filter((r) => !c.rules.includes(r.id))) expect(r.inShort).toBeUndefined();
-    expect(out.rules.map(({ inShort: _drop, ...r }) => r)).toEqual(RULES);
+    expect(bare(out.rules)).toEqual(rules);
     expect(out.approvals[c.id]).toEqual({ on: '2026-12-01', fingerprint: fingerprint(pack, c, lines, rules) });
     expect(JSON.stringify(rules)).toBe(before); // inputs are not changed
   });
@@ -85,8 +87,9 @@ describe('approve command files (on a temporary copy)', () => {
     writeFileSync(join(root, 'learning/approvals.json'), '{}\n');
     approveFiles(root, c.id, '2026-12-01');
     const after = readFileSync(join(root, 'rules/rules.json'), 'utf8');
-    const stripped = JSON.parse(after).map(({ inShort: _d, ...r }: PlainRule) => r);
-    expect(JSON.stringify(stripped, null, 2) + '\n').toBe(readFileSync('rules/rules.json', 'utf8'));
+    const book = (text: string) => JSON.stringify(bare(JSON.parse(text)), null, 2) + '\n';
+    expect(book(after)).toBe(book(readFileSync('rules/rules.json', 'utf8')));
+    expect(after).toBe(JSON.stringify(JSON.parse(after), null, 2) + '\n');
     expect(JSON.parse(readFileSync(join(root, 'learning/approvals.json'), 'utf8'))[c.id].on).toBe('2026-12-01');
   });
 });
