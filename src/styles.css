@@ -657,3 +657,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .score-box .tally .pos { color: var(--teal-ink); }
 .score-box .tally li.sum { border-top-color: var(--ink); color: var(--ink); }
 .score-box .tally li.sum span { color: var(--ink); }
+
+/* Share panel: one filled button (post directly), quieter steps, text boxes sized to their text. */
+.share .share-text { field-sizing: content; max-height: 22em; min-height: 4.5em; }
+.slide-wait { width: 150px; aspect-ratio: 4 / 5; border-radius: 6px; border: 1px dashed var(--line-strong); background: linear-gradient(160deg, #1a1d23, #101318); }
+.share .step-n { background: transparent; color: var(--saffron-bright); border: 2px solid var(--saffron-bright); }
+.share .share-steps { gap: var(--s-6); margin-top: var(--s-4); }
+.share .share-step .actions .btn { min-height: 32px; }

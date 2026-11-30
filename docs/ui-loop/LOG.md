@@ -108,3 +108,9 @@
 - `badgeSeal()` in `art.ts` draws a filled scalloped seal when earned and a dashed ring with an outline star when locked, replacing the star characters on the results and profile screens. Locked badges are no longer faded to 60%; they have a dashed border and a hidden "Not earned yet" for screen readers. No new points or badges.
 - Played case 1 at 320 with a hint and one wrong accusation: receipt shows 100, -25, -10, +5, +5, 75 of 110; 1 earned and 5 locked seals on the profile; no page errors.
 - Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-16/`.
+
+## Pass 17: share panel
+- Six dashed slide shapes hold the space until the carousel is drawn; previews no longer lazy-load (they are generated on the device, so nothing was saved by delaying them). One filled button in the panel (post directly); step buttons and numbers are outlines. Text boxes size to their text (`field-sizing`, capped at 22em, so the long post still scrolls on a phone).
+- Share output unchanged: the functions that build the post text, comment, slides, image and PDF were not edited.
+- Headless Chrome at 320: 6 of 6 previews loaded, no placeholders left, first comment fully visible, no sideways scroll, no page errors.
+- Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-17/`.

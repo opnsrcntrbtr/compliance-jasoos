@@ -276,11 +276,13 @@ export function sharePanel(s: ShareInfo): HTMLElement {
   const status = h('p', { class: 'small muted', role: 'status' });
   const strip = h('div', { class: 'slides', role: 'list', 'aria-label': 'Carousel slides preview' });
   const base = `compliance-jasoos-case-${pad(s.c.number)}`;
+  // Blank slide shapes hold the space while the carousel is drawn.
+  strip.append(...Array.from({ length: 6 }, () => h('div', { class: 'slide-wait', 'aria-hidden': 'true' })));
   let pdf: Blob | null = null, img: Blob | null = null;
   void drawCarousel(s).then((r) => {
     pdf = r.pdf;
-    strip.replaceChildren(...r.previews.map((u, i) => h('img', { src: u, role: 'listitem', alt: `Slide ${i + 1}`, loading: 'lazy' })));
-  }).catch((e) => { status.textContent = (e as Error).message; });
+    strip.replaceChildren(...r.previews.map((u, i) => h('img', { src: u, role: 'listitem', alt: `Slide ${i + 1}` })));
+  }).catch((e) => { strip.replaceChildren(); status.textContent = (e as Error).message; });
   void drawImage(s).then((b) => { img = b; }).catch(() => { /* carousel still works */ });
 
   const say = (t: string) => { status.textContent = t; announce(t); };
@@ -307,13 +309,13 @@ export function sharePanel(s: ShareInfo): HTMLElement {
     strip,
     h('ol', { class: 'share-steps' },
       step(1, 'Download the case file', h('p', { class: 'muted small' }, 'A 6-slide PDF carousel. On LinkedIn: Start a post → More (+) → Add a document → give it a title.'),
-        h('div', { class: 'actions' }, btn('Download carousel (PDF)', '', () => { if (pdf) { save(pdf, `${base}-carousel.pdf`); say('Saved the carousel PDF.'); } }),
+        h('div', { class: 'actions' }, btn('Download carousel (PDF)', 'ghost', () => { if (pdf) { save(pdf, `${base}-carousel.pdf`); say('Saved the carousel PDF.'); } }),
           btn('Or a single image', 'ghost', () => { if (img) { save(img, `${base}.png`); say('Saved the portrait image (1080 × 1350).'); } }), native)),
       step(2, 'Paste the post text', h('p', { class: 'muted small' }, 'Hook first, no links (links in the post cut reach).'),
-        h('div', { class: 'actions' }, btn('Copy post text', '', () => void copy(postText(s), 'Post text copied.')),
+        h('div', { class: 'actions' }, btn('Copy post text', 'ghost', () => void copy(postText(s), 'Post text copied.')),
           h('a', { class: 'btn small ghost', href: 'https://www.linkedin.com/feed/?shareActive=true', target: '_blank', rel: 'noopener' }, 'Open LinkedIn')), postBox),
       step(3, 'Add the links as the first comment', h('p', { class: 'muted small' }, 'Right after posting, comment with the game, your case study and ainpm.in.'),
-        h('div', { class: 'actions' }, btn('Copy first comment', '', () => void copy(firstComment(), 'First comment copied.'))), commentBox),
+        h('div', { class: 'actions' }, btn('Copy first comment', 'ghost', () => void copy(firstComment(), 'First comment copied.'))), commentBox),
     ),
     status,
   );
