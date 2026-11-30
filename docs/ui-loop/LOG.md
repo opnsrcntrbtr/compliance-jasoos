@@ -114,3 +114,10 @@
 - Share output unchanged: the functions that build the post text, comment, slides, image and PDF were not edited.
 - Headless Chrome at 320: 6 of 6 previews loaded, no placeholders left, first comment fully visible, no sideways scroll, no page errors.
 - Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-17/`.
+
+## Pass 18: settings
+- The five settings checkboxes (already `role="switch"`) are drawn as switches; on and off differ by knob position as well as colour; disabled has a dashed edge. With forced colours (high contrast) the browser's own controls and focus outline are used. The knob slides only when motion is allowed and the in-game switch is on.
+- Page headings that receive focus after navigation (all screens) show an underline instead of a box around the full width.
+- Buttons in setting rows no longer wrap onto several lines on narrow phones.
+- At 320: five switches found by role, Space toggles and saves, 2 px focus ring, heading underline after keyboard navigation, no sideways scroll, no page errors.
+- Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-18/`. Not checked: forced-colours mode itself, screen reader.

@@ -28,7 +28,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 17. **Share panel.** Calmer layout, slide previews with a placeholder while lazy-loading, post text boxes sized to content. Done: share output unchanged.
 
 ## Other screens
-- [ ] 18. **Settings.** Styled switches with native semantics; page heading focus ring that does not look like an input box. Done: keyboard and focus still visible.
+- [x] 18. **Settings.** Styled switches with native semantics; page heading focus ring that does not look like an input box. Done: keyboard and focus still visible.
 - [ ] 19. **Profile, leaderboard, account, league.** One panel and table style; offline and error states with a heading and a way back. Seen: league page shows no heading when the server cannot be reached. Done: harness reports no missing heading.
 
 ## Finish

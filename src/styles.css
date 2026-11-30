@@ -664,3 +664,18 @@ a.btn { text-decoration: none; display: inline-block; }
 .share .step-n { background: transparent; color: var(--saffron-bright); border: 2px solid var(--saffron-bright); }
 .share .share-steps { gap: var(--s-6); margin-top: var(--s-4); }
 .share .share-step .actions .btn { min-height: 32px; }
+
+/* Settings switches: still native checkboxes, drawn as switches. Checked differs by knob position as well as colour. */
+@media (forced-colors: none) {
+  .setting input[type=checkbox] { appearance: none; -webkit-appearance: none; position: relative; width: 46px; height: 26px; margin: 0; border: 2px solid var(--line-strong); border-radius: var(--r-pill); background: var(--desk); cursor: pointer; }
+  .setting input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper-quiet); }
+  .setting input[type=checkbox]:checked { background: var(--saffron-bright); border-color: var(--saffron-bright); }
+  .setting input[type=checkbox]:checked::after { left: 23px; background: var(--desk); }
+  .setting input[type=checkbox]:disabled { cursor: not-allowed; border-style: dashed; }
+}
+@media (prefers-reduced-motion: no-preference) { body:not(.no-motion) .setting input[type=checkbox]::after { transition: left var(--dur-fast) ease-out; } }
+/* Focus moved to a page heading after navigation: mark it with an underline, not a box that reads as a text field. */
+@media (forced-colors: none) {
+  h1[tabindex='-1']:focus-visible { outline: none; text-decoration: underline 3px var(--saffron-bright); text-underline-offset: 6px; }
+}
+@media (max-width: 480px) { .setting:has(> .btn) { flex-wrap: wrap; } .setting > .btn { white-space: nowrap; } }
