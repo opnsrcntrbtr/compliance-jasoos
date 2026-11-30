@@ -11,7 +11,7 @@ import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
 import { loadPrefs, recordFirstTry, saveResult } from '../store';
-import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText } from './dom';
+import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText, accuseStatusText } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
 
@@ -241,13 +241,13 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const chat = h('section', { class: 'chat', 'aria-label': 'Interrogation' }, tabs, panel);
 
   // ---------- accusation ----------
-  const culprit = h('select', { 'aria-label': 'Who is accountable' }, h('option', { value: '' }, 'Who is accountable?'), ...c.suspects.map((s) => h('option', { value: s.id }, s.name)));
-  const rule = h('select', { 'aria-label': 'Which rule was broken' }, h('option', { value: '' }, 'Which rule?'), ...c.rules.map((id) => h('option', { value: id }, ruleById(id)!.short)));
-  const proofCount = h('span', { class: 'muted small' });
-  const accuseBtn = h('button', { class: 'btn accuse', type: 'button' }, 'Accuse');
+  const culprit = h('select', { 'aria-label': 'Who is accountable' }, h('option', { value: '' }, 'Choose a name…'), ...c.suspects.map((s) => h('option', { value: s.id }, s.name)));
+  const rule = h('select', { 'aria-label': 'Which rule was broken' }, h('option', { value: '' }, 'Choose a rule…'), ...c.rules.map((id) => h('option', { value: id }, ruleById(id)!.short)));
+  const proofCount = h('span', { class: 'accuse-status small', id: 'accuse-status' });
+  const accuseBtn = h('button', { class: 'btn accuse', type: 'button', 'aria-describedby': 'accuse-status' }, 'Accuse');
   const feedback = h('p', { class: 'feedback', role: 'status' });
   const drawAccuse = () => {
-    proofCount.textContent = `${pinned.size} card${pinned.size === 1 ? '' : 's'} pinned`;
+    proofCount.textContent = accuseStatusText(culprit.value, rule.value, pinned.size);
     accuseBtn.disabled = !culprit.value || !rule.value || pinned.size < 1 || state.finished;
     drawMeter();
   };
@@ -283,7 +283,10 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
         label, id === 'board' && unseen ? h('span', { class: 'dot', 'aria-label': `${unseen} new` }, String(unseen)) : null)));
   };
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
-    h('span', { class: 'label' }, 'Your accusation'), culprit, rule, proofCount, accuseBtn, feedback);
+    h('span', { class: 'label' }, 'Your accusation'),
+    h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '1. Who is accountable'), culprit),
+    h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '2. Which rule was broken'), rule),
+    h('div', { class: 'charge-go' }, proofCount, accuseBtn), feedback);
 
   // Skip links are buttons: a real #anchor would be read by the hash router.
   const skipTo = (label: string, show: 'board' | 'chat' | null, target: () => HTMLElement | null) =>

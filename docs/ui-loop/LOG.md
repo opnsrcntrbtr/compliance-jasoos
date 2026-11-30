@@ -65,3 +65,10 @@
 - Test first: `tests/board-status.test.ts`. 198/198, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-09/`.
 - The line is not a live region; the existing "New evidence found" announcement covers changes.
 - Marked needs you: showing the total is a game-design choice.
+
+## Pass 10: accusation bar and page fit
+- Labelled steps "1. Who is accountable" and "2. Which rule was broken" with new placeholders; a status line says what is missing, tied to Accuse with `aria-describedby`; disabled Accuse is a readable dashed button; wrong-accusation feedback is a boxed note.
+- Page scroll: at 1101 px wide and 780 px tall or more, the case fits the window and panes scroll inside it (page scroll 0 at 1280x800; it was 52 px). A first try at 600 px tall cut off the question box by up to 114 px, so shorter windows keep page scrolling, as before.
+- Transcript share of the witness pane at 1280x800: 45 to 57% (lowest case 45%); with Listen on 38 to 50%. These replace pass 5's figures, which were measured while the page overflowed.
+- Hidden live region pinned to the top corner (it added 1 px of scroll).
+- Test first: `tests/accuse-status.test.ts`. 201/201, build passes. Tab order: who, rule, Accuse. Lighthouse unchanged (96 / 100; a11y 100). Not checked: screen reader.

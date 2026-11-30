@@ -53,3 +53,11 @@ export const proofTrayText = (pinned: number): string =>
 /** Progress line above the evidence cards. Counts all evidence; never says which cards are proof. */
 export const boardStatusText = (found: number, total: number): string =>
   found < total ? `Evidence found: ${found} of ${total}. Question the witnesses to turn up more.` : `All ${total} pieces of evidence found. Pin the ones that show the breach.`;
+
+/** What the accusation still needs, or what it is ready with. */
+export const accuseStatusText = (culprit: string, rule: string, pinned: number): string => {
+  const missing = [culprit ? '' : 'name who is accountable', rule ? '' : 'pick a rule', pinned ? '' : 'pin a card'].filter(Boolean);
+  if (!missing.length) return `Ready: ${pinned} card${pinned === 1 ? '' : 's'} pinned.`;
+  const last = missing.pop()!;
+  return `To accuse: ${missing.length ? `${missing.join(', ')} and ` : ''}${last}.`;
+};

@@ -27,7 +27,7 @@ button, select, input { font: inherit; }
 :focus-visible { outline: 2px solid var(--saffron-bright); outline-offset: 2px; }
 .muted { color: var(--paper-quiet); } .small { font-size: .85rem; }
 .kicker, .case-no { font: 600 .72rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--saffron-bright); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.visually-hidden { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .btn { background: var(--saffron-bright); color: var(--desk); border: 0; border-radius: 8px; padding: .55em 1.1em; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -561,3 +561,27 @@ a.btn { text-decoration: none; display: inline-block; }
 
 .board-inner { gap: var(--s-4); }
 .board-status { justify-self: center; margin: 0; padding: 4px 12px; border-radius: var(--r-pill); background: rgba(16,18,22,.82); color: var(--paper-quiet); font-size: var(--t-s); text-align: center; }
+
+/* Accusation as a short charge sheet. */
+.accuse-bar { align-items: flex-end; gap: var(--s-2) var(--s-4); }
+.accuse-bar > .label { align-self: center; }
+.charge { display: grid; gap: var(--s-1); min-width: 0; }
+.charge > span { font: 600 var(--t-xs)/1.2 var(--sans); color: var(--paper-quiet); }
+.accuse-bar .charge select { width: 100%; min-height: 36px; }
+.charge-go { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+.accuse-status { color: var(--paper-quiet); }
+.accuse-bar .btn.accuse { min-height: 36px; padding-inline: 1.6em; }
+.accuse-bar .btn.accuse:disabled { opacity: 1; background: transparent; color: var(--paper-quiet); border: 1px dashed var(--line-strong); }
+.feedback:empty { min-height: 0; }
+.feedback.bad { padding: var(--s-2) var(--s-3); border-left: 4px solid var(--saffron-bright); border-radius: var(--r-paper); background: #2a211a; color: var(--paper); }
+@media (max-width: 700px) {
+  .charge { flex: 1 1 100%; }
+  .charge-go { flex: 1 1 100%; justify-content: space-between; margin: 0; }
+  .accuse-bar .btn.accuse { min-height: 44px; flex: none; }
+}
+/* Wide, tall screens: the case fills the window and each pane scrolls inside it. Shorter windows scroll the page, or the question box would be cut off. */
+@media (min-width: 1101px) and (min-height: 780px) {
+  .case-screen { height: 100vh; height: 100dvh; min-height: 0; }
+  .case-grid { grid-template-rows: minmax(0, 1fr); }
+  .case-grid > .rail, .case-grid > .board, .case-grid > .chat { max-height: none; min-height: 0; }
+}
