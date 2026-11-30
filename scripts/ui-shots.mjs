@@ -45,7 +45,9 @@ for (const width of widths) {
 
   // First-run tour.
   { const { ctx, page } = await open({ tutorialDone: false });
-    await visit(page, `#/case/${CASE.id}`); await page.locator('.coach-card').waitFor(); await shot(page, 'tutorial'); await ctx.close(); }
+    await visit(page, `#/case/${CASE.id}`); await page.locator('.guide-bubble').waitFor(); await shot(page, 'tutorial');
+    await page.getByRole('button', { name: 'Show me around' }).click(); await page.locator('.coach-card').waitFor(); await shot(page, 'tour-step');
+    await page.getByRole('button', { name: 'Skip tour' }).click(); await page.locator('.guide-open:visible').click(); await shot(page, 'guide-menu'); await ctx.close(); }
 
   const { ctx, page } = await open({ tutorialDone: true });
   await visit(page, ''); await page.locator('.case-card').first().waitFor(); await shot(page, 'home');

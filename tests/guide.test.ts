@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, RULES } from '../src/content';
-import { GUIDE_NAME, MOMENT_LINES, NEXT_LINES, SCREEN_LINES, lineProblems, shouldSpeak, whatNow, type CaseSnapshot } from '../src/learning/guide';
+import { GUIDE_NAME, MOMENT_LINES, NEXT_LINES, SCREEN_LINES, lineProblems, shouldSpeak, welcomeActions, whatNow, type CaseSnapshot } from '../src/learning/guide';
 
 const s = (o: Partial<CaseSnapshot> = {}): CaseSnapshot => ({ asked: 0, pinned: 0, culprit: false, rule: false, ...o });
 
@@ -54,5 +54,15 @@ describe('guide lines never give the answer away', () => {
   });
   it('has a name', () => {
     expect(GUIDE_NAME.length).toBeGreaterThan(2);
+  });
+});
+
+describe('welcome', () => {
+  it('offers a walk-round or to explore, and runs the one chosen', () => {
+    const ran: string[] = [];
+    const actions = welcomeActions(() => ran.push('show'), () => ran.push('explore'));
+    expect(actions.map((a) => a.label)).toEqual(['Show me around', 'I\'ll explore']);
+    actions[1].run();
+    expect(ran).toEqual(['explore']);
   });
 });

@@ -63,3 +63,7 @@ export function lineProblems(line: string, cases: Case[], rules: Rule[]): string
   if ((line.match(/[.!?](\s|$)/g) ?? []).length > 2) problems.push('more than two sentences');
   return problems;
 }
+
+export function welcomeActions(show: () => void, explore: () => void): { label: string; run: () => void; primary?: boolean }[] {
+  return [{ label: 'Show me around', run: show, primary: true }, { label: 'I\'ll explore', run: explore }];
+}

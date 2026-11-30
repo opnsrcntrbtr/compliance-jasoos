@@ -7,10 +7,12 @@ import { replyRef } from '../audio/witness';
 import type { SpeechRef } from '../audio/speech';
 import { canListen, listen, listenControl, listenTo } from './listen';
 import { startTutorial } from './tutorial';
+import { mountGuide } from './guide';
+import { NEXT_LINES, welcomeActions, whatNow } from '../learning/guide';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
-import { loadPrefs, recordFirstTry, saveResult } from '../store';
+import { loadPrefs, recordFirstTry, saveResult, savePrefs } from '../store';
 import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText, accuseStatusText } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
@@ -258,6 +260,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   let firstPlay = false; // true only if this play set the learning record
   accuseBtn.addEventListener('click', () => {
     const v = accuse(c, state, culprit.value, rule.value, [...pinned]);
+    if (v.kind === 'wrong') guide?.moment('wrong');
     if (state.attempts.length === 1) firstPlay = recordFirstTry(c.id, { ...state.attempts[0], hints: state.hints });
     drawStrikes(); drawMeter();
     if (v.kind === 'wrong') {
@@ -272,8 +275,17 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     speaker?.stop();
     const { best } = saveResult(c.id, { solved, score: solved ? v.score : 0, strikes: state.strikes, hints: state.hints, mainRule: solved && rule.value === c.solution.rule, found: [...state.found], attempts: state.attempts });
     voices.forEach((x) => x.destroy());
+    guide?.destroy();
     renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule, firstPlay);
   });
+  // ---------- guide ----------
+  const guide = mountGuide('case', () => [
+    { label: 'What do I do now?', run: () => guide?.say(NEXT_LINES[whatNow({ asked: state.asked, pinned: pinned.size, culprit: Boolean(culprit.value), rule: Boolean(rule.value) })]) },
+    // The same hint, at the same price, as the button in the case file.
+    ...(hintBtn.disabled ? [] : [{ label: `Take a hint (−${SCORE.hint})`, run: () => { hintBtn.click(); guide?.say(`The case file says: ${hintBox.lastElementChild?.textContent ?? ''}`); } }]),
+  ]);
+  const phoneBird = guide?.opener();
+
   // ---------- phone layout: one pane at a time, switched from a bottom tab bar ----------
   const paneTabs = h('nav', { class: 'pane-tabs', 'aria-label': 'Case sections' });
   let pane: 'rail' | 'board' | 'chat' = 'chat';
@@ -283,8 +295,10 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     paneTabs.replaceChildren(...([['rail', 'Case file'], ['board', 'Evidence'], ['chat', 'Witnesses']] as const).map(([id, label]) =>
       h('button', { type: 'button', 'aria-pressed': pane === id ? 'true' : 'false', onclick: () => { pane = id; if (id === 'board') unseen = 0; drawPanes(); (paneTabs.querySelector('[aria-pressed="true"]') as HTMLElement).focus({ preventScroll: true }); window.scrollTo(0, 0); } },
         label, id === 'board' && unseen ? h('span', { class: 'dot', 'aria-label': `${unseen} new` }, String(unseen)) : null)));
+    if (phoneBird && loadPrefs().guide) paneTabs.append(phoneBird);
   };
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
+    guide?.opener() ?? null,
     h('span', { class: 'label' }, 'Your accusation'),
     h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '1. Who is accountable'), culprit),
     h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '2. Which rule was broken'), rule),
@@ -300,12 +314,14 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
 
   const screen = h('div', { class: 'case-screen' },
       skips,
+      h('div', { class: 'case-top' },
       h('header', { class: 'case-head' },
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => { speaker?.stop(); voices.forEach((x) => x.destroy()); onExit(); } }, h('span', { 'aria-hidden': 'true' }, '← '), h('span', { class: 'back-label' }, 'Case files')),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { speaker?.stop(); voices.forEach((x) => x.destroy()); guide?.destroy(); onExit(); } }, h('span', { 'aria-hidden': 'true' }, '← '), h('span', { class: 'back-label' }, 'Case files')),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
         meter, mode,
         h('div', { class: 'strikes-box' }, h('span', { class: 'strikes-label', 'aria-hidden': 'true' }, 'Accusations left'), strikes),
       ),
+        guide?.panel ?? null),
       h('div', { class: 'case-grid' }, rail, board, chat),
       accuseBar,
       paneTabs,
@@ -313,5 +329,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   root.replaceChildren(screen);
   drawPanes();
   drawCards(); drawWitness(); drawAccuse();
-  if (!loadPrefs().tutorialDone) startTutorial(root);
+  // First case: the guide's welcome takes the place of the old five-step tour, which it can still run.
+  const welcomed = () => { savePrefs({ tutorialDone: true }); guide?.close(); };
+  guide?.moment('welcome', welcomeActions(() => { welcomed(); startTutorial(root); }, welcomed), { focus: true });
 }

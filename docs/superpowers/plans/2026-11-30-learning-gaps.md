@@ -109,11 +109,11 @@ export function mountGuide(host: HTMLElement, screen: GuideScreen, menu: () => G
 **Files:** Modify `src/ui/case.ts`, `src/ui/tutorial.ts`, `src/ui/settings.ts`, `scripts/ui-shots.mjs`; test `tests/guide.test.ts`.
 **Consumes:** `mountGuide`, `whatNow`, `placeCard`.
 **Produces:** `export function welcomeActions(show: () => void, explore: () => void): { label: string; run: () => void; primary?: boolean }[]` in `src/learning/guide.ts`.
-- [ ] **Step 1: failing test:** `welcomeActions(show, explore).map(a => a.label)` equals `["Show me around", "I'll explore"]`.
-- [ ] **Step 2:** implement. Welcome (focus allowed): "Show me around" runs `startTutorial` (kept; same panel steps, card placement and Escape); either choice sets `tutorialDone`. Tap menu: `What do I do now?`, `What is this screen?`, `Take a hint (−10)` which calls the existing hint button's handler (disabled when none are left). First wrong accusation: `moment('wrong')`. `destroy()` on leaving the case, solving, or `hashchange`.
-- [ ] **Step 3:** Settings "Show the tour again" also removes `welcome` from `guideSeen`; label stays.
-- [ ] **Step 4:** update the harness: `tutorial` shot waits for the welcome bubble; add shots `guide-menu`. Check in the browser at 320 and 1280 that the closed mascot and open bubble overlap none of: `.ask input`, `.ask .btn`, `.accuse`, `.pane-tabs`; that a hint taken from the menu appears in the case file and lowers the meter by 10; that nothing guide-related remains after returning home.
-- [ ] **Step 5:** gates; commit `guide: welcome, tips and tap menu on the case screen`.
+- [x] **Step 1: failing test:** `welcomeActions(show, explore).map(a => a.label)` equals `["Show me around", "I'll explore"]`.
+- [x] **Step 2:** implement. Welcome (focus allowed): "Show me around" runs `startTutorial` (kept; same panel steps, card placement and Escape); either choice sets `tutorialDone`. Tap menu: `What do I do now?`, `What is this screen?`, `Take a hint (−10)` which calls the existing hint button's handler (disabled when none are left). First wrong accusation: `moment('wrong')`. `destroy()` on leaving the case, solving, or `hashchange`.
+- [x] **Step 3:** Settings "Show the tour again" also removes `welcome` from `guideSeen`; label stays.
+- [x] **Step 4:** update the harness: `tutorial` shot waits for the welcome bubble; add shots `guide-menu`. Check in the browser at 320 and 1280 that the closed mascot and open bubble overlap none of: `.ask input`, `.ask .btn`, `.accuse`, `.pane-tabs`; that a hint taken from the menu appears in the case file and lowers the meter by 10; that nothing guide-related remains after returning home.
+- [x] **Step 5:** gates; commit `guide: welcome, tips and tap menu on the case screen`.
 
 ### Task 4: Practice types and checks
 

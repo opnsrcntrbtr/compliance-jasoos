@@ -7,6 +7,7 @@
 ## Needs you
 (Collected here and in each pass.)
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
+- Pass 3: a hint taken from the guide shows the case file's hint text in the bubble. Hints name missing evidence (as they did before), so "the guide never gives away answers" holds for its own lines, not for a paid hint. Check this is what you meant.
 - Pass 2, layout: the design's picture showed a bird floating in a corner. A floating bird would cover the question box or Accuse while scrolling, so the bird is docked in the layout and its bubble pushes content down.
 
 ## Pass 1: guide logic (Task 1)
@@ -21,3 +22,11 @@
 - Settings switch "Guide". Preferences test first (3 failed), then 242/242; build and typecheck pass.
 - Rendered on a dev page: a moment speaks once; the dot appears; the menu lists the given actions plus "What is this screen?"; Escape closes and returns focus to the bird; Mute removes both and saves. Settings screenshot at 320 and 1280, no overflow. Lighthouse unchanged (96 / a11y 100, LCP 2.73 s; desktop 100). Protected diff empty.
 - Not checked: screen reader.
+
+## Pass 3: guide on the case screen (Task 3)
+- The welcome replaces the five-step tour; "Show me around" runs the old walk-round, "I'll explore" skips it; either sets the tour as done. Tap menu: what next, hint (same button handler and price, hidden when none are left), what is this screen. First wrong accusation speaks. Bird in the accusation bar (desktop, tablet) and in the phone tab bar; bubble under the case header. Settings "Show the tour again" brings the welcome back, or says to switch the guide on.
+- Fixed in this pass: the bird was cut off in the phone tab bar (tab padding), and the welcome left a "new tip" dot.
+- Test first for the welcome actions. 243/243; build and typecheck pass.
+- Headless Chrome at 1280, 800 and 320: welcome focuses "Show me around" and no walk-round starts by itself; no overlap with the question box, Ask, Accuse, selects or tabs, except that at 320 the bird, inside the fixed tab bar, sits over content scrolled beneath it like the other tabs (Ask can still be scrolled clear). Hint: meter 100 to 90 and the hint appears in the case file. Nothing from the guide left on the home screen. Muted: no bird, bubble or tour; the hint button remains. Players who had the tour get no welcome.
+- Lighthouse unchanged (96 / a11y 100, LCP 2.73 s; desktop 100); case page accessibility 100 mobile and desktop. Screenshots `shots/pass-03/`. Protected diff empty.
+- Not checked: screen reader. With the welcome open at 320 the bubble takes about a quarter of the screen until chosen or closed.

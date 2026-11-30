@@ -715,3 +715,11 @@ a.btn { text-decoration: none; display: inline-block; }
 .guide-quiet { background: none; border: 0; min-height: 32px; padding: 0 var(--s-2); color: var(--ink-quiet); text-decoration: underline; cursor: pointer; font-size: var(--t-s); }
 .guide-bubble :focus-visible { outline-color: var(--saffron-paper); }
 @media (prefers-reduced-motion: no-preference) { body:not(.no-motion) .guide-bubble { animation: count var(--dur-enter) ease-out both; } }
+
+.case-top { min-width: 0; }
+.accuse-bar > .guide-open { align-self: center; }
+.pane-tabs button.guide-open { align-self: center; margin: 0 var(--s-2); padding: 2px; width: 44px; height: 44px; border: 1px solid var(--line-strong); box-shadow: none; }
+@media (max-width: 700px) {
+  .accuse-bar > .guide-open { display: none; }
+  .pane-tabs:has(.guide-open) { grid-template-columns: repeat(3, 1fr) auto; }
+}

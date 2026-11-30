@@ -1,4 +1,5 @@
 import { GUIDE_NAME } from '../learning/guide';
+import { forgetMoment } from './guide';
 import { exportProgress, loadPrefs, loadProfile, rerollCodename, resetProgress, savePrefs, voiceRate } from '../store';
 import { nanoAvailability } from '../ai/nano';
 import { h, link, announce } from './dom';
@@ -39,7 +40,10 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
     status.textContent = 'Progress erased on this device. Scores already on the leaderboard stay there.';
   });
   const replay = h('button', { class: 'btn ghost small', type: 'button' }, 'Show the tour again');
-  replay.addEventListener('click', () => { savePrefs({ tutorialDone: false }); status.textContent = 'The tour will run when you next open a case.'; });
+  replay.addEventListener('click', () => {
+    savePrefs({ tutorialDone: false }); forgetMoment('welcome');
+    status.textContent = loadPrefs().guide ? `${GUIDE_NAME} will offer the tour when you next open a case.` : 'Switch the guide on, then open a case to see the tour.';
+  });
 
   // ---------- read aloud ----------
   const unavailable = !speaker ? 'This browser has no speech engine.' : speaker.android ? 'Read aloud is off here: on Android (and on touch devices that look like it) Chrome cannot confirm that a voice runs on your device.' : '';

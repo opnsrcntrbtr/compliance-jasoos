@@ -19,6 +19,11 @@ export interface GuideHandle {
 
 // Kept in memory too, so a moment never repeats within a visit when storage is blocked.
 const shown = new Set<Moment>();
+/** Lets a moment speak again, for "Show the tour again" in Settings. */
+export function forgetMoment(m: Moment): void {
+  shown.delete(m);
+  savePrefs({ guideSeen: loadPrefs().guideSeen.filter((x) => x !== m) });
+}
 
 /** Returns null when the guide is muted. */
 export function mountGuide(screen: GuideScreen, menu: () => GuideAction[]): GuideHandle | null {
@@ -30,6 +35,7 @@ export function mountGuide(screen: GuideScreen, menu: () => GuideAction[]): Guid
   const close = () => {
     const hadFocus = panel.contains(document.activeElement);
     panel.replaceChildren();
+    fresh();
     if (hadFocus) (returnTo?.isConnected ? returnTo : openers.find((o) => o.offsetParent !== null))?.focus();
   };
   const destroy = () => { panel.replaceChildren(); panel.remove(); openers.splice(0).forEach((o) => o.remove()); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); };
@@ -75,8 +81,8 @@ export function mountGuide(screen: GuideScreen, menu: () => GuideAction[]): Guid
       shown.add(m);
       savePrefs({ guideSeen: [...prefs.guideSeen, m] });
       say(MOMENT_LINES[m], actions, opts);
-      // Do not scroll the player away from what they are doing: mark the bird instead.
-      openers.forEach((o) => o.classList.add('has-tip'));
+      // Do not scroll the player away from what they are doing: mark the bird instead (not needed when focus moves to the bubble).
+      if (!opts.focus) openers.forEach((o) => o.classList.add('has-tip'));
       return true;
     },
   };
