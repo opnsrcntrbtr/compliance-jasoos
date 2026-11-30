@@ -20,3 +20,10 @@
 - Headless Chrome with its own Prompt API left in: home, case and settings each drew in about 2.3 s (the case screen stayed on "Loading" before).
 - Lighthouse unchanged: mobile 96 / a11y 100 / LCP 2.73 s; desktop 100 / 100.
 - Not checked: a real Gemini Nano model; the witness eval (`evals/`), which would now report "not available" if its first check takes over 2 s.
+
+## Pass 3: phone case header
+- At 700 px and below: arrow-only back button (accessible name stays "Case files", 44 px), answer mode beside the case number, title and firm line at full width, strikes in the score box's top-right corner.
+- Height at 320 wide: 341 px before, 167 px after on all seven cases (390 wide: 152 to 167; 700 wide: 130). Measured in headless Chrome.
+- Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Overflow check clean apart from the known league heading.
+- Screenshots: `shots/pass-03/`. Seen: witness tabs still wrap to two rows on phones (item 5).
+- Not checked: a real phone, screen reader.

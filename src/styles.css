@@ -474,3 +474,19 @@ a.btn { text-decoration: none; display: inline-block; }
 .voice-table th, .voice-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--desk-line); vertical-align: middle; }
 .voice-choice { flex-wrap: wrap; }
 .voice-choice select { max-width: 100%; min-width: 0; }
+
+/* Phone case header: the heading's parts join the grid; strikes sit in the score box's free corner. */
+@media (max-width: 700px) {
+  .case-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'back caseno mode' 'back title title' 'sub sub sub' 'meter meter meter'; grid-template-rows: auto 1fr auto auto; gap: 2px 10px; padding: 6px 12px; }
+  .case-head > .btn { grid-area: back; align-self: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .case-head .back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .case-heading { display: contents; }
+  .case-heading .case-no { grid-area: caseno; align-self: end; }
+  .case-heading h1 { grid-area: title; font-size: 1.02rem; margin: 0; }
+  .case-heading .small { grid-area: sub; font-size: var(--t-xs); line-height: 1.25; margin: 0 0 2px; letter-spacing: -.005em; }
+  .case-head .mode { grid-area: mode; align-self: end; font-size: var(--t-xs); line-height: 1.3; }
+  .case-head > .meter { grid-area: meter; order: 0; padding: 3px 10px; row-gap: 2px; }
+  .case-head .meter-val { grid-row: 1; font-size: 1.5rem; }
+  .case-head .meter-parts { grid-column: 1 / -1; }
+  .case-head > .strikes { grid-area: meter; justify-self: end; align-self: start; margin: 10px 10px 0 0; }
+}
