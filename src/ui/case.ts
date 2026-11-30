@@ -14,7 +14,7 @@ import { MENU_LINES, NEXT_LINES, welcomeActions, whatNow } from '../learning/gui
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
-import { loadPrefs, recordFirstTry, saveResult, savePrefs } from '../store';
+import { loadPrefs, loadProgress, recordFirstTry, saveResult, savePrefs } from '../store';
 import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText, accuseStatusText } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
@@ -218,6 +218,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     voices.set(w.id, v);
     const r = await v.ask(q, chip, live);
     state.asked += 1;
+    guide?.done('start'); // they know how to begin
     const fresh = discover(state, r.reveals);
     const meta = r.source === 'nano' ? `Gemini Nano · ${(r.ms / 1000).toFixed(1)} s` : r.fellBack ? `Written answer (Nano reply rejected: ${r.fellBack})` : 'Written answer';
     const reply = bubble('them', r.line, meta);
@@ -282,12 +283,12 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     renderDebrief(root, c, state, solved, solved ? v.note : undefined, onExit, onNext, best, onBoard, rule.value === c.solution.rule, firstPlay);
   });
   // ---------- guide ----------
+  const progress = () => ({ asked: state.asked, pinned: pinned.size, culprit: Boolean(culprit.value), rule: Boolean(rule.value) });
   const guide = mountGuide('case', () => [
-    { label: MENU_LINES.next, run: () => guide?.say(NEXT_LINES[whatNow({ asked: state.asked, pinned: pinned.size, culprit: Boolean(culprit.value), rule: Boolean(rule.value) })]) },
+    { label: MENU_LINES.next, run: () => guide?.say(NEXT_LINES[whatNow(progress())]) },
     // The same hint, at the same price, as the button in the case file.
     ...(hintBtn.disabled ? [] : [{ label: `${MENU_LINES.hint} (−${SCORE.hint})`, run: () => { hintBtn.click(); guide?.say(`${MENU_LINES.hintFrom} ${hintBox.lastElementChild?.textContent ?? ''}`); } }]),
-  ]);
-  const phoneBird = guide?.opener();
+  ], progress);
 
   // ---------- phone layout: one pane at a time, switched from a bottom tab bar ----------
   const paneTabs = h('nav', { class: 'pane-tabs', 'aria-label': 'Case sections' });
@@ -298,10 +299,8 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     paneTabs.replaceChildren(...([['rail', 'Case file'], ['board', 'Evidence'], ['chat', 'Witnesses']] as const).map(([id, label]) =>
       h('button', { type: 'button', 'aria-pressed': pane === id ? 'true' : 'false', onclick: () => { pane = id; if (id === 'board') unseen = 0; drawPanes(); (paneTabs.querySelector('[aria-pressed="true"]') as HTMLElement).focus({ preventScroll: true }); window.scrollTo(0, 0); } },
         label, id === 'board' && unseen ? h('span', { class: 'dot', 'aria-label': `${unseen} new` }, String(unseen)) : null)));
-    if (phoneBird && loadPrefs().guide) paneTabs.append(phoneBird);
   };
   const accuseBar = h('section', { class: 'accuse-bar', 'aria-label': 'Accusation' },
-    guide?.opener() ?? null,
     h('span', { class: 'label' }, 'Your accusation'),
     h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '1. Who is accountable'), culprit),
     h('label', { class: 'charge' }, h('span', { 'aria-hidden': 'true' }, '2. Which rule was broken'), rule),
@@ -320,6 +319,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       h('div', { class: 'case-top' },
       h('header', { class: 'case-head' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { speaker?.stop(); voices.forEach((x) => x.destroy()); guide?.destroy(); onExit(); } }, h('span', { 'aria-hidden': 'true' }, '← '), h('span', { class: 'back-label' }, 'Case files')),
+        guide?.opener() ?? null,
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
         meter, mode,
         h('div', { class: 'strikes-box' }, h('span', { class: 'strikes-label', 'aria-hidden': 'true' }, 'Accusations left'), strikes),
@@ -334,5 +334,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   drawCards(); drawWitness(); drawAccuse();
   // First case: the guide's welcome takes the place of the old five-step tour, which it can still run.
   const welcomed = () => { savePrefs({ tutorialDone: true }); guide?.close(); };
-  guide?.moment('welcome', welcomeActions(() => { welcomed(); startTutorial(root); }, welcomed), { focus: true });
+  // On any other case not yet finished, the guide says how to begin until the player has asked something.
+  if (guide?.moment('welcome', welcomeActions(() => { welcomed(); startTutorial(root); }, welcomed), { focus: true })) guide.done('start');
+  else if (!loadProgress()[c.id]) guide?.moment('start', [], { keep: true });
 }

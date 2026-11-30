@@ -21,7 +21,7 @@ a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th
 <table>
 <tr><th>What</th><th>Where</th><th>Why</th></tr>
 <tr><td>Your progress, settings (including whether the guide is on), a generated codename and your learning record (your first accusation on each case and, when practice is offered, when you finished each case and your answers when linking evidence, choosing fixes and reviewing)</td><td>Your browser only</td><td>To keep your scores and preferences, and to bring reviews back when they are due</td></tr>
-<tr><td>Questions you type to witnesses</td><td>Your device only (on-device AI)</td><td>To voice the witnesses. Never sent to a server.</td></tr>
+<tr><td>Questions you type to witnesses or the guide</td><td>Your device only (on-device AI)</td><td>To voice the witnesses and answer questions about how to play. Never sent to a server, and not saved.</td></tr>
 <tr><td>Best score per case, under your codename, with the case log needed to check it</td><td>Leaderboard server (Vercel, Upstash Redis in Mumbai)</td><td>To rank scores. You can switch automatic posting off in Settings.</td></tr>
 <tr><td>A per-minute counter keyed by IP address</td><td>Leaderboard server, deleted after 2 minutes</td><td>To stop abuse</td></tr>
 </table>
@@ -30,7 +30,7 @@ a{color:#4fd1c0}table{width:100%;border-collapse:collapse;font-size:.95rem}td,th
 <p>Read aloud uses a voice on your device unless you also switch on Google online voices. In AI-voiced interviews, witnesses always use a voice on your device. Your read-aloud settings are kept in your browser. Read aloud is off on Android, and on touch devices that report themselves as Linux, because Chrome cannot confirm there that a voice runs on the device.</p>
 <table>
 <tr><th>What</th><th>Where</th><th>Why</th></tr>
-<tr><td>Only if you switch on Google online voices: the game’s written text that is being read (witness lines, case files, rules and debriefs), with language and voice settings, plus network details such as your IP address and browser information. Not what you type, AI-generated text, or text that depends on how you played.</td><td>Sent by Chrome directly to Google’s servers, not through the game’s server. The game does not store these requests. Google handles them under its <a href="https://policies.google.com/privacy">Privacy Policy</a>, which says server logs may include cookies. We found no statement of how long Google keeps data for this voice feature.</td><td>To create the audio. Turn it off at any time in Settings; this does not delete anything already sent.</td></tr>
+<tr><td>Only if you switch on Google online voices: the game’s written text that is being read (witness lines, case files, rules, debriefs and the guide’s welcome and screen help), with language and voice settings, plus network details such as your IP address and browser information. Not what you type, AI-generated text, or text that depends on how you played.</td><td>Sent by Chrome directly to Google’s servers, not through the game’s server. The game does not store these requests. Google handles them under its <a href="https://policies.google.com/privacy">Privacy Policy</a>, which says server logs may include cookies. We found no statement of how long Google keeps data for this voice feature.</td><td>To create the audio. Turn it off at any time in Settings; this does not delete anything already sent.</td></tr>
 </table>
 
 <h2>If you sign in with LinkedIn (optional)</h2>

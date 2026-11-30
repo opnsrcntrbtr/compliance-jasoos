@@ -88,18 +88,23 @@ export function replySchema(w: Witness): object {
   };
 }
 
+export type NanoSession = LMSession & { clone?: () => Promise<LMSession> };
+
+/** A session with its system prompt in place. Older builds reject the language options, so they are retried without. */
+export async function createSession(system: string): Promise<NanoSession> {
+  const lm = LM();
+  if (!lm) throw new Error('Prompt API not available');
+  const initialPrompts = [{ role: 'system', content: system }];
+  try { return await lm.create({ ...LANG, initialPrompts }); } catch { return await lm.create({ initialPrompts }); }
+}
+
 export class NanoWitness {
   private history: { q: string; a: string }[] = [];
   private constructor(private base: LMSession & { clone?: () => Promise<LMSession> }, private schema: object) {}
 
   /** Creates the witness's base session (system prompt prefilled). Cheap to call early, e.g. when a witness tab opens. */
   static async create(c: Case, w: Witness): Promise<NanoWitness> {
-    const lm = LM();
-    if (!lm) throw new Error('Prompt API not available');
-    const initialPrompts = [{ role: 'system', content: systemPrompt(c, w) }];
-    let session: LMSession;
-    try { session = await lm.create({ ...LANG, initialPrompts }); } catch { session = await lm.create({ initialPrompts }); }
-    return new NanoWitness(session, replySchema(w));
+    return new NanoWitness(await createSession(systemPrompt(c, w)), replySchema(w));
   }
 
   /**

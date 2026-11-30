@@ -2,7 +2,7 @@
 // Lines say what to do, never which person, rule or card.
 import type { Case, Rule } from '../engine/types';
 
-export type Moment = 'welcome' | 'wrong' | 'linking' | 'fixes' | 'review';
+export type Moment = 'welcome' | 'start' | 'wrong' | 'linking' | 'fixes' | 'review';
 export type GuideScreen = 'case' | 'results' | 'review' | 'home';
 export interface CaseSnapshot { asked: number; pinned: number; culprit: boolean; rule: boolean }
 
@@ -11,6 +11,7 @@ export const GUIDE_NAME = 'Rimjha';
 
 export const MOMENT_LINES: Record<Moment, string> = {
   welcome: `I’m ${GUIDE_NAME}. I can show you around the desk, or you can explore and tap me when you want help.`,
+  start: 'New case. Question a witness first: pick a question or type your own.',
   wrong: 'Not that one yet. Read the note by your accusation, then check the rule book against your pinned cards.',
   linking: 'Take one card at a time. Pick the part of the rule it shows, or say that it shows none of them.',
   fixes: 'Look for changes that deal with the cause. A change can sound careful and still leave the cause in place.',

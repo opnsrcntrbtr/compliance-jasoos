@@ -211,10 +211,10 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   root.replaceChildren(
     h('main', { class: 'debrief' },
       h('header', { class: 'verdict' },
+      guide ? h('div', { class: 'verdict-guide' }, guide.opener()) : null,
       h('div', { class: `stamp ${solved ? 'ok' : 'bad'}`, role: 'img', 'aria-label': solved ? 'Breach confirmed' : 'Case closed unsolved' }, solved ? (state.strikes === 0 && state.hints === 0 ? 'CLEAN SOLVE' : 'BREACH CONFIRMED') : 'CLOSED UNSOLVED'),
       h('p', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')} · ${c.title}`),
       h('h1', {}, solved ? 'Case solved' : 'Out of accusations'),
-      guide ? h('div', { class: 'verdict-guide' }, guide.opener()) : null,
       ),
       guide?.panel ?? null,
       note ? h('p', { class: 'callout' }, note) : null,

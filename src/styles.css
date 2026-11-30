@@ -474,8 +474,13 @@ a.btn { text-decoration: none; display: inline-block; }
 
 /* Phone case header: the heading's parts join the grid; strikes sit in the score box's free corner. */
 @media (max-width: 700px) {
-  .case-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'back caseno mode' 'back title title' 'sub sub sub' 'meter meter meter'; grid-template-rows: auto 1fr auto auto; gap: 2px 10px; padding: 6px 12px; }
+  .case-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'back bird caseno mode' 'back bird title title' 'sub sub sub sub' 'meter meter meter meter'; grid-template-rows: auto 1fr auto auto; gap: 2px 10px; padding: 6px 12px; }
   .case-head > .btn { grid-area: back; align-self: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .case-head > .guide-open { grid-area: bird; align-self: center; width: 46px; height: 46px; }
+  /* The bird narrows the title, which may then take two lines: the header gives the height back elsewhere. */
+  .case-head { padding-block: 3px; }
+  .case-head .case-heading h1 { line-height: 1.12; }
+  .case-head > .meter { padding-block: 1px; }
   .case-head .back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .case-heading { display: contents; }
   .case-heading .case-no { grid-area: caseno; align-self: end; }
@@ -717,11 +722,27 @@ a.btn { text-decoration: none; display: inline-block; }
 @media (prefers-reduced-motion: no-preference) { body:not(.no-motion) .guide-bubble { animation: count var(--dur-enter) ease-out both; } }
 
 .case-top { min-width: 0; }
-.accuse-bar > .guide-open { align-self: center; }
-.pane-tabs button.guide-open { align-self: center; margin: 0 var(--s-2); padding: 2px; width: 44px; height: 44px; border: 1px solid var(--line-strong); box-shadow: none; }
-@media (max-width: 700px) {
-  .accuse-bar > .guide-open { display: none; }
-  .pane-tabs:has(.guide-open) { grid-template-columns: repeat(3, 1fr) auto; }
+/* Tablet: the back button shows its arrow only, which leaves the title its room beside the bird. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .case-head > .btn { min-width: 44px; min-height: 44px; padding-inline: 10px; }
+  .case-head .back-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* At the top left of its screen, ringed, so it is seen before the reading starts. */
+.case-head .guide-open, .review-top .guide-open, .verdict-guide .guide-open { width: 52px; height: 52px; border: 2px solid var(--saffron-bright); }
+.guide-note { font-size: var(--t-xs); color: var(--ink-quiet); }
+.guide-ask { margin-top: var(--s-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-width: 34rem; }
+.guide-ask label { font-size: var(--t-s); font-weight: 600; }
+.guide-ask-row { display: flex; gap: var(--s-2); }
+.guide-ask input { flex: 1; min-width: 0; min-height: 36px; padding: 4px 8px; border: 1px solid var(--ink-quiet); border-radius: var(--r-paper); background: #fffaf0; color: var(--ink); font: inherit; }
+.guide-thinking { margin: 0; }
+/* Hops mark an event (arriving, speaking) and then stop. */
+@keyframes hop-in { from { opacity: 0; transform: translateY(-14px) scale(.6); } 70% { transform: translateY(3px) scale(1.08); } }
+@keyframes hop { 40% { transform: translateY(-9px); } }
+@keyframes ring { from { box-shadow: 0 0 0 0 var(--saffron-bright); } to { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.no-motion) .guide-open { animation: hop-in var(--dur-stamp) ease-out both; }
+  body:not(.no-motion) .guide-open.hop { animation: hop .5s ease-in-out .4s 3, ring 1s ease-out .4s 3; }
+  body:not(.no-motion) .guide-thinking { animation: pulse 1s infinite; }
 }
 
 /* A rule in one plain sentence, above the fuller text. Sits on paper in the rule book and the results rule card. */
@@ -745,8 +766,8 @@ a.btn { text-decoration: none; display: inline-block; }
 .practice-summary { font-weight: 600; }
 .practice .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 .practice > .draft-tag { color: #f2a497; } /* only the tag on the dark panel; tags on paper keep the dark red */
-.verdict-guide { position: absolute; top: var(--s-2); right: 0; }
-@media (max-width: 480px) { .verdict-guide { position: static; display: flex; justify-content: center; margin-top: var(--s-2); } }
+.verdict-guide { position: absolute; top: var(--s-2); left: 0; }
+@media (max-width: 480px) { .verdict-guide { position: static; display: flex; margin-bottom: var(--s-2); } }
 
 .practice fieldset { border: 0; padding: 0; margin: var(--s-3) 0 0; min-width: 0; }
 .practice legend { font-weight: 600; padding: 0; }
@@ -762,7 +783,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .review-card h2 { margin: 0; font-size: var(--t-l); }
 .review-card p { margin: 0; }
 .review-card .actions { display: flex; align-items: center; gap: var(--s-3); }
-.review-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+.review-top { display: flex; justify-content: flex-start; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin: var(--s-3) 0; }
 .compare p { margin: var(--s-1) 0 0; }
 .review-page .rule-card h3 { margin: var(--s-1) 0; }

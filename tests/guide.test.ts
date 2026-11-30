@@ -24,6 +24,11 @@ describe('when the guide speaks on its own', () => {
     expect(shouldSpeak('welcome', { ...p, tutorialDone: true }, new Set())).toBe(false);
     expect(shouldSpeak('wrong', { ...p, tutorialDone: true }, new Set())).toBe(true);
   });
+  it('tells even players who had the tour how to start a case, until they have been told', () => {
+    expect(shouldSpeak('start', { ...p, tutorialDone: true }, new Set())).toBe(true);
+    expect(shouldSpeak('start', { ...p, guideSeen: ['start'] }, new Set())).toBe(false);
+    expect(shouldSpeak('start', { ...p, guide: false }, new Set())).toBe(false);
+  });
   it('stays quiet when muted', () => {
     expect(shouldSpeak('wrong', { ...p, guide: false }, new Set())).toBe(false);
   });

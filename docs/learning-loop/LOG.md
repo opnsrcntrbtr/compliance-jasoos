@@ -184,3 +184,17 @@ Screen reader; a real phone; live Gemini Nano; the three-reviews-per-visit limit
 ## Close-out (pass 18)
 - Private review page (approval sheets, review list, guide lines, screenshots): https://claude.ai/artifact/5jFEKVDLqd5TyUyzRQxino
 - All 18 tasks done; none blocked. The loop ends here.
+
+## Rimjha v2 (30 Nov 2026, branch `feat/rimjha-v2`)
+- Bird at the top left of case, results and review screens, with entrance and speaking hops. "How to begin" opens on unfinished cases until a question is asked or the bubble is closed. Optional "Ask Rimjha" box (on-device model, game help only). Read aloud for the guide.
+- Stricter than the approved plan: Google voices read only the guide's welcome and screen help (allow-list); every other guide line uses on-device voices (golden rule 4). The Google notice and privacy page now name the guide; players who switched Google voices on earlier hear Rimjha on-device until they switch it off and on again.
+- Fixed after review: law wording such as "The IT Act requires consent" passed both AI checks; keyboard focus was lost after each answer; the automated commit review found the fail-open voice list and the consent gap.
+- 397 tests plus both time zones; build; `node scripts/ui-guide-check.mjs` (new, stand-in model and speech engine) all passed; screenshots with motion on and off and the sample drafts build: no sideways scroll or page errors; paper contrast lowest 5.37.
+- Phone header at 320: 169 to 171 px on all seven cases (limit 175).
+- **Cost:** home mobile LCP 2.73 s to 2.88 s, performance 96 to 95 (limit 2.93 s, about 0.05 s left). Loading the walk-round on demand (42.97 to 42.09 KB main script) did not bring it back, so it was reverted.
+
+### Needs you before publishing
+1. **Real Gemini Nano in desktop Chrome:** ask about 20 questions, including tries at the answer ("who did it?", "which rule?"), and note the replies. Only a stand-in model has been tested. The checks cannot prove a reply is true.
+2. Hear read aloud with Google voices on and off; VoiceOver on the bubble and the question box; a real phone.
+3. `CLAUDE.md` golden rule 1 now needs new wording. Suggested: "**The model never decides.** Guilt, evidence and the rule live in `cases/*.json`. Nano turns a witness card into dialogue and, optionally, answers how-to-play questions for the guide from game help only; it is given no case, suspect or rule text there. Any change that lets model output decide an outcome is a bug."
+4. When publishing: version 0.12.0, cache name `cd-v0.12.0`, and correct the "nothing has been pushed" note at the top of this file.

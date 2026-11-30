@@ -95,7 +95,7 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
       h('div', { class: 'google-notice', id: 'google-notice' },
         h('p', {}, GOOGLE_NOTICE.purpose), h('p', {}, GOOGLE_NOTICE.what), h('p', {}, GOOGLE_NOTICE.limits),
         h('p', {}, link(GOOGLE_NOTICE.policyUrl, 'Google Privacy Policy'), ' · ', link('privacy.html', 'Game privacy page'), ' · Questions: contact Ian through ', link('https://ainpm.in', 'ainpm.in'), '.')),
-      toggle('Google online voices', 'Off unless you switch it on. Used only while Read aloud is on. In AI-voiced interviews, witnesses always use a voice on your device.', loadPrefs().googleVoices, (v) => { speaker?.stop(); savePrefs({ googleVoices: v }); drawPicker(); }),
+      toggle('Google online voices', `Off unless you switch it on. Used only while Read aloud is on. In AI-voiced interviews, witnesses always use a voice on your device.${loadPrefs().googleVoices && !loadPrefs().googleGuide ? ` The notice above now includes ${GUIDE_NAME}. To let Google read ${GUIDE_NAME}’s welcome and screen help, switch this off and on again.` : ''}`, loadPrefs().googleVoices, (v) => { speaker?.stop(); savePrefs({ googleVoices: v, googleGuide: v }); drawPicker(); }),
     ] : []));
     google.querySelector('input')?.setAttribute('aria-describedby', 'google-notice');
   };
@@ -103,7 +103,7 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
     h('h2', {}, 'Read aloud'),
     unavailable ? h('p', { class: 'small' }, unavailable) : null,
     toggle('Read aloud', 'Adds Listen buttons. The text always stays on screen. If you use a screen reader, leave this off so the two do not talk over each other.', prefs.readAloud && !unavailable, (v) => { if (!v) speaker?.stop(); savePrefs({ readAloud: v }); drawPicker(); }, Boolean(unavailable)),
-    unavailable ? null : toggle('Read new witness replies automatically', 'Off: replies are read only when you press Listen.', prefs.autoRead, (v) => { if (!v) speaker?.stop(); savePrefs({ autoRead: v }); }),
+    unavailable ? null : toggle(`Read new witness replies and ${GUIDE_NAME}’s messages automatically`, 'Off: they are read only when you press Listen.', prefs.autoRead, (v) => { if (!v) speaker?.stop(); savePrefs({ autoRead: v }); }),
     unavailable ? null : h('div', { class: 'setting voice-choice' }, h('span', {}, h('strong', {}, 'Voice'), pickNote), pick),
     unavailable ? null : sample,
     unavailable ? null : h('div', { class: 'setting' }, h('span', {}, h('strong', {}, 'Reading speed')), rate),
@@ -131,7 +131,7 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
     h('section', { class: 'panel' },
       h('h2', {}, 'Play'),
       toggle('Post best scores automatically', 'Each new personal best goes to the leaderboard under your codename. Off: scores stay on this device until you post them.', prefs.autoPost, (v) => savePrefs({ autoPost: v })),
-      toggle('Witnesses voiced by Gemini Nano', avail === 'available' ? 'On-device model is ready.' : 'Needs desktop Chrome 148+ with the model downloaded; written answers are used otherwise.', prefs.useNano, (v) => savePrefs({ useNano: v })),
+      toggle('Witnesses voiced by Gemini Nano', avail === 'available' ? `On-device model is ready. It also lets ${GUIDE_NAME} answer questions about how to play.` : `Needs desktop Chrome 148+ with the model downloaded; written answers are used otherwise. It also powers ${GUIDE_NAME}’s optional question box.`, prefs.useNano, (v) => savePrefs({ useNano: v })),
       toggle('Guide', `${GUIDE_NAME} gives tips at a few moments and when you tap.`, prefs.guide, (v) => savePrefs({ guide: v })),
       toggle('Animations', 'Stamps, typewriter evidence and string. Also off when your device asks for reduced motion.', prefs.motion, (v) => { savePrefs({ motion: v }); document.body.classList.toggle('no-motion', !v); }),
       h('div', { class: 'setting' }, h('span', {}, h('strong', {}, 'First-case tour'), h('span', { class: 'muted small' }, 'A 60-second walkthrough of asking, pinning and accusing.')), replay),
