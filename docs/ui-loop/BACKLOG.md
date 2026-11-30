@@ -35,7 +35,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
 
 ## Needs you
-In priority order. Nothing has been pushed or deployed.
+In priority order. Released as v0.10 on 30 Nov 2026 with the loop's choices for the decisions below; they stay open for review.
 
 ### Decisions that change how the game works or what players see first
 1. Item 9: the board shows "Evidence found: N of M". It never says which cards are proof, but players can now tell when nothing is left to find. In cases 3 and 5 every card is proof. Keep the total, or drop it?
@@ -52,8 +52,8 @@ In priority order. Nothing has been pushed or deployed.
 8. Item 6: board grain and lamp glow are deliberately faint so text stays at 4.5:1 or better.
 9. Item 18: after keyboard navigation the focused page heading is underlined; on "Sign in with LinkedIn" it can look like a link.
 
-### Before publishing
-10. Bump the service-worker cache name in `public/sw.js` with the release version.
+### Not yet checked
+10. Done for v0.10: service-worker cache name bumped.
 11. Play one case on a real phone, in desktop Chrome, and once with a screen reader. None of these was done. Signed-in account, joined league, filled leaderboard and forced-colours mode were not seen.
 
 ### Tidy-up

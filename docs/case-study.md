@@ -1,6 +1,6 @@
 # Case study: Compliance Jasoos
 
-Last updated 29 Nov 2026. Full evidence and limits are in the [research report](../reports/Compliance%20Jasoos%20enhancement%20research.md). The [baseline audit](audit-baseline.md) records the starting point. For learning, not legal advice.
+Last updated 30 Nov 2026. Full evidence and limits are in the [research report](../reports/Compliance%20Jasoos%20enhancement%20research.md). The [baseline audit](audit-baseline.md) records the starting point. For learning, not legal advice.
 
 ## The problem
 
@@ -122,6 +122,7 @@ Three questions: do players improve on matched unseen scenarios; does any gain l
 | 29 Nov 2026 | voices fix | **Found on a real device:** the second and third witnesses sounded unreal. Cause: witnesses took successive on-device voices, and on the tester's Mac the second and third were Apple's novelty voices "Albert" and "Bad News"; the fake test voices had no such entries. Now every witness uses one best voice at normal pitch, novelty and old synthetic voices are left out, and the player can choose the voice in Settings. Tests use the Mac's real voice order. The new voice list was confirmed on that Mac; the sound itself has not been re-judged by a listener. | build, validation and 187 tests pass |
 | 29 Nov 2026 | v0.8 release | Read-aloud published. | build, validation and tests pass |
 | 29 Nov 2026 | v0.9 | The game is now called Compliance Jasoos (*jasoos*: detective). The web address, saved progress, case ids and scoring are unchanged. Earlier entries use the new name. | build, validation and tests pass |
+| 30 Nov 2026 | v0.10 release | Interface polish: lamp-lit evidence board and paper case files; phone case header 341 px to 167 px at 320 wide; case list higher on the home page; the proof tray stays in view with its strings attached; screens no longer wait for the on-device AI check (it stayed pending over 15 s in headless Chrome). Evidence found so far is now shown out of the total. Found after the automated audits scored 100: orange text on textured paper at 4.41:1, which Lighthouse does not judge over background images; fixed. Home page Lighthouse unchanged (performance 96 mobile, 100 desktop; accessibility 100; simulated mobile LCP 2.73 s). Not tested on a real phone, with a screen reader, with a real on-device model or with players. Details: [loop log](ui-loop/LOG.md). | build, validation and 210 tests pass |
 
 ### Rule-change log
 
