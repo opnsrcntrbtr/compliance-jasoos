@@ -1,0 +1,122 @@
+{
+  "caseId": "autopilot-strategy",
+  "link": {
+    "parts": [
+      {
+        "id": "tag",
+        "label": "Algo orders must be marked with the exchange’s identifier",
+        "span": "tag algo orders with the exchange's identifier"
+      },
+      {
+        "id": "date",
+        "label": "The date from which the framework applies",
+        "span": "applies to all stock brokers from 1 April 2026"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "vendor-direct",
+        "answer": "tag",
+        "why": "Orders go straight in from the partner, and the broker does not tag them as algo orders."
+      },
+      {
+        "factId": "legal-memo",
+        "answer": "date",
+        "why": "The memo records when the framework starts to apply to brokers."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "warn",
+      "text": "Add a risk warning before a customer switches Autopilot on",
+      "fixes": false,
+      "why": "A warning leaves the strategy without permission and its orders unmarked."
+    },
+    {
+      "id": "permit",
+      "text": "Do not offer the algo until the exchange has given permission for it",
+      "fixes": true,
+      "why": "This stops an algo reaching customers without the permission the rule requires."
+    },
+    {
+      "id": "few",
+      "text": "Limit Autopilot to customers who trade often",
+      "fixes": false,
+      "why": "Fewer customers would still get the same unpermitted algo."
+    },
+    {
+      "id": "route",
+      "text": "Send the partner’s orders through the broker’s own systems, tagged with the exchange’s identifier",
+      "fixes": true,
+      "why": "This gives the broker the orders and marks them as the rule asks."
+    }
+  ],
+  "recall": [
+    {
+      "id": "autopilot-strategy-r1",
+      "q": "In that case’s rule for retail algo trading through APIs, who is the principal?",
+      "options": [
+        {
+          "text": "The algo provider, because it wrote the strategy",
+          "right": false,
+          "why": "The rule makes the provider or vendor the broker’s agent."
+        },
+        {
+          "text": "The broker",
+          "right": true,
+          "why": "The rule makes the broker the principal."
+        },
+        {
+          "text": "The customer who switches the algo on",
+          "right": false,
+          "why": "The rule does not make the customer the principal."
+        }
+      ]
+    },
+    {
+      "id": "autopilot-strategy-r2",
+      "q": "Under the same rule, what must a broker have before offering an algo?",
+      "options": [
+        {
+          "text": "The vendor’s own test results",
+          "right": false,
+          "why": "Testing by the vendor does not replace the exchange’s permission."
+        },
+        {
+          "text": "A signed risk warning from each customer",
+          "right": false,
+          "why": "A warning does not replace the exchange’s permission."
+        },
+        {
+          "text": "The exchange’s permission for that algo",
+          "right": true,
+          "why": "Permission is needed for each algo."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "autopilot-strategy-s1",
+    "story": "Bauchhaar Broking, a fictional stockbroker, wants to offer retail customers an algo through its API. It comes from a vendor that no exchange has empanelled. The vendor says its record is excellent.",
+    "q": "What does the rule from your finished case say about this vendor?",
+    "same": "In both, a partner’s strategy does not get round what the broker must do before it reaches customers.",
+    "options": [
+      {
+        "text": "The broker must deal only with algo providers empanelled with exchanges",
+        "right": true,
+        "why": "So this vendor cannot be used as things stand."
+      },
+      {
+        "text": "A strong record is enough, if the broker tags the orders",
+        "right": false,
+        "why": "Tagging does not replace the empanelment requirement."
+      },
+      {
+        "text": "The vendor carries the duty, so the broker need not check",
+        "right": false,
+        "why": "The broker is the principal."
+      }
+    ]
+  }
+}

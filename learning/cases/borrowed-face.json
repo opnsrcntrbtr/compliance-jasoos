@@ -1,0 +1,132 @@
+{
+  "caseId": "borrowed-face",
+  "link": {
+    "parts": [
+      {
+        "id": "officials",
+        "label": "Who must run the video call",
+        "span": "operated by its own officials specially trained for it"
+      },
+      {
+        "id": "liveness",
+        "label": "Checks that the face is live and not faked",
+        "span": "face liveness and spoof detection"
+      },
+      {
+        "id": "audit",
+        "label": "When the account may go live",
+        "span": "accounts go live only after a concurrent audit"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "partner-contract",
+        "answer": "officials",
+        "why": "The call agents are the partner’s employees."
+      },
+      {
+        "factId": "liveness-off",
+        "answer": "liveness",
+        "why": "The checks were switched off to shorten calls."
+      },
+      {
+        "factId": "no-audit",
+        "answer": "audit",
+        "why": "Accounts went live before any audit."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "own",
+      "text": "Have the bank’s own trained officials run every call, with liveness checks that cannot be switched off",
+      "fixes": true,
+      "why": "This puts the right people on the call and keeps the checks on."
+    },
+    {
+      "id": "freeze",
+      "text": "Freeze the flagged accounts and carry on as before",
+      "fixes": false,
+      "why": "The next accounts would be opened the same way."
+    },
+    {
+      "id": "promise",
+      "text": "Ask the partner to promise better deepfake protection in its contract",
+      "fixes": false,
+      "why": "A promise changes neither who runs the calls nor the settings the file shows."
+    },
+    {
+      "id": "audit",
+      "text": "Let no account go live until the concurrent audit has passed it",
+      "fixes": true,
+      "why": "This restores the check that was paused."
+    }
+  ],
+  "recall": [
+    {
+      "id": "borrowed-face-r1",
+      "q": "Under the rule in that case, who may operate the video identification call?",
+      "options": [
+        {
+          "text": "Only the entity’s own officials who are specially trained for it",
+          "right": true,
+          "why": "This is the rule’s requirement."
+        },
+        {
+          "text": "Any trained agent of a technology partner",
+          "right": false,
+          "why": "The rule asks for the entity’s own officials."
+        },
+        {
+          "text": "An AI model on its own, if it is accurate",
+          "right": false,
+          "why": "AI may help make the process robust, but the entity keeps the responsibility and its officials operate the call."
+        }
+      ]
+    },
+    {
+      "id": "borrowed-face-r2",
+      "q": "Under the same rule, when may an account opened by video identification go live?",
+      "options": [
+        {
+          "text": "As soon as the call ends",
+          "right": false,
+          "why": "An audit has to come first."
+        },
+        {
+          "text": "Only after a concurrent audit",
+          "right": true,
+          "why": "This is the rule’s condition."
+        },
+        {
+          "text": "After the first customer complaint is cleared",
+          "right": false,
+          "why": "The rule does not tie this to complaints."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "borrowed-face-s1",
+    "story": "Barsaatpeth Bank, a fictional bank, opens accounts by video call. Its own trained officials run the calls with liveness and spoof checks on, and accounts wait for a concurrent audit. To save time, officials play one recorded set of questions in the same order on every call.",
+    "q": "Which condition from your finished case is at risk?",
+    "same": "In both, a speed-saving habit removes something that shows the call is live and not rehearsed.",
+    "options": [
+      {
+        "text": "Who operates the call",
+        "right": false,
+        "why": "The bank’s own trained officials are running it."
+      },
+      {
+        "text": "When the account goes live",
+        "right": false,
+        "why": "Accounts here wait for the concurrent audit."
+      },
+      {
+        "text": "Varied questions, so that the call is real-time and not pre-recorded",
+        "right": true,
+        "why": "The same recorded questions every time cut against this."
+      }
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "caseId": "readiness-review",
+  "link": {
+    "parts": [
+      {
+        "id": "limited",
+        "label": "Consent is limited to the data the stated purpose needs",
+        "span": "consent that is limited to the data needed for that specified purpose"
+      },
+      {
+        "id": "newuse",
+        "label": "A new use needs fresh notice and consent, or another lawful basis",
+        "span": "Using data for a new purpose, such as training a model, needs a fresh notice and consent or another lawful basis"
+      },
+      {
+        "id": "date",
+        "label": "The date these duties start to apply",
+        "span": "these duties apply from 13 May 2027"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "no-anonymisation",
+        "answer": "limited",
+        "why": "The plan keeps personal details that it considered removing. That bears on how much data is used."
+      },
+      {
+        "factId": "timeline",
+        "answer": "date",
+        "why": "It records when the duties start, compared with the planned launch."
+      },
+      {
+        "factId": "no-new-consent",
+        "answer": "newuse",
+        "why": "The team plans no new notice or consent for a use the existing notice does not mention."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "now",
+      "text": "Train now and rely on the existing service notice",
+      "fixes": false,
+      "why": "The notice says nothing about training, and the assistant will still be in use after the duties apply."
+    },
+    {
+      "id": "strip",
+      "text": "Remove names, PAN, folio numbers and phone numbers before training",
+      "fixes": true,
+      "why": "This stops using personal details that the plan had considered removing."
+    },
+    {
+      "id": "basis",
+      "text": "Before launch, settle a fresh notice and consent for training, or another lawful basis",
+      "fixes": true,
+      "why": "This deals with the new purpose the existing notice never mentioned."
+    },
+    {
+      "id": "wait",
+      "text": "Leave the question until May 2027, when the duties apply",
+      "fixes": false,
+      "why": "The model would already be trained and in use by then. Waiting leaves both gaps in place."
+    }
+  ],
+  "recall": [
+    {
+      "id": "readiness-review-r1",
+      "q": "In that case’s rule, if training a model is a new purpose for the data, what does it need?",
+      "options": [
+        {
+          "text": "Nothing new, if the data was collected lawfully",
+          "right": false,
+          "why": "The rule treats a new purpose as needing its own basis."
+        },
+        {
+          "text": "A fresh notice and consent, or another lawful basis",
+          "right": true,
+          "why": "This is what the rule asks for a new purpose."
+        },
+        {
+          "text": "A line added to the terms after training",
+          "right": false,
+          "why": "The rule is about the basis for the new use, which a later line does not supply."
+        }
+      ]
+    },
+    {
+      "id": "readiness-review-r2",
+      "q": "From when do those notice and consent duties apply?",
+      "options": [
+        {
+          "text": "From 13 May 2027",
+          "right": true,
+          "why": "The rule states this date under the DPDP Rules, 2025."
+        },
+        {
+          "text": "From the day a model is launched",
+          "right": false,
+          "why": "The date is set by the rules, not by a product’s launch."
+        },
+        {
+          "text": "Only after a user complains",
+          "right": false,
+          "why": "The date does not depend on a complaint."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "readiness-review-s1",
+    "story": "Phuhaarpul Wealth, a fictional investment firm, collected customers’ chat messages under a notice that says they are used to answer their questions. It now plans to use them to train a model that suggests products, and the model will stay in use after 13 May 2027.",
+    "q": "What does your finished case suggest the firm should settle?",
+    "same": "In both, data given for service is to be used to train a model that will outlast the date the duties start.",
+    "options": [
+      {
+        "text": "Nothing, because training happens before the duties apply",
+        "right": false,
+        "why": "The model stays in use after the date, so the plan has to look past it."
+      },
+      {
+        "text": "Only whether the model is accurate",
+        "right": false,
+        "why": "Accuracy does not give a basis for the new use of the data."
+      },
+      {
+        "text": "A basis for the new use: fresh notice and consent, or another lawful basis",
+        "right": true,
+        "why": "Training is a new purpose that the notice does not mention."
+      }
+    ]
+  }
+}
