@@ -127,15 +127,15 @@ export interface LinkCard { factId: string; answer: string /* part id or 'none' 
 export interface FixOption { id: string; text: string; fixes: boolean; why: string }
 export interface Option { text: string; right: boolean; why: string }
 export interface Question { id: string; q: string; options: Option[] }
-export interface Scenario extends Question { story: string; compareCaseId: string; same: string }
+export interface Scenario extends Question { story: string; same: string } // compared with the pack's own case
 export interface CasePack { caseId: string; link: { parts: RulePart[]; cards: LinkCard[] } | null; fixes: FixOption[]; recall: [Question, Question]; scenario: Scenario }
 export function packProblems(pack: CasePack, cases: Case[], rules: PlainRule[]): string[];
 export function inShortProblems(lines: Record<string, string>, rules: PlainRule[]): string[];
 export function inventedSpecifics(text: string, source: string): string[]; // numbers and legal references in text that source lacks
 ```
-- [ ] **Step 1: failing tests.** Build one valid pack for case 1 in the test from real facts (`chat-log`, `vendor-contract`) with two parts whose spans are `for the output of those tools` and `built in-house or bought from a third party`; assert `packProblems` is `[]`. Then assert a non-empty result for each single mutation: paraphrased span; 1 part; 4 parts; 4 cards; card not in `solution.proof`; answer naming no part; both cards same answer; unknown factId; unknown caseId; 3 fixes; 3 that fix; empty `why`; question with two right options; `compareCaseId` equal to own case or unknown; scenario text with `section 43` not in sources. `link: null` is valid. `inShortProblems`: 26 words fails; unknown rule id fails; a line with `within 12 hours` for `certin-6-hours` fails; `within 6 hours` passes.
-- [ ] **Step 2:** run → fail. **Step 3:** implement. Source text for `inventedSpecifics` = the rule entry (all string fields) plus that case's whole JSON; for a scenario also the compared case.
-- [ ] **Step 4:** the script validates every file in `learning/cases/` and the in-short map; exits 1 naming case and problem. **Step 5:** gates; commit `learning: practice format and build checks`.
+- [x] **Step 1: failing tests.** Build one valid pack for case 1 in the test from real facts (`chat-log`, `vendor-contract`) with two parts whose spans are `for the output of those tools` and `built in-house or bought from a third party`; assert `packProblems` is `[]`. Then assert a non-empty result for each single mutation: paraphrased span; 1 part; 4 parts; 4 cards; card not in `solution.proof`; answer naming no part; both cards same answer; unknown factId; unknown caseId; 3 fixes; 3 that fix; empty `why`; question with two right options; a repeated question id; scenario text with `section 43` not in sources. `link: null` is valid. `inShortProblems`: 26 words fails; unknown rule id fails; a line with `within 12 hours` for `certin-6-hours` fails; `within 6 hours` passes.
+- [x] **Step 2:** run → fail. **Step 3:** implement. Source text for `inventedSpecifics` = the rule entry (all string fields) plus that case's whole JSON; the scenario is compared with the pack's own case.
+- [x] **Step 4:** the script validates every file in `learning/cases/` and the in-short map; exits 1 naming case and problem. **Step 5:** gates; commit `learning: practice format and build checks`.
 
 ### Task 5a: Owner approval and review sheets
 
@@ -198,7 +198,7 @@ export const deleteLearning: () => void;
 
 **Files:** Create `src/ui/practice.ts`, `tests/practice.test.ts`; modify `src/ui/debrief.ts`, `src/styles.css`, `src/learning/check.ts`.
 **Produces:** `export function usablePack(c: Case, bundle: LearningBundle): (CasePack & {draft:boolean}) | null` (in `src/learning/check.ts`; null unless every id resolves); `export function fixesResult(fixes: FixOption[], picked: string[]): { id: string; picked: boolean; fixes: boolean; why: string }[]` (same file); `export function fixesStep(pack: CasePack, onChecked: (picked: string[]) => void, onDone: () => void): HTMLElement` (`src/ui/practice.ts`).
-- [ ] **Step 1: failing tests:** `usablePack` null for missing pack, unknown fact id, unknown compare case; the pack otherwise. `fixesResult(pack.fixes, ['a','b'])` returns per option `{id, picked, fixes, why}`.
+- [ ] **Step 1: failing tests:** `usablePack` null for missing pack or unknown fact id; the pack otherwise. `fixesResult(pack.fixes, ['a','b'])` returns per option `{id, picked, fixes, why}`.
 - [ ] **Step 2–4:** with a usable pack, the fixes step replaces the `reflect` form: `Pick the two that fix the cause.`, 4 checkboxes, "Check" enabled at exactly 2, per-option explanation in words (not colour alone), "Continue". Records first try; note reads `Your first try is saved on this device only.` Without a pack the screen is unchanged (assert with the harness screenshot). Solved: before the file. Unsolved: file first, then an optional "Practise this case" button. "Skip to the file" always present. Focus moves to each step's heading. Results screen calls `markFinished`. The results screen mounts its own guide (`mountGuide(root, 'results', menu)` with `What is this screen?`), destroyed on leaving. First time: `guide.moment('fixes')`.
 - [ ] **Step 5:** verify on the fixture drafts preview (4319) with the new `fixes-step` shot; commit `learning: choose-the-fixes step`.
 

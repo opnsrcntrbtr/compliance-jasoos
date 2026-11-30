@@ -75,7 +75,7 @@ Steps never pile up. Replays do not restart the schedule. Cases finished before 
 **Check:** a test fails if a guide line contains a suspect name, a rule name, a case fact title, a number other than the hint cost, or a legal reference. Its wording is also listed in the review sheet.
 
 ## Approval (one per case)
-- Drafts live in `learning/rules-in-short.json` and `learning/cases/<case-id>.json` (linking parts and keys, fixes, two recall questions, one new situation).
+- Drafts live in `learning/rules-in-short.json` and `learning/cases/<case-id>.json` (linking parts and keys, fixes, two recall questions, one new situation, which is compared with that same case).
 - `npm run learning:review` writes one sheet per case: every new line and answer beside the rule summary, official source, check date and the case facts used.
 - The owner runs `npm run learning:approve -- <case-id>`. It marks the case approved, writes that case's plain lines into `rules/rules.json`, and stores a fingerprint of what was reviewed in `learning/approvals.json`. **No agent or loop runs it or edits those two files.**
 - If anything reviewed changes later, the build **warns** and names the case; the material stays live. The owner chose this over automatic expiry, so a rule update must be followed by a look at its warnings.
@@ -84,7 +84,7 @@ Steps never pile up. Replays do not restart the schedule. Cases finished before 
 - Drafts are committed, so once pushed they are readable on GitHub (owner accepted).
 
 ## Build checks (each written to fail first)
-Ids resolve. Each linking part's exact words appear in its rule summary. A linking step has 2 or 3 parts and 2 or 3 cards. Fixes are exactly two that work and two that do not. Recall and new situations have one right option and a reason on every option. Plain lines are at most 25 words. Drafted text contains no number, regulator name or legal reference missing from the rule's entry or that case's text. A production build contains no draft text. These checks cannot tell whether an answer or a plain line is right.
+Ids resolve. Each linking part's exact words appear in its rule summary. A linking step has 2 or 3 parts and 2 or 3 cards. Fixes are exactly two that work and two that do not. Recall questions and new situations have one right option and a reason on every option. Plain lines are at most 25 words. Drafted text contains no number, regulator name or legal reference missing from the rule's entry or that case's text. A production build contains no draft text. These checks cannot tell whether an answer or a plain line is right.
 
 ## Records and privacy
 `cd-learning-v1` holds first tries, review answers and due dates; guide settings and "seen" flags go in the existing preferences. All are covered by export and reset, and learning records by "delete learning record". Nothing is added to the score post; a test pins its fields. `public/privacy.html` and the profile text are updated. Scheduling, grading and "what now" are pure functions that take their inputs, including the time.

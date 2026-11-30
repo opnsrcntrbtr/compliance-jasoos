@@ -30,3 +30,10 @@
 - Headless Chrome at 1280, 800 and 320: welcome focuses "Show me around" and no walk-round starts by itself; no overlap with the question box, Ask, Accuse, selects or tabs, except that at 320 the bird, inside the fixed tab bar, sits over content scrolled beneath it like the other tabs (Ask can still be scrolled clear). Hint: meter 100 to 90 and the hint appears in the case file. Nothing from the guide left on the home screen. Muted: no bird, bubble or tour; the hint button remains. Players who had the tour get no welcome.
 - Lighthouse unchanged (96 / a11y 100, LCP 2.73 s; desktop 100); case page accessibility 100 mobile and desktop. Screenshots `shots/pass-03/`. Protected diff empty.
 - Not checked: screen reader. With the welcome open at 320 the bubble takes about a quarter of the screen until chosen or closed.
+
+## Pass 4: practice format and checks (Task 4)
+- `src/learning/types.ts`, `check.ts` (type imports only), `scripts/validate-learning.ts` run by `build`; empty `learning/rules-in-short.json`, `approvals.json`.
+- Plan corrected: a new situation is compared with the pack's own case (the one the player finished), not a different case; `compareCaseId` removed from plan, types and spec wording.
+- Test first (module missing), then 23 new tests; 266/266; build and typecheck pass. Build step verified to fail for an approval with no case file, and for an approval of case 6 while its rule carries a notice (temporary files, removed; `approvals.json` is `{}`).
+- No screen change: nothing in the app imports these modules yet, so no screenshots or Lighthouse. Protected diff empty.
+- Limits: numbers written as words ("twelve") are not caught; the checks cannot tell whether an answer is right.

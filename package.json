@@ -7,10 +7,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate:cases && npm run sync:server && tsc --noEmit && vite build",
+    "build": "npm run validate:cases && npm run validate:learning && npm run sync:server && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "validate:cases": "node --experimental-strip-types --no-warnings scripts/validate-cases.ts",
+    "validate:learning": "node --experimental-strip-types --no-warnings scripts/validate-learning.ts",
     "sync:server": "node --experimental-strip-types --no-warnings scripts/sync-server.ts"
   },
   "devDependencies": {
