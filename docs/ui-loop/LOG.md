@@ -72,3 +72,9 @@
 - Transcript share of the witness pane at 1280x800: 45 to 57% (lowest case 45%); with Listen on 38 to 50%. These replace pass 5's figures, which were measured while the page overflowed.
 - Hidden live region pinned to the top corner (it added 1 px of scroll).
 - Test first: `tests/accuse-status.test.ts`. 201/201, build passes. Tab order: who, rule, Accuse. Lighthouse unchanged (96 / 100; a11y 100). Not checked: screen reader.
+
+## Pass 11: case file and rule book
+- The brief sits in a manila folder with a "Case file" tab; each rule is a manila index card with a red top edge; lines capped at 65 to 70 characters. Listen buttons, source links, focus rings and quiet text restyled for paper. Hint button and rule-book heading stay on the desk.
+- Rule text unchanged: `rules/rules.json` checksum same before and after; no changes under `rules/` or `cases/`.
+- Lowest computed text contrast across the folder and open rule cards on all seven cases (225 elements, against a darkened paper to allow for grain): 5.51:1.
+- Tests 201/201, build passes. Lighthouse unchanged (96 / 100; a11y 100). Fit check from pass 10: nothing clipped. Screenshots: `shots/pass-11/`.

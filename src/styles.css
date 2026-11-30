@@ -585,3 +585,18 @@ a.btn { text-decoration: none; display: inline-block; }
   .case-grid { grid-template-rows: minmax(0, 1fr); }
   .case-grid > .rail, .case-grid > .board, .case-grid > .chat { max-height: none; min-height: 0; }
 }
+
+/* Case file as a manila folder; rules as index cards. Paper carries what you read as evidence. */
+.rail .folder { position: relative; margin: 30px 0 var(--s-4); padding: 12px 14px 6px; background: var(--grain-ink), var(--manila); color: var(--ink); border-radius: 0 var(--r-paper) var(--r-paper) var(--r-paper); box-shadow: var(--lift-paper); }
+.rail .folder h2 { position: absolute; left: 0; bottom: 100%; margin: 0; padding: 4px 16px 3px; background: var(--manila); color: var(--ink); border-radius: 6px 6px 0 0; font-size: var(--t-m); }
+.rail .folder p { font-size: .94rem; line-height: 1.6; max-width: 65ch; }
+.rail .rule { background: var(--grain-ink), var(--manila); color: var(--ink); border: 0; border-top: 4px solid var(--stamp-red); border-radius: var(--r-paper); box-shadow: var(--lift-paper); padding: 8px 12px; }
+.rail .rule summary { min-height: 24px; }
+.rail .rule p { max-width: 65ch; }
+.rail .rule .rule-title { color: var(--teal-ink); }
+.rail .rule .muted { color: var(--ink-quiet); }
+.rail .rule a { color: var(--teal-ink); font-weight: 600; }
+.rail .folder .listen-control .listen, .rail .rule .listen-control .listen { color: var(--ink); border-color: var(--ink-quiet); }
+.rail .folder .listen-voice, .rail .rule .listen-voice { color: var(--ink-quiet); }
+.rail .folder :focus-visible, .rail .rule :focus-visible { outline-color: var(--saffron); }
+@media (max-width: 1100px) { .rail .folder, .rail .rule, .rail .hint-btn { max-width: 70ch; } }
