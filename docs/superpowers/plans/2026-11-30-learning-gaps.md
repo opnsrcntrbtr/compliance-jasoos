@@ -220,8 +220,8 @@ export const VISIT_LIMIT = 3;
 export function dueItems(record: LearningRecord, finished: Record<string,string>, available: Set<string>, now: Date): Due[]; // oldest first, one per case
 ```
 Run these tests in both zones: add `"test:tz": "TZ=UTC vitest run tests/schedule.test.ts && TZ=Asia/Kolkata vitest run tests/schedule.test.ts"` and call it from `"test"` after `vitest run`, so CI (UTC) and the owner's Mac (IST) both check both. Build test dates with `new Date(y, m, d, h, min)` (local), never from `Z` strings.
-- [ ] **Step 1: failing tests** with fixed local dates: finished 1 Dec 23:50 → nothing on 1 Dec, step 0 on 2 Dec 00:10 (calendar days); after a step-0 answer on 10 Dec → step 1 on 16 Dec, not 15; after step 1 on 20 Dec → step 2 on 3 Jan; 3 steps done → none; a month late → still one item; case not in `available` → none, and due at once when added; finish date in the future or unparsable → none, no throw; `now` earlier than the last answer → none; two cases → older first.
-- [ ] **Step 2–4:** implement; gates; commit `learning: review schedule`.
+- [x] **Step 1: failing tests** with fixed local dates: finished 1 Dec 23:50 → nothing on 1 Dec, step 0 on 2 Dec 00:10 (calendar days); after a step-0 answer on 10 Dec → step 1 on 16 Dec, not 15; after step 1 on 20 Dec → step 2 on 3 Jan; 3 steps done → none; a month late → still one item; case not in `available` → none, and due at once when added; finish date in the future or unparsable → none, no throw; `now` earlier than the last answer → none; two cases → older first.
+- [x] **Step 2–4:** implement; gates; commit `learning: review schedule`.
 
 ### Task 11: Review page and home card
 

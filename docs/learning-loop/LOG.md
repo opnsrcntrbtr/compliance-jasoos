@@ -78,3 +78,8 @@
 - Test first, 322/322; build and typecheck clean.
 - Drafts preview at 320 by keyboard: a wrong pick shows the accepted answer and marks both rows; leaving after one card records nothing and leaves no guide; picks saved after the last card; focus moves to the fixes heading; case 3 shows the main-rule note; no sideways scroll, no page errors.
 - Lighthouse unchanged; production results screen unchanged; sample words absent from `dist/`. Protected diff empty; approvals `{}`. Screenshots `shots/pass-10*`. Not checked: screen reader.
+
+## Pass 11: review schedule (Task 10)
+- `src/learning/schedule.ts`: next step per case due 1, then 6, then 14 calendar days later; one step per case, oldest first; future or unreadable dates and a clock moved back show nothing; a case without material waits and is due when it ships. Also `nextDue` (for the empty review page) and `VISIT_LIMIT` 3.
+- `npm test` now also runs the schedule tests under `TZ=UTC` and `TZ=Asia/Kolkata` (offsets confirmed to differ), so CI covers both.
+- Test first (module missing), 10 new tests; 332/332 plus both zone runs; build and typecheck clean. No screen change (not imported yet), so no screenshots or Lighthouse. Protected diff empty; approvals `{}`.
