@@ -3,7 +3,7 @@ import { accuse, breakdown, discover, factById, MAX_HINTS, MAX_STRIKES, newState
 import { hintText } from '../engine/hints';
 import { wrongWhy } from '../engine/feedback';
 import { speaker } from '../audio/app';
-import { replyRef } from '../audio/witness';
+import { interviewState, replyRef } from '../audio/witness';
 import type { SpeechRef } from '../audio/speech';
 import { canListen, listen, listenControl, listenTo } from './listen';
 import { startTutorial } from './tutorial';
@@ -13,7 +13,7 @@ import { loadPractice } from '../learning/bundle';
 import { MENU_LINES, NEXT_LINES, welcomeActions, whatNow } from '../learning/guide';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
-import { nanoAvailability } from '../ai/nano';
+import { knownAvailability, nanoAvailability } from '../ai/nano';
 import { loadPrefs, recordFirstTry, saveResult, savePrefs } from '../store';
 import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText, accuseStatusText } from './dom';
 import { renderDebrief } from './debrief';
@@ -31,8 +31,9 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const voices = new Map<string, WitnessVoice>();
   const prefs = loadPrefs();
   let current: Witness = c.witnesses[0];
-  const [avail] = await Promise.all([nanoAvailability(true), loadPractice()]);
-  const live = prefs.useNano && avail === 'available';
+  await loadPractice();
+  // The desk is drawn without waiting for Chrome to say whether its AI is ready (see interviewState).
+  const ai = interviewState({ wanted: prefs.useNano, known: knownAvailability() });
 
   // ---------- header ----------
   const strikes = h('span', { class: 'strikes', role: 'img', 'aria-label': '' });
@@ -58,8 +59,13 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     ].filter((x): x is HTMLSpanElement => x !== null));
   };
 
-  const mode = h('span', { class: `mode ${live ? 'on' : 'off'}`, title: live ? 'Witnesses are voiced by Gemini Nano on this device' : 'Witnesses use written answers' },
-    h('span', { class: `light ${live ? 'on' : 'off'}`, 'aria-hidden': 'true' }), live ? 'Gemini Nano' : 'Written answers');
+  const mode = h('span', {});
+  const drawMode = () => {
+    mode.className = `mode ${ai.live ? 'on' : 'off'}`;
+    mode.title = ai.live ? 'Witnesses are voiced by Gemini Nano on this device' : ai.unsure ? 'Checking for Chrome’s built-in AI' : 'Witnesses use written answers';
+    mode.replaceChildren(h('span', { class: `light ${ai.live ? 'on' : 'off'}`, 'aria-hidden': 'true' }), ai.live ? 'Gemini Nano' : ai.unsure ? 'Checking AI…' : 'Written answers');
+  };
+  drawMode();
 
   // ---------- rail: brief + rule book ----------
   const hintBox = h('div', { class: 'hints', 'aria-live': 'polite' });
@@ -155,7 +161,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   // ---------- chat ----------
   const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Interview transcript' });
   const chips = h('div', { class: 'chips' });
-  const input = h('input', { type: 'text', placeholder: live ? 'Ask anything…' : 'Ask, or pick a question below…', 'aria-label': 'Your question', maxlength: 200 });
+  const input = h('input', { type: 'text', placeholder: ai.live ? 'Ask anything…' : 'Ask, or pick a question below…', 'aria-label': 'Your question', maxlength: 200 });
   const send = h('button', { class: 'btn', type: 'submit' }, 'Ask');
   const form = h('form', { class: 'ask' }, input, send);
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Witnesses' });
@@ -169,7 +175,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const replyKey = `reply-${c.id}`;
   const speechFor = (i: number) => {
     const list = spoken.get(current.id)!;
-    return { ref: list[i].ref, opts: { interview: live ? 'ai' as const : 'written' as const } };
+    return { ref: list[i].ref, opts: { interview: ai.kind() } };
   };
   const listenBar = canListen() ? h('div', { class: 'listen-bar' }, picker, listenControl(replyKey, 'the chosen reply', () => speechFor(Number(picker.value)))) : null;
   const repliesOf = (w: Witness) => {
@@ -194,7 +200,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     drawPicker();
     chips.replaceChildren(...current.script.map((line) => h('button', { class: 'chip', type: 'button', onclick: () => ask(line.q, line) }, line.q)));
     log.scrollTop = log.scrollHeight;
-    if (live) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
+    if (ai.live) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
   };
 
   const selectWitness = (i: number) => {
@@ -216,7 +222,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     const w = current;
     const v = voices.get(w.id) ?? new WitnessVoice(c, w);
     voices.set(w.id, v);
-    const r = await v.ask(q, chip, live);
+    const r = await v.ask(q, chip, ai.beforeQuestion());
     state.asked += 1;
     const fresh = discover(state, r.reveals);
     const meta = r.source === 'nano' ? `Gemini Nano · ${(r.ms / 1000).toFixed(1)} s` : r.fellBack ? `Written answer (Nano reply rejected: ${r.fellBack})` : 'Written answer';
@@ -332,6 +338,14 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   root.replaceChildren(screen);
   drawPanes();
   drawCards(); drawWitness(); drawAccuse();
+  void nanoAvailability(true).then((a) => {
+    const was = ai.live;
+    ai.settle(a);
+    if (!screen.isConnected) return;
+    drawMode();
+    input.placeholder = ai.live ? 'Ask anything…' : 'Ask, or pick a question below…';
+    if (ai.live && !was) { const v = voices.get(current.id) ?? new WitnessVoice(c, current); voices.set(current.id, v); v.warm(); }
+  });
   // First case: the guide's welcome takes the place of the old five-step tour, which it can still run.
   const welcomed = () => { savePrefs({ tutorialDone: true }); guide?.close(); };
   guide?.moment('welcome', welcomeActions(() => { welcomed(); startTutorial(root); }, welcomed), { focus: true });

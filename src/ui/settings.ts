@@ -1,7 +1,7 @@
 import { GUIDE_NAME } from '../learning/guide';
 import { forgetMoment } from './guide';
 import { exportProgress, loadPrefs, loadProfile, rerollCodename, resetProgress, savePrefs, voiceRate } from '../store';
-import { nanoAvailability } from '../ai/nano';
+import { knownAvailability, nanoAvailability, type Availability } from '../ai/nano';
 import { h, link, announce } from './dom';
 import { speaker } from '../audio/app';
 import { canListen, listenControl } from './listen';
@@ -12,7 +12,6 @@ import { RATES } from '../audio/speech';
 export async function renderSettings(root: HTMLElement, onExit: () => void): Promise<void> {
   const prefs = loadPrefs();
   let profile = loadProfile();
-  const avail = await nanoAvailability();
   const status = h('p', { class: 'small', role: 'status' });
 
   const toggle = (label: string, help: string, on: boolean, set: (v: boolean) => void, disabled = false) => {
@@ -20,6 +19,11 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
     input.addEventListener('change', () => { set(input.checked); status.textContent = `${label}: ${input.checked ? 'on' : 'off'}`; announce(status.textContent); });
     return h('label', { class: 'setting' }, h('span', {}, h('strong', {}, label), h('span', { class: 'muted small' }, help)), input);
   };
+
+  // Filled in when Chrome answers, so the page does not wait for it.
+  const nanoHelp = (a: Availability | null) => a === 'available' ? 'On-device model is ready.' : 'Needs desktop Chrome 148+ with the model downloaded; written answers are used otherwise.';
+  const nanoToggle = toggle('Witnesses voiced by Gemini Nano', nanoHelp(knownAvailability()), prefs.useNano, (v) => savePrefs({ useNano: v }));
+  void nanoAvailability().then((a) => { nanoToggle.querySelector('.muted')!.textContent = nanoHelp(a); });
 
   const nameEl = h('strong', { class: 'codename' }, profile.codename);
   const reroll = h('button', { class: 'btn ghost small', type: 'button' }, 'New codename');
@@ -131,7 +135,7 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
     h('section', { class: 'panel' },
       h('h2', {}, 'Play'),
       toggle('Post best scores automatically', 'Each new personal best goes to the leaderboard under your codename. Off: scores stay on this device until you post them.', prefs.autoPost, (v) => savePrefs({ autoPost: v })),
-      toggle('Witnesses voiced by Gemini Nano', avail === 'available' ? 'On-device model is ready.' : 'Needs desktop Chrome 148+ with the model downloaded; written answers are used otherwise.', prefs.useNano, (v) => savePrefs({ useNano: v })),
+      nanoToggle,
       toggle('Guide', `${GUIDE_NAME} gives tips at a few moments and when you tap.`, prefs.guide, (v) => savePrefs({ guide: v })),
       toggle('Animations', 'Stamps, typewriter evidence and string. Also off when your device asks for reduced motion.', prefs.motion, (v) => { savePrefs({ motion: v }); document.body.classList.toggle('no-motion', !v); }),
       h('div', { class: 'setting' }, h('span', {}, h('strong', {}, 'First-case tour'), h('span', { class: 'muted small' }, 'A 60-second walkthrough of asking, pinning and accusing.')), replay),

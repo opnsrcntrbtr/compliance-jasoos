@@ -1,16 +1,14 @@
 import { CASES, caseOfWeek } from '../content';
 import { fetchBoard } from '../leaderboard';
 import { unposted } from '../store';
-import { getMe } from '../account';
 import { legacy, loadPrefs, loadProgress, loadProfile, rerollCodename, savePrefs, totalScore } from '../store';
 import { rankFor, rankInitials, MEANINGS } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { cityMap } from './art';
-import { downloadNano, nanoAvailability, type Availability } from '../ai/nano';
+import { downloadNano, knownAvailability, nanoAvailability, type Availability } from '../ai/nano';
 import { h, announce } from './dom';
 import { loadPractice } from '../learning/bundle';
 import { reviewsNow } from '../learning/due';
-import { mountGuide } from './guide';
 
 const STATUS: Record<Availability, string> = {
   available: 'Gemini Nano is ready on this device. Witnesses answer in their own words.',
@@ -24,10 +22,8 @@ const STATUS: Record<Availability, string> = {
 export async function renderHome(root: HTMLElement, open: (caseId: string) => void, openBoard: () => void, openProfile: () => void, openSettings: () => void): Promise<void> {
   const progress = loadProgress();
   const prefs = loadPrefs();
-  const avail = await nanoAvailability(true);
-
-  const light = h('span', { class: `light ${avail === 'available' ? 'on' : 'off'}`, 'aria-hidden': 'true' });
-  const statusText = h('span', {}, STATUS[avail]);
+  const light = h('span', { class: 'light off', 'aria-hidden': 'true' });
+  const statusText = h('span', {}, 'Checking for Chrome’s built-in AI…');
   const bar = h('div', { class: 'progress', hidden: true }, h('div', { class: 'progress-fill' }));
   const wake = h('button', { class: 'btn ghost', type: 'button' }, 'Wake the witnesses');
   wake.addEventListener('click', async () => {
@@ -47,6 +43,17 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
   const toggle = h('label', { class: 'toggle' },
     h('input', { type: 'checkbox', ...(prefs.useNano ? { checked: true } : {}), onchange: (e: Event) => savePrefs({ useNano: (e.target as HTMLInputElement).checked }) }),
     ' Use Gemini Nano when available');
+
+  // The page is drawn first; Chrome can take seconds to say whether its AI is ready.
+  const aiSlot = h('div', {});
+  const drawAi = (a: Availability) => {
+    light.className = `light ${a === 'available' ? 'on' : 'off'}`;
+    statusText.textContent = STATUS[a];
+    if (a === 'downloadable' || a === 'downloading') aiSlot.replaceChildren(h('div', { class: 'wake' }, wake, bar));
+    else aiSlot.replaceChildren(...(a === 'available' ? [toggle] : []));
+  };
+  const known = knownAvailability();
+  if (known) drawAi(known);
 
   const solved = CASES.filter((c) => progress[c.id]?.solved).length;
   const total = totalScore(progress);
@@ -73,14 +80,15 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       liSlot,
     ),
   );
-  void getMe().then((m) => {
+  // Optional sign-in is loaded after the page is drawn.
+  void import('../account').then((a) => a.getMe()).then((m) => {
     if (!m.enabled) return;
     if (!m.signedIn) liSlot.replaceChildren(h('a', { class: 'btn li-btn small', href: '#/account' }, 'Sign in with LinkedIn'));
     else {
       liSlot.replaceChildren(h('a', { class: 'btn ghost small', href: '#/account' }, m.display === 'name' ? (m.first ?? 'Account') : 'Account'));
       if (m.display === 'name' && m.name) nameEl.textContent = `${m.name} · ${profile.codename}`;
     }
-  });
+  }).catch(() => undefined);
   const old = legacy(progress);
   const legacyNote = old.length ? h('p', { class: 'callout small' }, `${old.length === 1 ? 'One solve' : `${old.length} solves`} from before the leaderboard can't be posted, because the old version kept no case log for the server to check. Replay ${old.map((id) => CASES.find((c) => c.id === id)?.title).join(', ')} to put ${old.length === 1 ? 'it' : 'them'} on the board.`) : null;
 
@@ -122,13 +130,15 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
         h('p', { class: 'kicker' }, 'A game for aspiring AI product managers'),
         h('h1', {}, 'Compliance ', h('em', {}, 'Jasoos')),
         h('p', { class: 'lede' }, 'AI features at Indian financial firms are breaking real rules. Question the witnesses, link the evidence, and name who is accountable, which rule they broke, and the proof.'),
-        h('div', { class: 'nano-status' }, light, statusText),
-        (avail === 'downloadable' || avail === 'downloading') ? h('div', { class: 'wake' }, wake, bar) : null,
-        avail === 'available' ? toggle : null,
-        h('nav', { class: 'home-nav', 'aria-label': 'Your pages' },
-          h('button', { class: 'btn ghost small', type: 'button', onclick: openBoard }, 'Leaderboard'),
-          h('button', { class: 'btn ghost small', type: 'button', onclick: openProfile }, 'Profile'),
-          h('button', { class: 'btn ghost small', type: 'button', onclick: openSettings }, 'Settings'),
+        h('div', { class: `nano-status ${'LanguageModel' in globalThis ? 'ai-wait' : ''}` }, light, statusText),
+        // The AI controls share this row, so their arrival does not push the page down or leave a gap if there are none.
+        h('div', { class: `home-row ${'LanguageModel' in globalThis ? 'ai-wait' : ''}` },
+          h('nav', { class: 'home-nav', 'aria-label': 'Your pages' },
+            h('button', { class: 'btn ghost small', type: 'button', onclick: openBoard }, 'Leaderboard'),
+            h('button', { class: 'btn ghost small', type: 'button', onclick: openProfile }, 'Profile'),
+            h('button', { class: 'btn ghost small', type: 'button', onclick: openSettings }, 'Settings'),
+          ),
+          aiSlot,
         ),
       ),
       hero,
@@ -159,13 +169,16 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
     ),
   );
   void offerReview(root, hero);
+  void nanoAvailability(true).then((a) => { if (statusText.isConnected && a !== known) drawAi(a); });
 }
 
 // After the page is drawn: fetch the practice material and, only if something is due, add a card below the start cards.
 async function offerReview(root: HTMLElement, hero: HTMLElement): Promise<void> {
   const { due } = reviewsNow(await loadPractice());
   if (!due.length || !hero.isConnected || !root.contains(hero)) return;
-  const guide = mountGuide('home', () => []);
+  const ui = await import('./guide').catch(() => null);
+  if (!hero.isConnected) return;
+  const guide = ui?.mountGuide('home', () => []) ?? null;
   hero.after(h('section', { class: 'review-card', 'aria-labelledby': 'review-due-h' },
     h('div', {}, h('h2', { id: 'review-due-h' }, 'Review due'),
       h('p', { class: 'muted small' }, `${due.length} question${due.length === 1 ? '' : 's'} on cases you finished, one at a time.`)),

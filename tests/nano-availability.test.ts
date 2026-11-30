@@ -44,3 +44,22 @@ describe('nanoAvailability with a slow or silent browser', () => {
     await expect(nanoAvailability(true)).resolves.toBe('downloadable');
   });
 });
+
+describe('knownAvailability: what can be drawn without waiting', () => {
+  it('knows at once that there is no built-in AI', async () => {
+    vi.stubGlobal('LanguageModel', undefined);
+    const { knownAvailability } = await load();
+    expect(knownAvailability()).toBe('unsupported');
+  });
+  it('is null until the browser answers, then returns the last answer however old', async () => {
+    stub(() => new Promise((r) => setTimeout(() => r('available'), 5000)));
+    const { knownAvailability, nanoAvailability, AVAILABILITY_WAIT_MS } = await load();
+    expect(knownAvailability()).toBeNull();
+    const first = nanoAvailability(true);
+    await vi.advanceTimersByTimeAsync(AVAILABILITY_WAIT_MS);
+    await first;
+    expect(knownAvailability()).toBeNull(); // giving up is not an answer
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(knownAvailability()).toBe('available');
+  });
+});

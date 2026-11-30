@@ -1,13 +1,19 @@
 // Offline play with safe updates:
 //  - pages (navigations, index.html) are network-first, so a new release is picked up at once;
 //  - hashed assets and fonts are cache-first (their names change on every release);
-//  - the install step bypasses the HTTP cache so a stale index.html is never stored.
-const CACHE = 'cd-v0.11.0';
+//  - the install step bypasses the HTTP cache so a stale index.html is never stored;
+//  - every built script and style is stored too (the build fills in ASSETS), so screens loaded on demand open offline.
+const CACHE = 'cd-v0.11.1';
+const ASSETS = [];
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/source-serif-4.woff2', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
-    .then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => (r.ok ? c.put(u, r) : undefined)))))
+    .then((c) => {
+      const store = (u, cache) => fetch(new Request(u, { cache })).then((r) => (r.ok ? c.put(u, r) : undefined));
+      // Pages are fetched afresh. Built files have a new name each release, so the browser's copy is safe to reuse.
+      return Promise.all([...SHELL.map((u) => store(u, /\.woff2$/.test(u) ? 'default' : 'reload')), ...ASSETS.map((u) => store(u, 'default'))]);
+    })
     .then(() => self.skipWaiting()));
 });
 
@@ -28,7 +34,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.open(CACHE).then(async (cache) => {
-    const hit = await cache.match(req, { ignoreSearch: true });
+    // These are our own static files, so a "Vary" header must not hide a stored copy from a request with other headers.
+    const hit = await cache.match(req, { ignoreSearch: true, ignoreVary: true });
     if (hit) return hit;
     const res = await fetch(req);
     if (res.ok) cache.put(req, res.clone());

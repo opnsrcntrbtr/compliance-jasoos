@@ -33,6 +33,11 @@ async function check(): Promise<Availability> {
   return value;
 }
 
+/** The browser's last answer, or null if it has not given one. Screens draw with this and never wait to appear. */
+export function knownAvailability(): Availability | null {
+  return LM() ? (cached?.value ?? null) : 'unsupported';
+}
+
 /**
  * Whether the on-device model can be used. availability() can stay pending for a long time, so this
  * gives up waiting after AVAILABILITY_WAIT_MS. Giving up is not cached: the check keeps running, and
