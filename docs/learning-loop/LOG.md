@@ -5,7 +5,32 @@
 - Baseline from the v0.10 release: 210 tests; home Lighthouse mobile 96 / a11y 100, LCP 2.73 s, CLS 0.000; desktop 100.
 
 ## Needs you
-(Collected here and in each pass.)
+In priority order. Nothing has been pushed, merged or deployed, and nothing is approved (`learning/approvals.json` is `{}`).
+
+### Before you approve anything
+1. **Read each sheet** in `docs/learning-review/` (regenerate with `npm run learning:review`). The automatic checks cannot tell whether an answer or a plain line is right in law or teaches well. This is not a legal opinion.
+2. **Check against the official texts, not only the rule book's summaries.** Drafting used only those summaries. Sharpest points: the plain line for RBI lending data leaves out the one-time camera, microphone and location exception, so it reads stricter than the rule; the plain lines for the unregistered-association rule drop "or permission"; case 3 asserts the contact-list ban holds even with consent; case 4's wording "without waiting for the investigation" goes slightly beyond the summary's "within 6 hours of noticing".
+3. **Names:** Dhundhvan Broking, Pavanjheel Capital, Tarangpul Finance, Pahadjheel Pay, Phuhaarpul Wealth, Barsaatpeth Bank, Bauchhaar Broking, and the guide's name Rimjha (its root, Rimjhim, is a given name in use). One web search each (two for Rimjha); **SEBI and RBI registers were not queried directly.**
+4. **Thin steps:** case 1 has no linking; case 7's has two cards and does not test the exchange-permission duty.
+5. **Case 6** is drafted but cannot be approved while its rule is under re-check.
+6. Approving writes plain lines into `rules/rules.json` for every rule that case offers, including lines shared with other cases. Check that diff before committing. The approve command itself has never been run; its file writing was tested through the same function on throwaway copies.
+
+### Decisions
+7. A hint taken through the guide shows the case file's hint, which names missing evidence. Keep?
+8. The guide is docked in the layout (accusation bar, phone tab bar, results and review headers), not floating in a corner as in the design picture, so it never covers a control.
+9. The linking question uses the design's words, "For each: which part…"; with one card on screen, drop "For each:"?
+
+### Would be visible if published now (nothing approved)
+The guide (replacing the five-step tour for new players), its Settings switch, the practice-record sentence on the profile and privacy pages (set the privacy page's date), and a fix for the privacy page's sideways scroll on small phones. Checked: with the guide off, the text of home, case, results, leaderboard, account and league screens is the same as released v0.10; only settings, profile and privacy differ.
+
+### Not checked
+Screen reader; a real phone; live Gemini Nano; the three-reviews-per-visit limit in a browser; forced-colours mode.
+
+### Keep in mind
+- The home page's first download has under 1.3 KB of room: a little more costs about 0.15 s of mobile load time (found in pass 12).
+- Before publishing, bump the version and the service-worker cache name in `public/sw.js`, as earlier releases did.
+
+## Details, as noted pass by pass
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
 - **Case 5 judgement calls:** linking leaves out the project plan and privacy-notice cards (each fits two parts). The duties apply only from 13 May 2027 while training starts in December 2026; the wording follows the case file's reasoning (the model is still in use after that date) and does not call December training a breach. Confirm that framing.
 - **Case 6:** drafted, but **it cannot be approved** while its rule is under re-check, so none of it can reach players. Re-check the draft against the new text when the citation is confirmed.
@@ -142,3 +167,10 @@
 - All seven cases now have drafts: linking for six (case 1 has none), fixes, two recall questions and a new situation each. None approved.
 - 342/342; validate and build clean; draft words absent from `dist/`. All seven review sheets written; case 6's says it cannot be approved yet. Cases 5 to 7 played headless on the real drafts at 320: steps match the packs, all review steps, no sideways scroll or errors. Paper contrast none below 4.5:1; Lighthouse unchanged. Protected diff empty; approvals `{}`.
 - Not checked: whether answers are right in law or teach well (owner's review).
+
+## Pass 18: whole-branch check (Task 17)
+- **Found and fixed (commit 57ebb08): the owner's first approval would have failed four tests and blocked publishing.** The tests assumed the rule book has no plain lines. Found by approving every approvable case on a throwaway copy through the same function the command uses.
+- That approved copy then: built; validated (6 approved, case 6 refused); server copy unchanged by the build; no case 6 material shipped; all 342 tests pass; plain lines on every case but 6 with no draft labels; cases 1 to 5 and 7 played through; paper contrast 346 elements none below 4.5:1; Lighthouse mobile 96 / a11y 100, LCP 2.73 s. The copy was deleted; the repository's rules and approvals are unchanged.
+- With nothing approved and the guide off, screen text matches released v0.10 except settings, profile and privacy; no practice record is written.
+- Accessibility 100, mobile and desktop: case, settings, profile, leaderboard, review (production) and case and review (drafts). Keyboard-only run of case 2 on the real drafts, through guide menu, linking and fixes to the file. No animations with reduced motion or the in-game switch off. All screenshot states, both builds, 320/768/1280, plus motion on: no sideways scroll or page errors. Paper contrast: 236 (production), 426 (real drafts), none below 4.5:1. Lighthouse: mobile 96/100, LCP 2.73 s; desktop 100/100.
+- README section added.

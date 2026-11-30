@@ -41,6 +41,13 @@ Switch it on in Settings to get Listen buttons for witness replies, the case fil
 
 Research and limits: [report](reports/Chrome%20network%20voices%20for%20game%20narration.md).
 
+## The guide, practice and plain rules
+
+- **Guide.** Rimjha, a small bird drawn in code, offers a welcome on a first case, speaks at a few moments and answers when tapped: what to do next, what the screen is, or a hint at the usual price. Its lines are written in advance; a test stops them naming a suspect, rule or evidence card. A hint shows the case file's own hint text. It can be muted in Settings.
+- **Practice (hidden until approved).** After a case: link proof cards to parts of the rule, and choose the fixes that work. Later: one review question at a time, due 1 day after finishing, then 6 and 14 days after the step before (a rule of thumb). Nothing is scored or sent. No study has tested whether this helps anyone learn.
+- **Plain rules (hidden until approved).** One simplified sentence above a rule's fuller summary and source. A case shows them only when every rule it offers has one.
+- **Approval.** Drafts live in `learning/`. A normal build leaves unapproved material out of the game, though the drafts are readable in this public repository. The owner reads `docs/learning-review/<case-id>.md` (`npm run learning:review`) and runs `npm run learning:approve -- <case-id>`. Later changes to reviewed text produce a build warning; the material stays live. A case whose rule is under re-check cannot be approved. Preview drafts locally with `npm run dev:review`.
+
 ## Requirements for live witnesses
 
 From [Chrome's Prompt API page](https://developer.chrome.com/docs/ai/prompt-api) (last updated 21 Oct 2026, read 29 Nov 2026): desktop Chrome 148 or later on Windows 10 or 11, macOS 13+, Linux or Chromebook Plus; either a GPU with more than 4 GB of video memory, or 16 GB RAM and 4+ CPU cores; at least 22 GB free disk; and an unmetered connection for the one-time model download. Mobile is not supported. The API accepts English, Japanese, Spanish, German and French, and no Indian language; the witnesses are written in English. Without all this, every case plays with written answers.
