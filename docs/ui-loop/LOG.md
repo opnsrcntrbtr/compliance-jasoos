@@ -121,3 +121,9 @@
 - Buttons in setting rows no longer wrap onto several lines on narrow phones.
 - At 320: five switches found by role, Space toggles and saves, 2 px focus ring, heading underline after keyboard navigation, no sideways scroll, no page errors.
 - Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-18/`. Not checked: forced-colours mode itself, screen reader.
+
+## Pass 19: secondary pages
+- League page: a heading and a way back while loading and on error; the error no longer claims "not found" when the server cannot be reached, and has a Try again button. Profile sections spaced apart; one corner radius on list rows.
+- Failing check before the change: the screenshot script reported "no heading" for the league page. After it, the script reports no problems on any screen at 320 and 1280.
+- Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-19-before/`, `shots/pass-19/`.
+- Not seen: signed-in account, joined league, populated leaderboard (production server is blocked by the script on purpose).

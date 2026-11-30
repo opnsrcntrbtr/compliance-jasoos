@@ -29,7 +29,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 
 ## Other screens
 - [x] 18. **Settings.** Styled switches with native semantics; page heading focus ring that does not look like an input box. Done: keyboard and focus still visible.
-- [ ] 19. **Profile, leaderboard, account, league.** One panel and table style; offline and error states with a heading and a way back. Seen: league page shows no heading when the server cannot be reached. Done: harness reports no missing heading.
+- [?] 19. **Profile, leaderboard, account, league.** One panel and table style; offline and error states with a heading and a way back. Seen: league page shows no heading when the server cannot be reached. Done: harness reports no missing heading.
 
 ## Finish
 - [ ] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
@@ -41,3 +41,4 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - Item 10: check the new wording (step labels, "Choose a name…", "To accuse: …"). With Read aloud on at 1280x800, the transcript is 38 to 50% of the witness pane, under the 45% target set in item 5, because the case now fits the window instead of overflowing it.
 - Item 12: the profile card (rank, codename, progress, New codename, LinkedIn sign-in) is now below the case list; Leaderboard, Profile and Settings moved to a row under the intro. This makes sign-in and rank less visible. Keep, or move the card back up?
 - Item 13: the city map now sits below the case folders in a "Cases on the city map" section, open on desktop and closed on phones. Check that you are happy for the map to be less prominent.
+- Item 19: check the new league error wording. Left as it was: when the server cannot be reached, the account page says LinkedIn sign-in "is being switched on", and error messages show browser text such as "Failed to fetch". The signed-in and joined-league views were not seen (they need the live server).

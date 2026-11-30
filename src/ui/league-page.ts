@@ -19,9 +19,17 @@ export async function renderLeague(root: HTMLElement, id: string, onExit: () => 
   const main = h('main', { class: 'leaderboard' });
   root.replaceChildren(main);
   const status = h('p', { class: 'small', role: 'status' });
-  fill(main, h('p', { class: 'muted' }, 'Opening the league…'));
+  // Every state has a heading and a way back, including while the server has not answered.
+  const head = () => [h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'), h('p', { class: 'kicker' }, 'Private league')];
+  fill(main, ...head(), h('h1', {}, 'Opening the league…'));
   let info: Awaited<ReturnType<typeof getLeague>>;
-  try { info = await getLeague(id); } catch (e) { fill(main, h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'), h('p', { class: 'feedback bad' }, `League not found (${(e as Error).message}).`)); return; }
+  try { info = await getLeague(id); } catch (e) {
+    fill(main, ...head(), h('h1', {}, 'League not available'),
+      h('p', { class: 'feedback bad' }, `This league could not be opened (${(e as Error).message}). Check the invite link, or try again later.`),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: () => void renderLeague(root, id, onExit, go) }, 'Try again')));
+    root.querySelector('h1')?.setAttribute('tabindex', '-1');
+    return;
+  }
   const me = await getMe(true);
   const codename = loadProfile().codename;
 
@@ -42,8 +50,7 @@ export async function renderLeague(root: HTMLElement, id: string, onExit: () => 
   copyMsg.addEventListener('click', async () => { try { await navigator.clipboard.writeText(inviteText); status.textContent = 'Invite message copied.'; } catch { status.textContent = inviteText; } });
 
   fill(main,
-    h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'),
-    h('p', { class: 'kicker' }, 'Private league'),
+    ...head(),
     h('h1', {}, info.name),
     h('p', { class: 'lede' }, `${info.members} member${info.members === 1 ? '' : 's'}${info.ownerFirst ? ` · started by ${info.ownerFirst}` : ''}. All-time points, best score per case.`),
     cta,

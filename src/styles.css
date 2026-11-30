@@ -679,3 +679,9 @@ a.btn { text-decoration: none; display: inline-block; }
   h1[tabindex='-1']:focus-visible { outline: none; text-decoration: underline 3px var(--saffron-bright); text-underline-offset: 6px; }
 }
 @media (max-width: 480px) { .setting:has(> .btn) { flex-wrap: wrap; } .setting > .btn { white-space: nowrap; } }
+
+/* Secondary pages: room between sections, and one panel corner. */
+.profile-page > section, .profile-page > h2, .profile-page .two { margin-top: var(--s-6); }
+.profile-page > h2 + * { margin-top: 0; }
+.leaderboard .feedback.bad { margin-bottom: var(--s-3); }
+.profile-page .rank-list li, .league-list li, .ledger li { border-radius: var(--r); }
