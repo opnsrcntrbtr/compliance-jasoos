@@ -26,6 +26,15 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const problems = [];
 
+// Works through whatever practice steps the drafts build offers, shooting each after it is checked.
+async function finishStep(page, shot) {
+  const boxes = page.locator('.practice input[type=checkbox]');
+  if (await boxes.count()) {
+    await boxes.nth(0).check(); await boxes.nth(2).check();
+    await page.getByRole('button', { name: 'Check' }).click(); await shot(page, 'fixes-step');
+  }
+}
+
 for (const width of widths) {
   const phone = width <= 700;
   const open = async (prefs) => {
@@ -82,6 +91,9 @@ for (const width of widths) {
   await page.locator('.accuse-bar select').nth(1).selectOption(CASE.solution.rule);
   await page.locator('.accuse').click();
   await page.locator('.debrief').waitFor(); await shot(page, 'debrief-reflect');
+  if (drafts && await page.locator('.practice-stage .practice').count()) {
+    await finishStep(page, shot);
+  }
   await page.getByRole('button', { name: 'Skip to the file' }).click();
   // Share slides load lazily; force them in so full-page shots are not blank boxes.
   await page.evaluate(() => Promise.all([...document.querySelectorAll('.slides img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));

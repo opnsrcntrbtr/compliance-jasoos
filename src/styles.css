@@ -730,3 +730,20 @@ a.btn { text-decoration: none; display: inline-block; }
 .in-short-line { font-size: var(--t-m); }
 .in-short-note { font-size: var(--t-xs); color: var(--ink-quiet); }
 .draft-tag { display: inline-block; margin-bottom: 4px; font: 700 var(--t-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--stamp-red); border: 2px solid currentColor; border-radius: 2px; padding: 2px 6px; }
+
+/* Practice steps: choices as rows, each explained in words after checking. */
+.practice-stage, .practice-offer { margin: var(--s-4) 0 var(--s-6); }
+.practice { padding: var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--desk-raised); }
+.practice h2 { margin-top: var(--s-2); }
+.choices { list-style: none; padding: 0; margin: var(--s-3) 0; display: grid; gap: var(--s-2); }
+.choice-row { padding: var(--s-2) var(--s-3); border: 1px solid var(--desk-line); border-radius: var(--r); }
+.choice-row label { display: flex; gap: var(--s-3); align-items: flex-start; min-height: 32px; cursor: pointer; }
+.choice-row input { margin-top: .35em; flex: none; width: 18px; height: 18px; accent-color: var(--saffron-bright); }
+.choice-row.works { border-color: var(--teal-bright); }
+.choice-row.fails { border-style: dashed; border-color: var(--line-strong); }
+.choice-why { margin: var(--s-2) 0 0; font-size: var(--t-s); }
+.practice-summary { font-weight: 600; }
+.practice .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.practice .draft-tag { color: #f2a497; }
+.verdict-guide { position: absolute; top: var(--s-2); right: 0; }
+@media (max-width: 480px) { .verdict-guide { position: static; display: flex; justify-content: center; margin-top: var(--s-2); } }

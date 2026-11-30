@@ -65,3 +65,9 @@
 - Test first (4 cases), 311/311; build and typecheck clean.
 - Production preview: no plain lines on any of the 7 cases. Sample drafts preview: cases 1 to 3 show lines on all four rules (every rule they offer has a sample line), cases 4 to 7 show none; results card shows it with the draft label. Sample words absent from `dist/`, present in `dist-review/`.
 - Lighthouse unchanged; screenshots `shots/pass-08*`. Protected diff empty; approvals `{}`. Paper contrast script comes in Task 12; the box uses colour pairs already measured on paper.
+
+## Pass 9: fixes step (Task 8)
+- With a usable pack, "Choose the fixes" (pick exactly two of four; each option then explained in words) replaces the pick-one question: before the file for solved cases, after it behind "Practise this case" for unsolved ones. "Skip to the file" is there whenever the file is still hidden. First try saved on the device; replays say only the first is saved. The results screen has the guide (screen help and the fixes tip). `usablePack` refuses a pack that points at anything missing. The finish date is recorded only when a case has practice (older dates fall back to saved runs), which keeps the privacy wording true.
+- Test first, 320/320; build and typecheck clean.
+- Drafts preview at 320: solved flow by keyboard only; Check enabled only with exactly two; focus moves to the summary, then to the file heading; unsolved shows the file first, then practice; replay keeps the first picks; no sideways scroll, no page errors. Two failures during checking were mistakes in the check script, not the game.
+- Production: results screen shows the old question and saves nothing; the only difference is the guide's bird. Lighthouse unchanged. Sample words absent from `dist/`. Protected diff empty; approvals `{}`. Screenshots `shots/pass-09*`. Not checked: screen reader.

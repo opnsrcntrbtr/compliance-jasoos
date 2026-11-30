@@ -1,7 +1,7 @@
 // Checks on practice material. Type imports only: the build script runs this file with Node's type stripping.
 // These checks catch broken references and invented specifics. They cannot tell whether an answer is right.
 import type { Case } from '../engine/types';
-import type { CasePack, PlainRule, Question } from './types';
+import type { CasePack, FixOption, LearningBundle, PlainRule, Question } from './types';
 
 const LINE_WORDS = 25, LABEL_WORDS = 12;
 const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
@@ -100,4 +100,19 @@ export function plainLine(c: Case, ruleId: string, rules: PlainRule[], draftLine
   if (!c.rules.includes(ruleId) || c.rules.some((id) => !of(id))) return null;
   const line = of(ruleId)!;
   return { line, draft: line !== rules.find((r) => r.id === ruleId)?.inShort };
+}
+
+/** The case's practice pack, or null if it is missing or points at anything that no longer exists. */
+export function usablePack(c: Case, bundle: LearningBundle): (CasePack & { draft: boolean }) | null {
+  const p = bundle.packs[c.id];
+  try {
+    if (!p || p.fixes.length !== 4 || p.recall.length !== 2 || !p.scenario?.story) return null;
+    if (![...p.recall, p.scenario].every((q) => q.options.length >= 2)) return null;
+    if (p.link !== null && !p.link.cards.every((x) => c.facts.some((f) => f.id === x.factId) && (x.answer === 'none' || p.link!.parts.some((part) => part.id === x.answer)))) return null;
+    return p;
+  } catch { return null; }
+}
+
+export function fixesResult(fixes: FixOption[], picked: string[]): { id: string; picked: boolean; fixes: boolean; why: string }[] {
+  return fixes.map((f) => ({ id: f.id, picked: picked.includes(f.id), fixes: f.fixes, why: f.why }));
 }

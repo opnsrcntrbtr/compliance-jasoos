@@ -10,6 +10,11 @@ import { sharePanel } from './share';
 import { listenTo } from './listen';
 import { badgeSeal } from './art';
 import { plainRule } from './plain';
+import { fixesStep, focusStep } from './practice';
+import { mountGuide } from './guide';
+import { usablePack } from '../learning/check';
+import { practice } from '../learning/bundle';
+import { loadLearning, markFinished, recordFixes } from '../learning/record';
 import { compareProof } from '../engine/feedback';
 
 export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
@@ -79,6 +84,11 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   const badgeBox = fresh.length ? h('section', { class: 'badges-new', 'aria-label': 'Badges earned' },
     ...fresh.map((x) => h('div', { class: 'badge earned' }, badgeSeal(true), h('div', {}, h('strong', {}, x.title), h('span', { class: 'muted small' }, x.how))))) : null;
 
+  // ---------- practice, when this case has approved material (or in a local drafts build) ----------
+  const pack = usablePack(c, practice());
+  const guide = mountGuide('results', () => []);
+  if (pack) markFinished(c.id, new Date());
+
   // ---------- stage 1: commit to a change before reading (skippable, ungraded, never stored or sent) ----------
   const cmp = compareProof(c, lastProof);
   const titles = (ids: string[]) => ids.map((id) => factById(c, id)!.title);
@@ -92,6 +102,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
     if (o) yours.replaceChildren(h('strong', {}, o.fits ? 'Your change goes at the cause. ' : 'Your change leaves the cause in place. '), `You chose: ${o.text}. ${o.note}`);
     yours.hidden = !o;
     ask.remove();
+    stage.remove();
     reveal.hidden = false;
     const first = reveal.querySelector<HTMLElement>('h2')!;
     first.tabIndex = -1; first.focus();
@@ -102,6 +113,18 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
       ...c.debrief.reflect.map((o, i) => h('label', {}, radios[i], h('span', {}, o.text)))),
     h('p', { class: 'muted small' }, 'Not scored. Your choice is not saved or sent.'),
     h('div', { class: 'actions' }, compareBtn, h('button', { class: 'btn ghost', type: 'button', onclick: () => show(null) }, 'Skip to the file')));
+
+  // With a pack, practice takes the place of the pick-one question. Answers are explained as they are given.
+  const stage = h('div', { class: 'practice-stage' });
+  const saveNote = h('p', { class: 'muted small' });
+  const startPractice = (host: HTMLElement, done: () => void) => {
+    const already = Boolean(loadLearning().cases[c.id]?.fixes);
+    saveNote.textContent = already ? 'Not scored. Only your first try is saved, on this device.' : 'Not scored. Your first try is saved on this device only.';
+    const step = fixesStep(pack!, (picked) => { recordFixes(c.id, picked, new Date()); }, done);
+    host.replaceChildren(step, saveNote);
+    guide?.moment('fixes');
+    return step;
+  };
 
   // ---------- stage 2: your pins beside the answer, one take-away, the explanation, then the score ----------
   // Listen buttons cover fixed case text only. Nothing built from how the player played gets one.
@@ -142,16 +165,42 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
     shareSlot,
   ].filter((x): x is Exclude<typeof x, null> => x !== null));
 
+  // Solved: practise before reading the file, with a way past it at every step.
+  // Unsolved: the file comes first (it holds the answer they missed), then practice is offered.
+  const unsolvedOffer = pack && !solved ? h('section', { class: 'practice-offer' }) : null;
+  const skipToFile = h('button', { class: 'btn ghost', type: 'button', onclick: () => show(null) }, 'Skip to the file');
+  const skipRow = h('div', { class: 'actions' }, skipToFile);
+  if (pack && solved) {
+    const slot = h('div', {});
+    stage.append(slot, skipRow);
+    startPractice(slot, () => show(null));
+  }
+  if (pack && !solved) {
+    ask.remove();
+    yours.hidden = true;
+    reveal.hidden = false;
+    const begin = h('button', { class: 'btn', type: 'button' }, 'Practise this case');
+    begin.addEventListener('click', () => {
+      const slot = h('div', {});
+      unsolvedOffer!.replaceChildren(slot);
+      focusStep(startPractice(slot, () => { unsolvedOffer!.replaceChildren(h('p', { class: 'practice-summary', tabindex: -1 }, 'Practice finished.')); (unsolvedOffer!.firstChild as HTMLElement).focus(); }));
+    });
+    unsolvedOffer!.append(begin);
+  }
+
   root.replaceChildren(
     h('main', { class: 'debrief' },
       h('header', { class: 'verdict' },
       h('div', { class: `stamp ${solved ? 'ok' : 'bad'}`, role: 'img', 'aria-label': solved ? 'Breach confirmed' : 'Case closed unsolved' }, solved ? (state.strikes === 0 && state.hints === 0 ? 'CLEAN SOLVE' : 'BREACH CONFIRMED') : 'CLOSED UNSOLVED'),
       h('p', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')} · ${c.title}`),
       h('h1', {}, solved ? 'Case solved' : 'Out of accusations'),
+      guide ? h('div', { class: 'verdict-guide' }, guide.opener()) : null,
       ),
+      guide?.panel ?? null,
       note ? h('p', { class: 'callout' }, note) : null,
-      ask,
+      pack ? stage : ask,
       reveal,
+      unsolvedOffer,
       h('div', { class: 'actions' },
         h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, 'Case files'),
         onNext ? h('button', { class: 'btn', type: 'button', onclick: onNext }, 'Next case →') : null,
