@@ -32,6 +32,11 @@ export const NEXT_LINES = {
   accuse: 'You have what an accusation needs. Check your pins, then press Accuse.',
 };
 
+/** Menu wording. The hint label also carries its price. */
+export const MENU_LINES = {
+  prompt: 'What would help?', next: 'What do I do now?', screen: 'What is this screen?', hint: 'Take a hint', hintFrom: 'The case file says:',
+};
+
 export function whatNow(s: CaseSnapshot): keyof typeof NEXT_LINES {
   if (!s.asked) return 'ask';
   if (!s.pinned) return 'pin';

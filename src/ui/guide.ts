@@ -1,6 +1,6 @@
 // The guide on screen: a bird button and a speech bubble that sits in the page, so it never covers a control.
 // Text is written in advance (src/learning/guide.ts). The bubble is announced politely and is not a dialog.
-import { GUIDE_NAME, MOMENT_LINES, SCREEN_LINES, shouldSpeak, type GuideScreen, type Moment } from '../learning/guide';
+import { GUIDE_NAME, MENU_LINES, MOMENT_LINES, SCREEN_LINES, shouldSpeak, type GuideScreen, type Moment } from '../learning/guide';
 import { loadPrefs, savePrefs } from '../store';
 import { h } from './dom';
 import { mascot } from './art';
@@ -68,7 +68,7 @@ export function mountGuide(screen: GuideScreen, menu: () => GuideAction[]): Guid
       const o = h('button', { class: 'guide-open', type: 'button', 'aria-label': `Ask ${GUIDE_NAME}, the guide` }, mascot('idle', 36));
       o.addEventListener('click', () => {
         returnTo = o; fresh();
-        say('What would help?', [...menu(), { label: 'What is this screen?', run: () => say(SCREEN_LINES[screen]) }]);
+        say(MENU_LINES.prompt, [...menu(), { label: MENU_LINES.screen, run: () => say(SCREEN_LINES[screen]) }]);
         panel.scrollIntoView({ block: 'nearest' });
         (panel.querySelector('button') as HTMLButtonElement | null)?.focus();
       });

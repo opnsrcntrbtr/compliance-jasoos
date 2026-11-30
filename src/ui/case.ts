@@ -8,7 +8,7 @@ import type { SpeechRef } from '../audio/speech';
 import { canListen, listen, listenControl, listenTo } from './listen';
 import { startTutorial } from './tutorial';
 import { mountGuide } from './guide';
-import { NEXT_LINES, welcomeActions, whatNow } from '../learning/guide';
+import { MENU_LINES, NEXT_LINES, welcomeActions, whatNow } from '../learning/guide';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
@@ -280,9 +280,9 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   });
   // ---------- guide ----------
   const guide = mountGuide('case', () => [
-    { label: 'What do I do now?', run: () => guide?.say(NEXT_LINES[whatNow({ asked: state.asked, pinned: pinned.size, culprit: Boolean(culprit.value), rule: Boolean(rule.value) })]) },
+    { label: MENU_LINES.next, run: () => guide?.say(NEXT_LINES[whatNow({ asked: state.asked, pinned: pinned.size, culprit: Boolean(culprit.value), rule: Boolean(rule.value) })]) },
     // The same hint, at the same price, as the button in the case file.
-    ...(hintBtn.disabled ? [] : [{ label: `Take a hint (−${SCORE.hint})`, run: () => { hintBtn.click(); guide?.say(`The case file says: ${hintBox.lastElementChild?.textContent ?? ''}`); } }]),
+    ...(hintBtn.disabled ? [] : [{ label: `${MENU_LINES.hint} (−${SCORE.hint})`, run: () => { hintBtn.click(); guide?.say(`${MENU_LINES.hintFrom} ${hintBox.lastElementChild?.textContent ?? ''}`); } }]),
   ]);
   const phoneBird = guide?.opener();
 

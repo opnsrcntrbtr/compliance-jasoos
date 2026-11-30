@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, RULES } from '../src/content';
-import { GUIDE_NAME, MOMENT_LINES, NEXT_LINES, SCREEN_LINES, lineProblems, shouldSpeak, welcomeActions, whatNow, type CaseSnapshot } from '../src/learning/guide';
+import { GUIDE_NAME, MENU_LINES, MOMENT_LINES, NEXT_LINES, SCREEN_LINES, lineProblems, shouldSpeak, welcomeActions, whatNow, type CaseSnapshot } from '../src/learning/guide';
 
 const s = (o: Partial<CaseSnapshot> = {}): CaseSnapshot => ({ asked: 0, pinned: 0, culprit: false, rule: false, ...o });
 
@@ -33,7 +33,7 @@ describe('when the guide speaks on its own', () => {
 });
 
 describe('guide lines never give the answer away', () => {
-  const all = [...Object.values(MOMENT_LINES), ...Object.values(SCREEN_LINES), ...Object.values(NEXT_LINES)];
+  const all = [...Object.values(MENU_LINES), ...Object.values(MOMENT_LINES), ...Object.values(SCREEN_LINES), ...Object.values(NEXT_LINES)];
   it.each(all)('is safe: %s', (line) => {
     expect(lineProblems(line, CASES, RULES)).toEqual([]);
   });

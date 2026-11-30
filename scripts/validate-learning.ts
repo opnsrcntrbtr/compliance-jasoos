@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import type { Case } from '../src/engine/types.ts';
 import type { CasePack, PlainRule } from '../src/learning/types.ts';
 import { inShortProblems, packProblems } from '../src/learning/check.ts';
+import { fingerprint, warnings, type Approvals } from './lib/learning.ts';
 
 const read = <T,>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 const rules = read<PlainRule[]>('rules/rules.json');
@@ -22,7 +23,7 @@ for (const file of files) {
   errors.push(...packProblems(pack, cases, rules).map((e) => `learning/cases/${file}: ${e}`));
 }
 
-const approvals = read<Record<string, unknown>>('learning/approvals.json');
+const approvals = read<Approvals>('learning/approvals.json');
 for (const id of Object.keys(approvals)) {
   const c = cases.find((x) => x.id === id);
   if (!c || !packs.has(id)) errors.push(`learning/approvals.json: ${id} is approved but has no case or practice file`);
@@ -31,4 +32,10 @@ for (const id of Object.keys(approvals)) {
 }
 
 if (errors.length) { console.error(`Practice material failed (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
+// Approved material that has changed since review stays live; say so loudly.
+const current = Object.fromEntries(Object.keys(approvals).map((id) => {
+  const c = cases.find((x) => x.id === id)!;
+  return [id, fingerprint(packs.get(id)!, c, read('learning/rules-in-short.json'), rules)];
+}));
+for (const w of warnings(approvals, current)) console.warn(`WARNING ${w}`);
 console.log(`Practice material passed: ${packs.size} case file(s), ${Object.keys(approvals).length} approved.`);

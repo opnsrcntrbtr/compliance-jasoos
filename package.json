@@ -12,9 +12,12 @@
     "test": "vitest run",
     "validate:cases": "node --experimental-strip-types --no-warnings scripts/validate-cases.ts",
     "validate:learning": "node --experimental-strip-types --no-warnings scripts/validate-learning.ts",
+    "learning:review": "node --experimental-strip-types --no-warnings scripts/learning-review.ts",
+    "learning:approve": "node --experimental-strip-types --no-warnings scripts/learning-approve.ts",
     "sync:server": "node --experimental-strip-types --no-warnings scripts/sync-server.ts"
   },
   "devDependencies": {
+    "@types/node": "22.15.0",
     "playwright-core": "1.56.1",
     "typescript": "^5.9.3",
     "vite": "7.3.8",

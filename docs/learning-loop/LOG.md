@@ -37,3 +37,10 @@
 - Test first (module missing), then 23 new tests; 266/266; build and typecheck pass. Build step verified to fail for an approval with no case file, and for an approval of case 6 while its rule carries a notice (temporary files, removed; `approvals.json` is `{}`).
 - No screen change: nothing in the app imports these modules yet, so no screenshots or Lighthouse. Protected diff empty.
 - Limits: numbers written as words ("twelve") are not caught; the checks cannot tell whether an answer is right.
+
+## Pass 5: approval and review sheets (Task 5a)
+- `scripts/lib/learning.ts` (fingerprint, approve, warnings, review sheets), `learning:review`, `learning:approve` (owner only). `validate:learning` now warns for approved cases whose reviewed material changed. The guide's menu wording moved into `src/learning/guide.ts`, so the safety check and the guide sheet cover it.
+- Test first (module missing). The approval file writes were tested only through the function on a temporary copy; **the approve command was never run** (its script was only syntax-checked). Rewriting `rules.json` keeps it identical apart from the new lines.
+- The build first failed its type check: tests now use Node file functions and the project had no Node types. Added dev dependency `@types/node` 22.15.0.
+- 281/281, build and typecheck (0 errors). Lighthouse unchanged; guide menu screenshots OK. `docs/learning-review/guide.md` written. Protected diff empty; `approvals.json` is `{}`.
+- Not checked: the approve command end to end.
