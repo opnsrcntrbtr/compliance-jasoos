@@ -3,14 +3,14 @@
 import type { Case, Witness } from '../engine/types';
 import { factById } from '../engine/engine';
 
-export type Availability = 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'unsupported';
+export type Availability = 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'unsupported' | 'checking';
 
 interface LMSession {
   prompt(input: string, opts?: { responseConstraint?: object; signal?: AbortSignal }): Promise<string>;
   destroy(): void;
 }
 interface LMStatic {
-  availability(opts?: object): Promise<Exclude<Availability, 'unsupported'>>;
+  availability(opts?: object): Promise<Exclude<Availability, 'unsupported' | 'checking'>>;
   create(opts?: object): Promise<LMSession>;
 }
 const LM = (): LMStatic | undefined => (globalThis as unknown as { LanguageModel?: LMStatic }).LanguageModel;
@@ -18,8 +18,12 @@ const LM = (): LMStatic | undefined => (globalThis as unknown as { LanguageModel
 const LANG = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
 
 let cached: { at: number; value: Availability } | null = null;
-export async function nanoAvailability(force = false): Promise<Availability> {
-  if (!force && cached && performance.now() - cached.at < 5000) return cached.value;
+let pending: Promise<Availability> | null = null;
+
+/** Screens wait this long for the browser, then draw with written answers. */
+export const AVAILABILITY_WAIT_MS = 2000;
+
+async function check(): Promise<Availability> {
   const lm = LM();
   let value: Availability = 'unsupported';
   if (lm) {
@@ -27,6 +31,19 @@ export async function nanoAvailability(force = false): Promise<Availability> {
   }
   cached = { at: performance.now(), value };
   return value;
+}
+
+/**
+ * Whether the on-device model can be used. availability() can stay pending for a long time, so this
+ * gives up waiting after AVAILABILITY_WAIT_MS. Giving up is not cached: the check keeps running, and
+ * its answer is used by the next call. Until any answer has arrived, the result is 'checking'.
+ */
+export async function nanoAvailability(force = false): Promise<Availability> {
+  if (!force && cached && performance.now() - cached.at < 5000) return cached.value;
+  pending ??= check().finally(() => { pending = null; });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gaveUp = new Promise<Availability>((resolve) => { timer = setTimeout(() => resolve(cached?.value ?? 'checking'), AVAILABILITY_WAIT_MS); });
+  try { return await Promise.race([pending, gaveUp]); } finally { clearTimeout(timer); }
 }
 
 /** Must be called from a user gesture (click) when availability is 'downloadable' or 'downloading'. */

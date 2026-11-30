@@ -13,3 +13,10 @@
 - Added DESIGN.md tokens to `:root`. Nine control rules (ghost button, witness tabs, chips, inputs, selects, share text, choice cards) now use `--line-strong` (3.38:1 on raised, calculated). Decorative dividers unchanged. Other new tokens are defined for later passes; existing rules not yet moved onto them.
 - Tests 190/190, build passes. Lighthouse unchanged: mobile 96 / a11y 100 / LCP 2.73 s; desktop 100 / 100.
 - Screenshots: `shots/pass-01/` (case-chat 1280 reviewed). Overflow/page-error check: only the known league heading issue (item 19).
+
+## Pass 2: screens no longer wait for the on-device AI check
+- `nanoAvailability` waits at most 2 s, then returns the last answer, or `checking`. The timeout is not cached; one check runs at a time and its late answer is used by the next call. New home status line for `checking`.
+- Test first: `tests/nano-availability.test.ts` (3 of 4 failed before the change). Now 194/194; build passes.
+- Headless Chrome with its own Prompt API left in: home, case and settings each drew in about 2.3 s (the case screen stayed on "Loading" before).
+- Lighthouse unchanged: mobile 96 / a11y 100 / LCP 2.73 s; desktop 100 / 100.
+- Not checked: a real Gemini Nano model; the witness eval (`evals/`), which would now report "not available" if its first check takes over 2 s.

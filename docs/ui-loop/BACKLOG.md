@@ -6,7 +6,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 1. **Tokens.** Move DESIGN.md colour, type, spacing, radius, shadow and motion tokens into `:root`; give controls `--line-strong` edges. Done: no visual breakage on all screens; control edges at least 3:1.
 
 ## Case screen
-- [ ] 2. **Case renders without waiting for on-device AI.** Seen: `LanguageModel.availability()` stayed pending over 15 s in headless Chrome and the case stayed on "Loading". Not seen in a normal browser. Add a time limit so screens draw with written answers, and a failing test first. The timeout is not cached as the answer: a later "available" still takes effect or is retried. Done: test with a never-resolving fake; case and home render. Then add a normal-Chrome check to "Needs you" and mark `[?]`.
+- [?] 2. **Case renders without waiting for on-device AI.** Seen: `LanguageModel.availability()` stayed pending over 15 s in headless Chrome and the case stayed on "Loading". Not seen in a normal browser. Add a time limit so screens draw with written answers, and a failing test first. The timeout is not cached as the answer: a later "available" still takes effect or is retried. Done: test with a never-resolving fake; case and home render. Then add a normal-Chrome check to "Needs you" and mark `[?]`.
 - [ ] 3. **Phone header.** Seen: 341 of 700 px at 320 wide. Done: under 175 px, same information reachable, 44 px targets kept.
 - [ ] 4. **Desktop header and score meter.** Seen: meter chips wrap to two rows; strike circles have no visible label. Done: one tidy row at 1280; "accusations left" readable.
 - [ ] 5. **Witness pane.** Seen at 1280: three tabs wrap to two rows; chips squeeze the transcript. Done: one tab row; transcript at least 45% of pane height; arrow keys still work.
@@ -35,4 +35,4 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [ ] 20. **Whole-game pass.** Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
 
 ## Needs you
-(The loop adds items here.)
+- Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.
