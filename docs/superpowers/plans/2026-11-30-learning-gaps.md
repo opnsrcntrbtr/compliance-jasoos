@@ -89,6 +89,7 @@ expect(lineProblems('One. Two. Three.', CASES, RULES)).not.toEqual([]);
 
 **Files:** Modify `src/ui/art.ts`, `src/store.ts` (prefs), `src/ui/settings.ts`, `src/styles.css`; create `src/ui/guide.ts`; modify `tests/store.test.ts`.
 **Consumes:** Task 1.
+- [ ] **Step 0: name check, before drawing.** Web-search `Rimjha` as a person's name and as a brand, and search the SEBI and RBI registers (CLAUDE.md rule 5; *Rimjhim* is the root, so check whether it reads as a common given name). Log what was found and put the result under "Needs you". If it fails, coin another name the same way and log it. `GUIDE_NAME` is the only place the name is written; all copy builds from it.
 **Produces:**
 ```ts
 export function mascot(pose?: 'idle' | 'talk', size?: number): SVGSVGElement; // art.ts, uses s(); aria-hidden
@@ -100,7 +101,7 @@ export function mountGuide(host: HTMLElement, screen: GuideScreen, menu: () => G
 - [ ] **Step 1: failing test** in `tests/store.test.ts`: default prefs have `guide === true` and `guideSeen` equal to `[]`; a saved non-array `guideSeen` loads as `[]`; saved `guide: 'yes'` loads as `true` only when exactly `false` was not saved (`guide` is false only when saved as `false`).
 - [ ] **Step 2:** run → fails. **Step 3:** implement prefs.
 - [ ] **Step 4:** draw Rimjha: original flat 2D bird with a magnifying glass, DESIGN.md colours, readable at 44 px. Bubble: `role="status"`, not a dialog, "Mute guide" and "Close" buttons, Escape closes, tap target at least 44 px, fixed bottom-right of its screen, above the phone tab bar, never over `.ask`, `.accuse-bar` controls or `.pane-tabs`. Focus moves only when `opts.focus`.
-- [ ] **Step 5:** Settings: switch "Guide" with note `Rimjha gives tips at a few moments and when you tap.`
+- [ ] **Step 5:** Settings: switch "Guide" with note `${GUIDE_NAME} gives tips at a few moments and when you tap.`
 - [ ] **Step 6:** `npm test`, `npm run build`, screenshots; commit `guide: Rimjha drawing, speech bubble and setting`.
 
 ### Task 3: Guide on the case screen, replacing the tour
@@ -117,6 +118,7 @@ export function mountGuide(host: HTMLElement, screen: GuideScreen, menu: () => G
 ### Task 4: Practice types and checks
 
 **Files:** Create `src/learning/types.ts`, `src/learning/check.ts`, `scripts/validate-learning.ts`, `learning/rules-in-short.json` (`{}`), `learning/approvals.json` (`{}`), `tests/learning-check.test.ts`; modify `package.json` (`validate:learning`, added to `build`).
+`src/learning/check.ts` and `types.ts` use `import type` only, with no runtime imports from `src/`: `validate-learning.ts` runs them under Node type stripping. Cases and rules arrive as arguments.
 **Produces:**
 ```ts
 export type PlainRule = Rule & { inShort?: string };
@@ -135,9 +137,9 @@ export function inventedSpecifics(text: string, source: string): string[]; // nu
 - [ ] **Step 2:** run → fail. **Step 3:** implement. Source text for `inventedSpecifics` = the rule entry (all string fields) plus that case's whole JSON; for a scenario also the compared case.
 - [ ] **Step 4:** the script validates every file in `learning/cases/` and the in-short map; exits 1 naming case and problem. **Step 5:** gates; commit `learning: practice format and build checks`.
 
-### Task 5: Approval and keeping drafts out
+### Task 5a: Owner approval and review sheets
 
-**Files:** Create `scripts/lib/learning.ts`, `scripts/learning-review.ts`, `scripts/learning-approve.ts`, `scripts/vite-learning.ts`, `src/vite-learning.d.ts`, `tests/learning-approve.test.ts`; modify `vite.config.ts`, `package.json` (`learning:review`, `learning:approve`, `dev:review` = `LEARNING_DRAFTS=1 vite`).
+**Files:** Create `scripts/lib/learning.ts`, `scripts/learning-review.ts`, `scripts/learning-approve.ts`, `tests/learning-approve.test.ts`; modify `package.json` (`learning:review`, `learning:approve`).
 **Produces:**
 ```ts
 // scripts/lib/learning.ts
@@ -145,15 +147,27 @@ export interface Approvals { [caseId: string]: { on: string; fingerprint: string
 export function fingerprint(pack: CasePack, c: Case, lines: Record<string, string>, rules: PlainRule[]): string; // sha256 of key-sorted JSON: pack, lines and summaries of c.rules, c.facts, c.debrief
 export function approve(caseId: string, input: { pack: CasePack; c: Case; rules: PlainRule[]; lines: Record<string, string>; approvals: Approvals; on: string }): { rules: PlainRule[]; approvals: Approvals }; // pure; throws
 export function warnings(approvals: Approvals, current: Record<string, string>): string[];
-export function bundle(opts: { drafts: boolean; packs: CasePack[]; approvals: Approvals; lines: Record<string, string> }): LearningBundle;
-// virtual:learning
-export interface LearningBundle { packs: Record<string, CasePack & { draft: boolean }>; draftLines: Record<string, string> } // draftLines empty unless drafts
 ```
-- [ ] **Step 1: failing tests:** `approve` throws for case 6 (its rule has `notice`), for a pack with problems, and when any of `c.rules` has no line (existing `inShort` or draft); on success the returned rules carry `inShort` for all of `c.rules`, other fields unchanged, and approvals has the fingerprint; input objects are not mutated. Fingerprint changes when a rule summary or a fact text changes, and not with key order. `warnings` names a case whose fingerprint differs. `bundle({drafts:false})` with no approvals gives `{packs:{},draftLines:{}}`; with drafts, packs are `draft:true`.
+- [ ] **Step 1: failing tests:** `approve` throws for case 6 (its rule has `notice`), for a pack with problems, and when any of `c.rules` has no line (existing `inShort` or draft); on success the returned rules carry `inShort` for all of `c.rules`, other fields unchanged, and approvals has the fingerprint; input objects are not mutated. Fingerprint changes when a rule summary or a fact text changes, and not with key order. `warnings` names a case whose fingerprint differs.
 - [ ] **Step 2–3:** fail, then implement. `learning-approve.ts` refuses without a case id, runs the same validation, writes `rules/rules.json` (2-space JSON, key order kept) and `approvals.json`. First line of its help: `Owner only. Agents and loops must not run this.` Approved cases with a changed fingerprint print a warning in `validate:learning`; exit stays 0.
 - [ ] **Step 4:** review script writes `docs/learning-review/<case-id>.md`: for every offered rule its plain line beside the full summary, source URL, check date, any notice; every card, answer and reason beside the fact text and part span; every fix, question and scenario with the right answer marked; the guide's lines once in `guide.md`; the approve command at the end. A coined-name reminder for each scenario.
-- [ ] **Step 5:** draft-exclusion test through the real plugin: `vite-learning.ts` exports `loadBundle(dir: string, drafts: boolean): LearningBundle`; with a temporary folder holding one unapproved pack whose text contains `ZZDRAFTMARKER`, `JSON.stringify(loadBundle(tmp, false))` does not contain the marker and `loadBundle(tmp, true)` does. The `Draft, not approved` label string may exist in the code; draft pack text may not. From Task 13 on, also grep `dist/assets` for one real draft sentence after `npm run build` and log the result.
-- [ ] **Step 6:** gates; commit `learning: owner approval, review sheets and draft-free builds`.
+- [ ] **Step 5:** gates; commit `learning: owner approval and review sheets`.
+
+### Task 5b: Learning bundle, fixtures and the drafts preview
+
+**Files:** Create `scripts/vite-learning.ts`, `src/vite-learning.d.ts`, `tests/learning-bundle.test.ts`, `tests/fixtures/learning/` (`cases/` with a fixture pack for cases 1 and 3, `rules-in-short.json` with fixture lines for every rule those two offer, `approvals.json` = `{}`); modify `vite.config.ts`, `package.json`, `scripts/ui-shots.mjs`, `.gitignore` (`dist-review/`).
+**Produces:**
+```ts
+// src/learning/types.ts
+export interface LearningBundle { packs: Record<string, CasePack & { draft: boolean }>; draftLines: Record<string, string> } // draftLines empty unless drafts
+// scripts/vite-learning.ts
+export function loadBundle(dir: string, drafts: boolean): LearningBundle; // approved packs only unless drafts; drafts are marked draft:true
+export function learningPlugin(): Plugin; // virtual:learning; dir = process.env.LEARNING_DIR ?? 'learning'; drafts = process.env.LEARNING_DRAFTS === '1'
+```
+Scripts: `dev:review` = `LEARNING_DRAFTS=1 vite`; `build:review` = `LEARNING_DRAFTS=1 vite build --outDir dist-review`; fixtures are used with `LEARNING_DIR=tests/fixtures/learning npm run build:review`. **Never copy a fixture into `learning/`, and never deploy `dist-review/`.**
+- [ ] **Step 1: failing tests:** fixture packs pass `packProblems`; `loadBundle(fixtures, false)` equals `{ packs: {}, draftLines: {} }`; `loadBundle(fixtures, true)` has both packs with `draft: true`; a temporary folder holding one unapproved pack whose text contains `ZZDRAFTMARKER`: `JSON.stringify(loadBundle(tmp, false))` lacks the marker, `loadBundle(tmp, true)` has it. The label string `Draft, not approved` may exist in code; draft pack text may not.
+- [ ] **Step 2–4:** implement. **Ports are fixed:** production preview `dist/` on **4318** only; drafts preview `dist-review/` on **4319** only (`npx vite preview --outDir dist-review --port 4319 --strictPort`). The harness takes `--drafts`, which switches its base to `http://localhost:4319/`, and gains a `--only` shot `rule-plain` now; later tasks add their own shots (`fixes-step` in 8, `link-step` in 9, `home-review-due` and `review` in 11), seeding past finish dates in `localStorage`. From Task 13 on, drafts previews are built without `LEARNING_DIR`, and each pass greps `dist/assets` for one real draft sentence after `npm run build` and logs the result.
+- [ ] **Step 5:** gates; commit `learning: draft-free bundle, fixtures and a local drafts preview`.
 
 ### Task 6: Device records and privacy
 
@@ -178,7 +192,7 @@ export const deleteLearning: () => void;
 **Files:** Modify `src/content.ts`, `src/ui/case.ts` (rule book), `src/ui/debrief.ts` (rule card), `src/styles.css`; test `tests/learning-check.test.ts`.
 **Produces:** `export function plainLine(c: Case, ruleId: string, rules: PlainRule[], draftLines: Record<string,string>): string | null` in `src/learning/check.ts`.
 - [ ] **Step 1: failing tests:** null when any of `c.rules` lacks a line; the line when all have one; a draft line counts only when supplied in `draftLines`.
-- [ ] **Step 2–4:** render `In short: <line>` first, then `Simplified. The fuller summary and source follow.`; drafts also show `Draft, not approved`. No Listen button for it. `rules.json` text is untouched. Check paper contrast. Commit `learning: plain one-line rules when a whole case has them`.
+- [ ] **Step 2–4:** look at it on the fixture drafts preview (port 4319) and at the production build (4318, unchanged). Render `In short: <line>` first, then `Simplified. The fuller summary and source follow.`; drafts also show `Draft, not approved`. No Listen button for it. `rules.json` text is untouched. Check paper contrast. Commit `learning: plain one-line rules when a whole case has them`.
 
 ### Task 8: Fixes step
 
@@ -186,7 +200,7 @@ export const deleteLearning: () => void;
 **Produces:** `export function usablePack(c: Case, bundle: LearningBundle): (CasePack & {draft:boolean}) | null` (in `src/learning/check.ts`; null unless every id resolves); `export function fixesResult(fixes: FixOption[], picked: string[]): { id: string; picked: boolean; fixes: boolean; why: string }[]` (same file); `export function fixesStep(pack: CasePack, onChecked: (picked: string[]) => void, onDone: () => void): HTMLElement` (`src/ui/practice.ts`).
 - [ ] **Step 1: failing tests:** `usablePack` null for missing pack, unknown fact id, unknown compare case; the pack otherwise. `fixesResult(pack.fixes, ['a','b'])` returns per option `{id, picked, fixes, why}`.
 - [ ] **Step 2–4:** with a usable pack, the fixes step replaces the `reflect` form: `Pick the two that fix the cause.`, 4 checkboxes, "Check" enabled at exactly 2, per-option explanation in words (not colour alone), "Continue". Records first try; note reads `Your first try is saved on this device only.` Without a pack the screen is unchanged (assert with the harness screenshot). Solved: before the file. Unsolved: file first, then an optional "Practise this case" button. "Skip to the file" always present. Focus moves to each step's heading. Results screen calls `markFinished`. The results screen mounts its own guide (`mountGuide(root, 'results', menu)` with `What is this screen?`), destroyed on leaving. First time: `guide.moment('fixes')`.
-- [ ] **Step 5:** verify with `LEARNING_DRAFTS=1` and a temporary fixture pack in the scratchpad copied into `learning/cases/` and removed before commit. Commit `learning: choose-the-fixes step`.
+- [ ] **Step 5:** verify on the fixture drafts preview (4319) with the new `fixes-step` shot; commit `learning: choose-the-fixes step`.
 
 ### Task 9: Linking step
 
@@ -194,7 +208,7 @@ export const deleteLearning: () => void;
 **Produces:** `export function linkResult(cards: LinkCard[], picks: Record<string,string>): { factId: string; picked: string; answer: string; ok: boolean; why: string }[]`; `export function linkStep(c: Case, pack: CasePack, rule: PlainRule, onChecked: (picks: Record<string,string>) => void, onDone: () => void): HTMLElement`.
 - [ ] **Step 1: failing test:** `linkResult` marks ok only on exact id, including `'none'`.
 - [ ] **Step 2–3:** runs before fixes when `pack.link` is set. One card at a time: fact title and text, `For each: which part of the rule does this card show?`, radios for each part label plus `None of these`; "Check" shows the answer, why, and the part's exact words quoted from the summary; "Next card". `recordLink` is called once, after the last card (leaving midway records nothing). Cases 3 and 7 add `Linking uses the main rule.` First time: `guide.moment('linking')`.
-- [ ] **Step 4:** keyboard-only run at 320; leave midway and confirm no record. Gates; commit `learning: link the proof to parts of the rule`.
+- [ ] **Step 4:** on the fixture drafts preview (4319): add the `link-step` shot; keyboard-only run at 320; leave midway and confirm no record. Gates; commit `learning: link the proof to parts of the rule`.
 
 ### Task 10: Schedule
 
@@ -205,22 +219,24 @@ export interface Due { caseId: string; step: 0 | 1 | 2; dueOn: Date }
 export const VISIT_LIMIT = 3;
 export function dueItems(record: LearningRecord, finished: Record<string,string>, available: Set<string>, now: Date): Due[]; // oldest first, one per case
 ```
+Run these tests in both zones: add `"test:tz": "TZ=UTC vitest run tests/schedule.test.ts && TZ=Asia/Kolkata vitest run tests/schedule.test.ts"` and call it from `"test"` after `vitest run`, so CI (UTC) and the owner's Mac (IST) both check both. Build test dates with `new Date(y, m, d, h, min)` (local), never from `Z` strings.
 - [ ] **Step 1: failing tests** with fixed local dates: finished 1 Dec 23:50 → nothing on 1 Dec, step 0 on 2 Dec 00:10 (calendar days); after a step-0 answer on 10 Dec → step 1 on 16 Dec, not 15; after step 1 on 20 Dec → step 2 on 3 Jan; 3 steps done → none; a month late → still one item; case not in `available` → none, and due at once when added; finish date in the future or unparsable → none, no throw; `now` earlier than the last answer → none; two cases → older first.
 - [ ] **Step 2–4:** implement; gates; commit `learning: review schedule`.
 
 ### Task 11: Review page and home card
 
-**Files:** Create `src/ui/review-page.ts`; modify `src/main.ts` (`#/review`), `src/ui/home.ts`, `src/styles.css`.
+**Files:** Create `src/ui/review-page.ts`; modify `src/main.ts` (`#/review`), `src/ui/home.ts`, `src/styles.css`, `scripts/ui-shots.mjs`.
+Home must load `virtual:learning` with a dynamic `import()` **after** it has rendered, never a static import, or it joins the main chunk and raises the 2.73 s LCP. Check with `npm run build` that pack text is in a separate chunk.
 **Consumes:** `dueItems`, `usablePack`, `plainLine`, `recordStep`, `mountGuide`.
 **Produces:** `export function reviewQuestion(pack: CasePack, step: 0 | 1 | 2): Question | Scenario` in `src/learning/schedule.ts`; `export async function renderReview(root: HTMLElement, onExit: () => void): Promise<void>`.
 - [ ] **Step 1: failing test:** `reviewQuestion(pack, step)` returns `recall[0]`, `scenario`, `recall[1]`.
-- [ ] **Step 2–3:** home card headed `Review due` with the count and a button, placed after the start cards, only when due; the `virtual:learning` import used by home must not delay or move the intro. Page: one question; scenario shows the story beside the compared case's title and lesson, and after answering `same`; answer explanation, plain line if shown, rule summary, source link, check date; then `Another` (until `VISIT_LIMIT`) or `Done`. Records the first answer. Empty state: says nothing is due and when the next one is. First time: `guide.moment('review')` (home) and screen help.
-- [ ] **Step 4:** gates, `tests/shell.test.ts` unchanged and passing; commit `learning: one-question reviews from the home page`.
+- [ ] **Step 2–3:** home card headed `Review due` with the count and a button, placed after the start cards, only when due; the late card must not move the intro (reserve no space above it). Page: one question; scenario shows the story beside the compared case's title and lesson, and after answering `same`; answer explanation, plain line if shown, rule summary, source link, check date; then `Another` (until `VISIT_LIMIT`) or `Done`. Records the first answer. Empty state: says nothing is due and when the next one is. First time: `guide.moment('review')` (home) and screen help.
+- [ ] **Step 4:** add the `home-review-due` and `review` shots on the drafts preview; gates, `tests/shell.test.ts` unchanged and passing; commit `learning: one-question reviews from the home page`.
 
-### Task 12: Harness states and paper contrast
+### Task 12: Paper contrast check and full-state pass
 
-**Files:** Modify `scripts/ui-shots.mjs`; create `scripts/ui-paper-contrast.mjs` (from the loop log's method: every text element on paper surfaces against `rgb(230,218,192)` or its own background; exit 1 below 4.5).
-- [ ] Add shots: `rule-plain`, `link-step`, `fixes-step`, `home-review-due`, `review`, seeded with a past finish date. These need drafts: the harness takes `--drafts` and expects a preview built with `LEARNING_DRAFTS=1` into `dist-review/` (`vite build --outDir dist-review`; add it to `.gitignore`). Never deploy that folder. Commit `learning: screenshot states and paper contrast check`.
+**Files:** Create `scripts/ui-paper-contrast.mjs` (from the UI loop log's method: every text element on paper surfaces against `rgb(230,218,192)` or its own background; exit 1 below 4.5; `--base` selects 4318 or 4319).
+- [ ] Run it on both previews; run every harness shot on both; fix what it finds. Commit `learning: paper contrast check`.
 
 ### Tasks 13–16: Draft the material
 **Files:** `learning/rules-in-short.json`, `learning/cases/<case-id>.json`, one per case.
@@ -242,6 +258,7 @@ Build docs/superpowers/plans/2026-11-30-learning-gaps.md on branch feat/learning
 1. Orient: read the plan's Global constraints, Review focus and the first task with an unticked box; the last entry of docs/learning-loop/LOG.md; git log --oneline -5. Tree must be clean. On iteration 20, or when LOG.md already has 19 passes, do Task 17 whatever else is open.
 2. Test first (superpowers:test-driven-development). Systematic debugging for any surprise.
 3. Verify and read the output: npm test; npm run build; preview on 4318; node scripts/ui-shots.mjs docs/learning-loop/shots/pass-NN --widths=320,1280 --only=<changed>; look at those images against DESIGN.md; node scripts/ui-lighthouse.mjs (gates in Global constraints); paper contrast once Task 12 exists.
+   Port 4318 serves only the production build (dist/); port 4319 only the drafts build (dist-review/). Lighthouse runs against 4318. Before reusing a running preview, check which port it is.
 4. Protected gate, output must be empty:
    git diff main -- server cases rules src/engine/engine.ts src/engine/types.ts src/engine/codename.ts src/engine/week.ts
    and learning/approvals.json must be exactly {}.
