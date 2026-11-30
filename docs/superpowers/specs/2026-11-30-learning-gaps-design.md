@@ -1,100 +1,104 @@
-# Closing the learning gaps (v0.11)
+# Learning gaps, simpler rules and a guide (v0.11)
 
-Date: 30 Nov 2026. Status: awaiting the owner's approval of this document.
+Date: 30 Nov 2026. Status: revised, awaiting the owner's approval of this document.
 
 ## Intent
-The game makes a player name a party, a rule and a proof. It does not yet ask them to say which part of the rule each card bears on, to choose among fixes with feedback, to recall earlier cases, or to use a lesson on new facts. This work adds those four, as practice. It makes no claim that players learn more; that has not been tested.
+Add four kinds of practice the game lacks (linking evidence to a rule, choosing fixes, recalling earlier cases, using a lesson on new facts), make the rules easier to read, and add a guide who helps a player at the right moments. No claim that players learn more; that has not been tested.
 
 ## Goals
-1. **Linking.** After a case, the player matches proof cards to parts of the main rule.
-2. **Fixes.** The player picks the fixes that would work from a list with plausible ones that would not.
-3. **Recall.** Later, the player answers questions on cases they have finished.
-4. **New situations.** Later, the player applies an earlier rule to new facts, shown beside the earlier case.
-5. The owner approves every piece of new teaching material before players see it.
+1. A player can read each offered rule as one plain sentence, with the fuller text and official source underneath.
+2. After a case: a short linking step and a short fixes step.
+3. Later: one review question at a time on finished cases, including new situations.
+4. A guide who says what to do next, explains the screen and offers hints, without giving away answers.
+5. The owner approves new teaching and law wording before players see it.
 
 ## Non-goals
-Changes to scoring, the accusation, the leaderboard or `server/`. New cases or new law. Grading by the AI model. Read aloud for the new material. Analytics. Measuring learning. Hindi or other languages.
+Changes to scoring, the accusation, the leaderboard or `server/`. New cases or new law. Anything written or graded by the AI model. Read aloud for new material or the guide. Analytics. Measuring learning. Other languages. Mascot voice, 3D or sprite artwork.
 
 ## Anti-goals
-- A wrong answer key that passes every test and teaches the wrong rule.
-- Forced quizzes, streaks, nagging or any penalty for skipping.
-- Draft material reaching players.
+- A wrong key or a wrong plain line that reaches players.
+- A guide that interrupts, nags, blocks a control, or reveals the culprit, rule or proof.
+- Forced quizzes, streaks or any penalty for skipping.
 
 ## Approaches
-| | What | Trade-off |
-|---|---|---|
-| A | All four inside the case flow | Seen by everyone; longer results screen; review ends when cases run out |
-| B | A separate practice room | Cases unchanged; most players may never open it |
-| **C (chosen by the owner)** | Linking and fixes right after the case; recall and new situations later from the home page | Each part sits where its timing makes sense; most work; players who do not return miss the later half |
+**Timing of practice** (owner chose C): A, all inside the case flow, is seen by everyone but ends when cases run out. B, a separate practice room, leaves cases unchanged but many may never open it. C does linking and fixes after the case and recall later; it is the most work, and players who do not return miss the later half.
+
+**Guide** (owner chose "moments + tap"): tap only is least intrusive but easy to miss; a running walkthrough helps beginners most but takes phone space and can tire others; moments + tap speaks a few times, then waits. A guide voiced by the AI model was ruled out: it could state law or give away answers.
 
 ## Constraints
-- CLAUDE.md golden rules apply: the model never decides; law is fixed text from `rules/rules.json`; coined names only; nothing leaves the device.
-- No edits to `cases/`, `rules/`, `server/`, or `src/engine/{engine,types,codename,week}.ts`. `npm run sync:server` copies these into the leaderboard server. New material lives in `learning/`, new code in `src/learning/` and `src/ui/`.
-- Home mobile LCP is 2.73 s already: learning material loads lazily and nothing is placed above the intro text.
-- DESIGN.md governs the look. Lighthouse accessibility 100; no sideways scroll at 320 px.
+- CLAUDE.md golden rules: the model never decides; players see law only from `rules/rules.json`, with source and check date; coined names; nothing leaves the device.
+- No edits to `cases/`, `server/`, or `src/engine/{engine,types,codename,week}.ts` (copied into the leaderboard server). Practice material lives in `learning/`; code in `src/learning/` and `src/ui/`.
+- `rules/rules.json` changes only when the owner runs the approve command.
+- DESIGN.md governs the look. Lighthouse accessibility 100; no sideways scroll at 320 px; home mobile LCP (2.73 s) must not get worse: material loads lazily and nothing sits above the intro.
 
-## The player's experience
-**Right after a case.** Verdict, then:
-1. **Link the proof** (only if the case's pack is approved). Each authored proof card is shown with the rule's parts. The player ticks one or more parts, or "None of these: it shows how it happened, or concerns another duty". After "Check", each card shows the accepted answer and a one-line reason. First try is recorded; no score.
-2. **Choose the fixes.** Replaces today's pick-one-of-three step. Five or six options; the player ticks all that would fix the cause. Each then shows whether it works and why.
-3. The results file, as today.
+## Simpler rules
+Rule summaries run 43 to 101 words. Each rule gains an optional `inShort`: one plain sentence, at most 25 words, starting "In short:" on screen. It appears first in the rule book and on the results rule card, followed by "Simplified. The fuller summary and source follow." and then today's summary, dates and source, unchanged.
 
-One "Skip to the file" is always available. With no approved pack, the screen is exactly today's. When the pack is active, "Not scored. Your choice is not saved or sent." becomes "Not scored. Your first try is saved on this device only."
+A case shows plain lines only when **every** rule it offers has one, so a line never singles out the answer.
 
-Against cases with a partial-credit rule (3 and 7), linking is against the main rule, and the screen says so.
+## After a case
+Verdict, then two short steps, then today's results file. "Skip to the file" is always there.
+1. **Link the proof.** At most three proof cards, one at a time. For each: "Which part of the rule does this card show?" Choose one of 2 or 3 short parts, or "None of these". Each answer is explained at once. Cards that could fairly fit two parts are left out. A part is a short plain label plus the exact words of the rule summary it stands for (shown after answering).
+2. **Choose the fixes.** Replaces today's three-option question. Four options, two that fix the cause and two that do not: "Pick the two that fix the cause." Each is then explained.
 
-**Later.** The home page shows a "Review due" card below the start and case-of-the-week cards, only when something is due. It opens `#/review`: at most three items, one per case, oldest first. Every answer gets the authored explanation, the rule's fixed text and its source link. Schedule per case, each step counted from when the previous one was done:
+With no approved material the screen is exactly today's. First tries are recorded on the device and not scored; the line "Your choice is not saved or sent" becomes "Your first try is saved on this device only." Cases 3 and 7 give partial credit for a second rule; linking uses the main rule and says so. For unsolved cases the file is shown first and both steps are offered after it.
 
-| Step | Due | Item |
+If a case cannot give a fair linking step (fewer than two usable cards or two different parts), it ships with the fixes step only.
+
+## Later: review
+When something is due, the home page shows a "Review due" card below the start cards. It opens `#/review`, which shows **one question**, its explanation, the rule's plain line (if shown), fixed text and source, then "Another" or "Done". At most three per visit, oldest first.
+
+| Step | Due | Question |
 |---|---|---|
-| 1 | 1 day after finishing the case | Recall question 1 |
-| 2 | 6 days after step 1 | New situation, beside the earlier case, with "what is the same?" |
-| 3 | 14 days after step 2 | Recall question 2 |
+| 1 | 1 day after first finishing the case | Recall question |
+| 2 | 6 days after step 1 | New situation, beside the earlier case: "what is the same?" |
+| 3 | 14 days after step 2 | Second recall question |
 
-A late step waits; steps never pile up. The 1, 7, 21 day spacing is a rule of thumb, not a researched optimum for this game.
+Steps never pile up. Replays do not restart the schedule. Cases finished before this release become due from the first visit after their material ships. Solved and unsolved cases are both scheduled. The spacing is a rule of thumb.
 
-Builder's calls: the schedule starts at the first time a case is finished, and replays do not restart it or overwrite first tries. A case whose review pack is not approved shows nothing and keeps its place; its first step is due as soon as the pack ships. A case marked "linking not suitable" gets the fixes step only.
+## The guide
+**Who.** Rimjha, a small monsoon bird with a magnifying glass (the builder's proposed name, coined from *rimjhim*, drizzle; needs the CLAUDE.md name search before release). An original flat 2D drawing in SVG in `src/ui/art.ts`, with at most small, motion-safe poses.
 
-## Material and approval
-Files:
-- `learning/rule-parts.json`: for each main rule, parts `{id, text}`. **`text` must be a word-for-word span of that rule's `summary`.**
-- `learning/cases/<case-id>.json`: `after` (links per proof card: accepted part ids or "none", with a reason; fix options with works/does not and why) and `review` (two recall questions, each with one right option and a reason per option; one new situation with its question, options, the earlier case it is compared with and the shared idea).
-- `learning/approvals.json`: written only by the approve command.
+**Speaks on its own, once each:**
+| Moment | What it does |
+|---|---|
+| First case | Welcome, with "Show me around" (pointing at the panels, reusing today's card placement) or "I'll explore". Replaces the five-step tour |
+| First wrong accusation | Says how to use the feedback and the rule book |
+| First linking step | Says how linking works |
+| First fixes step | Says how choosing fixes works |
+| First review due | Says what a review is |
 
-A **unit** is one case's `after` pack or `review` pack (14 units). `npm run learning:review` writes a review sheet showing each answer beside the rule summary, official source, check date and the case facts it relies on. The owner runs `npm run learning:approve -- <unit>`. This stores a fingerprint of the unit, the rule parts, the rule summary and the facts used. If any of them changes, the approval lapses and the build says so. **No agent or loop runs the approve command or edits `approvals.json`.**
+**On tap:** "What do I do now?" (chosen from what the player has done: ask a witness, pin a card, pick a name and rule, and so on; never which one), "What is this screen?", and on the case screen "Take a hint (−10)", the same hint at the same price, which also appears in the case file.
 
-Production builds contain approved units only; drafts are left out of the bundle, not hidden. Local review: `npm run dev:review` includes drafts, with a "Draft, not approved" label on each.
+**Behaviour.** Written lines only, two sentences at most. A speech bubble, not a pop-up: it does not take focus except for the first welcome, Escape closes it, and it is announced politely. It never covers inputs, Accuse or the phone tab bar. Settings has "Guide: on/off", also reachable from the bubble ("Mute guide"). Muted, it disappears; the rule-book hint button still works. It appears on case, results and review screens, and on home only when a review is due. The Settings "Show the tour again" button replays the welcome.
 
-## Build checks (extend validation; each written to fail first)
-- Every rule part is a word-for-word span of its rule summary.
-- Ids resolve; every proof card has a link entry; a linking pack has at least two different parts in use, otherwise the case is reported "linking not suitable" and ships without it.
-- Fixes: at least two that work and two that do not, each with a reason.
-- Recall and new situations: exactly one right option; a reason on every option; the compared case exists.
-- Drafted text may not contain a number, regulator name or legal reference that is absent from the rule's entry or that case's text. This reuses the idea in `src/ai/guards.ts`. It catches invented specifics, not wrong reasoning.
-- No unit may be approved for a rule that carries a re-check `notice`.
-- A production build contains no draft text.
+**Check:** a test fails if a guide line contains a suspect name, a rule name, a case fact title, a number other than the hint cost, or a legal reference. Its wording is also listed in the review sheet.
+
+## Approval (one per case)
+- Drafts live in `learning/rules-in-short.json` and `learning/cases/<case-id>.json` (linking parts and keys, fixes, two recall questions, one new situation).
+- `npm run learning:review` writes one sheet per case: every new line and answer beside the rule summary, official source, check date and the case facts used.
+- The owner runs `npm run learning:approve -- <case-id>`. It marks the case approved, writes that case's plain lines into `rules/rules.json`, and stores a fingerprint of what was reviewed in `learning/approvals.json`. **No agent or loop runs it or edits those two files.**
+- If anything reviewed changes later, the build **warns** and names the case; the material stays live. The owner chose this over automatic expiry, so a rule update must be followed by a look at its warnings.
+- One hard block remains: a case whose own rule carries a re-check `notice` (case 6 today) cannot be approved.
+- Production builds contain approved material only; drafts are left out, not hidden. `npm run dev:review` shows drafts locally, labelled "Draft, not approved".
+- Drafts are committed, so once pushed they are readable on GitHub (owner accepted).
+
+## Build checks (each written to fail first)
+Ids resolve. Each linking part's exact words appear in its rule summary. A linking step has 2 or 3 parts and 2 or 3 cards. Fixes are exactly two that work and two that do not. Recall and new situations have one right option and a reason on every option. Plain lines are at most 25 words. Drafted text contains no number, regulator name or legal reference missing from the rule's entry or that case's text. A production build contains no draft text. These checks cannot tell whether an answer or a plain line is right.
 
 ## Records and privacy
-New key `cd-learning-v1`: first tries for linking and fixes, review answers and due dates. Covered by export, reset and "delete learning record". Never added to the score post; a test pins the posted fields. `public/privacy.html` and the profile text are updated. Review scheduling and checking are pure functions that take the current time.
-
-## Owner decisions (30 Nov 2026)
-1. **Unsolved cases:** show the file first, then offer linking and fixes as optional. Review steps are scheduled as for solved cases.
-2. **Cases finished before this release:** due from the first visit after their review pack ships, at most three per session.
-3. **Case 6** (its rule is under re-check): both its packs may be drafted but not approved until the citation is confirmed; the build enforces this.
-4. **Drafts on public GitHub:** accepted. Drafts are committed with the code, labelled unapproved, and kept out of the game.
+`cd-learning-v1` holds first tries, review answers and due dates; guide settings and "seen" flags go in the existing preferences. All are covered by export and reset, and learning records by "delete learning record". Nothing is added to the score post; a test pins its fields. `public/privacy.html` and the profile text are updated. Scheduling, grading and "what now" are pure functions that take their inputs, including the time.
 
 ## How it gets built
-A loop on branch `feat/learning-gaps`, at most 20 passes, one item and one commit per pass, never pushing.
-- **Feature passes first:** types and checks; approval and draft exclusion; records and privacy; linking screen; fixes screen; scheduler; review page and home card; review sheet; screenshot states (including seeded past dates).
-- **Material passes after:** rule parts, then one pack per pass or per small group.
-- **Every pass:** tests, build, screenshots at 320 and 1280, Lighthouse, paper-contrast check, and these must be empty: `git diff main -- server/ cases/ rules/ src/engine/{engine,types,codename,week}.ts learning/approvals.json` (approvals stays `{}`).
-- The last pass always produces the review sheet and a "Needs you" list, whatever else is open.
+A loop on `feat/learning-gaps`, at most 20 passes, one item and one commit each, never pushing.
+- **Order:** guide (visible without any approval); checks and approval tooling; records and privacy; plain lines, linking and fixes screens; scheduler and review page; screenshot states; then drafting material, one case per pass; review sheets.
+- **Every pass:** tests, build, screenshots at 320 and 1280, Lighthouse, paper-contrast check, and an empty `git diff main -- server/ cases/ rules/ src/engine/{engine,types,codename,week}.ts learning/approvals.json`.
+- The last pass always produces the review sheets and a "Needs you" list.
 
 ## Left to the builder
-Component layout and wording of controls (within DESIGN.md), file organisation inside `src/learning/`, id formats, and the review sheet's layout.
+Control layout and wording within DESIGN.md, the guide's lines and poses, file organisation in `src/learning/`, ids, and review sheet layout.
 
 ## Risks and limits
-- Checks cannot tell whether a key is legally right or teaches well. The owner's review is the only such check, and it is not a legal opinion.
-- Some rule summaries are short; a case may prove unsuitable for linking.
-- New situations need coined firm and person names; each needs the register and web search in CLAUDE.md before approval.
-- Research basis is from search summaries, plus the project's earlier report: [case comparison](https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf), [transfer from practice testing](https://sc-pan.github.io/pdf/PR_2018.pdf), [retrieval practice](https://courseware.epfl.ch/assets/courseware/v1/fdde2f0aa590bf3b1324077a6bf1540c/asset-v1%3AEPFL%2BDEMO%2B2020%2Btype%40asset%2Bblock/Rowland2014-meta-analysis.pdf). No study of linking facts to rule parts, or of writing plausible non-fixes, was found. None tested this game.
+- The owner's review is the only check that wording and answers are right. It is not a legal opinion.
+- A plain sentence drops detail; the fuller text stays beside it.
+- Research is from search summaries and the project's earlier report. On-screen agents showed a small average benefit, more for 2D and on-screen text ([Schroeder et al.](https://rex.libraries.wsu.edu/esploro/outputs/journalArticle/How-Effective-are-Pedagogical-Agents-for/99900601056901842); [Castro-Alonso et al.](https://repub.eur.nl/pub/133141)). Reactions to unasked help were mixed ([press report of one study](https://www.mentalfloss.com/article/80539/new-study-investigates-why-we-hate-digital-assistants-clippy); [Georgia Tech](https://faculty.cc.gatech.edu/~stasko/papers/interact03.pdf)). For practice: [case comparison](https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf), [transfer from testing](https://sc-pan.github.io/pdf/PR_2018.pdf), [retrieval practice](https://courseware.epfl.ch/assets/courseware/v1/fdde2f0aa590bf3b1324077a6bf1540c/asset-v1%3AEPFL%2BDEMO%2B2020%2Btype%40asset%2Bblock/Rowland2014-meta-analysis.pdf). No study of linking evidence to rule parts, of plain one-line rule summaries, or of this game was found.
