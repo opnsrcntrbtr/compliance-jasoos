@@ -136,3 +136,9 @@
 - Final: 210/210 tests (190 before the loop), build passes. Home page Lighthouse, median of 3: mobile 96 / 100 / 100 / 100, LCP 2.73 s, CLS 0.000; desktop 100 all four. Same as baseline; mobile LCP is still above 2.5 s.
 - No changes under `rules/`, `cases/`, `src/engine/`, `server/`, `evals/`, `public/` or `index.html`. Nothing pushed or deployed. Service-worker cache not bumped (release step).
 - Not checked: real phone, screen reader, live on-device AI, forced-colours mode, signed-in LinkedIn and league views.
+
+## Pass 20, after review
+- Found: saffron `#9a4d06` text on grained paper is 4.41:1 (below 4.5). Lighthouse does not judge text over background images, so its 100 scores never covered the textured paper. New `--saffron-paper` `#7a3f0a` (5.96:1) for the folder case number, the "Open" stamp and the rule card label.
+- Audit of 117 text elements on paper (home folders, evidence cards before and after pinning, case file, open rules, rule card, receipt), against a darkened paper colour: none below 4.5:1; lowest 5.37:1.
+- `evals/witness-eval.ts` waits through `checking` (about 30 s) instead of reporting "not available" after 2 s. Typecheck passes; the eval was not run against a model. This replaces the earlier note that `evals/` was unchanged.
+- Tests 210/210, build and Lighthouse re-run. `shots/final/` updated for home and results.

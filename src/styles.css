@@ -13,6 +13,7 @@
   /* DESIGN.md: the noir desk */
   --line-strong: #6b7280; /* control edges: 3.38:1 on raised */
   --stamp-red: #9f2a1d; --rain: #7f9bb3;
+  --saffron-paper: #7a3f0a; /* saffron text on grained paper: --saffron is only 4.4:1 there */
   --t-xs: .75rem; --t-s: .85rem; --t-m: 1rem; --t-l: 1.15rem; --t-xl: 1.35rem; --t-2xl: 1.75rem; --t-3xl: clamp(2.2rem, 6vw, 4.2rem);
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
   --r-paper: 3px; --r-pill: 999px;
@@ -691,3 +692,6 @@ a.btn { text-decoration: none; display: inline-block; }
   .accuse-status { min-width: 0; text-align: right; }
   .accuse-bar .btn.accuse { flex: none; }
 }
+
+/* Saffron text that sits on grained paper. */
+.case-card .case-no, .case-card .stamp-mini:not(.ok):not(.shut), .debrief .rule-card .kicker { color: var(--saffron-paper); }

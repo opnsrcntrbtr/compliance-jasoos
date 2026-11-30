@@ -13,7 +13,8 @@ Existing tokens keep their names and values. Contrast figures are WCAG ratios, c
 | `--paper` / `--paper-quiet` | #e9e4da / #a8a29e | text on desk (14.3 / 6.5) |
 | `--manila` / `--manila-edge` | #efe4cc / #d9c9a3 | evidence, folders, witness speech |
 | `--ink` / `--ink-quiet` | #1c1917 / #57534e | text on manila (13.9 / 6.1) |
-| `--saffron-bright` / `--saffron` | #f0a04b / #9a4d06 | primary action, lamp light / same role on manila (4.8) |
+| `--saffron-bright` / `--saffron` | #f0a04b / #9a4d06 | primary action, lamp light / same role on plain manila (4.8) |
+| `--saffron-paper` **new** | #7a3f0a | saffron text on grained paper (6.0; `--saffron` is only 4.4 there) |
 | `--teal-bright` / `--teal-ink` | #4fd1c0 / #0b5a54 | confirmed, links / same on manila (6.4) |
 | `--stamp-red` **new** | #9f2a1d | red stamps and thread on manila only (5.9) |
 | `--rain` **new** | #7f9bb3 | monsoon decoration, never text for meaning |

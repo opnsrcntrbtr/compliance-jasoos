@@ -85,10 +85,16 @@ async function main() {
   const status = document.getElementById('status')!;
   const logEl = document.getElementById('log')!;
   const log = (s: string) => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
-  const avail = await nanoAvailability(true);
+  // The game stops waiting after a couple of seconds ('checking'); the eval waits longer for a real answer.
+  const settledAvailability = async () => {
+    let a = await nanoAvailability(true);
+    for (let i = 0; i < 14 && a === 'checking'; i++) a = await nanoAvailability(true);
+    return a;
+  };
+  const avail = await settledAvailability();
   status.textContent = `Gemini Nano: ${avail}`;
   (document.getElementById('run') as HTMLButtonElement).onclick = async () => {
-    if ((await nanoAvailability(true)) !== 'available') { log('Gemini Nano is not available here.'); return; }
+    if ((await settledAvailability()) !== 'available') { log('Gemini Nano is not available here.'); return; }
     const rows: Row[] = [];
     const t0 = performance.now();
     const probes: Probe[] = [];

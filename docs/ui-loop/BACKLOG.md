@@ -35,13 +35,27 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
 
 ## Needs you
-- Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.
-- Item 6: the board grain and lamp glow are deliberately faint, so that text stays at 4.5:1 or better. Say if you want them stronger (cards would be unaffected; any text placed on the bare board would need its own backing).
-- Item 9: the board now shows "Evidence found: N of M". It never says which cards are proof, but it does tell a player when there is nothing left to find, which they could not know before (the total was shown only on the results screen). In cases 3 and 5 every card is proof. Keep it, or drop the total? Also check the wording.
-- Item 10: check the new wording (step labels, "Choose a name…", "To accuse: …"). With Read aloud on at 1280x800, the transcript is 38 to 50% of the witness pane, under the 45% target set in item 5, because the case now fits the window instead of overflowing it.
-- Item 12: the profile card (rank, codename, progress, New codename, LinkedIn sign-in) is now below the case list; Leaderboard, Profile and Settings moved to a row under the intro. This makes sign-in and rank less visible. Keep, or move the card back up?
-- Item 13: the city map now sits below the case folders in a "Cases on the city map" section, open on desktop and closed on phones. Check that you are happy for the map to be less prominent.
-- Item 19: check the new league error wording. Left as it was: when the server cannot be reached, the account page says LinkedIn sign-in "is being switched on", and error messages show browser text such as "Failed to fetch". The signed-in and joined-league views were not seen (they need the live server).
-- Before publishing: bump the service-worker cache name in `public/sw.js` with the release version, as earlier releases did. The loop did not release anything.
-- Play one case end to end on a real phone and in desktop Chrome, and once with a screen reader. None of these was done.
-- `src/styles.css`: most passes added an override block at the end, so some older rules are now overridden and not removed. Worth merging before more styling work.
+In priority order. Nothing has been pushed or deployed.
+
+### Decisions that change how the game works or what players see first
+1. Item 9: the board shows "Evidence found: N of M". It never says which cards are proof, but players can now tell when nothing is left to find. In cases 3 and 5 every card is proof. Keep the total, or drop it?
+2. Item 12: the profile card (rank, codename, progress, LinkedIn sign-in) moved below the case list; Leaderboard, Profile and Settings are a row under the intro. Sign-in and rank are less visible.
+3. Item 13: the city map sits below the case folders, open on desktop and closed on phones.
+4. Item 2: try normal desktop Chrome with and without Gemini Nano. If the availability check takes over 2 s, that screen uses written answers and the next one picks up the late answer. Home does not refresh its status line by itself. The witness eval (`evals/`) now waits up to about 30 s for a real answer before saying "not available"; it was not run against a real model.
+
+### Wording to check
+5. Item 2: "Chrome has not yet said whether its built-in AI is ready…".
+6. Item 10: "1. Who is accountable", "2. Which rule was broken", "Choose a name…", "Choose a rule…", "To accuse: …".
+7. Item 19: the new league error. Left as before: the account page says sign-in "is being switched on" when the server cannot be reached, and errors show browser text such as "Failed to fetch".
+
+### Taste
+8. Item 6: board grain and lamp glow are deliberately faint so text stays at 4.5:1 or better.
+9. Item 18: after keyboard navigation the focused page heading is underlined; on "Sign in with LinkedIn" it can look like a link.
+
+### Before publishing
+10. Bump the service-worker cache name in `public/sw.js` with the release version.
+11. Play one case on a real phone, in desktop Chrome, and once with a screen reader. None of these was done. Signed-in account, joined league, filled leaderboard and forced-colours mode were not seen.
+
+### Tidy-up
+12. `src/styles.css`: most passes added an override block at the end, so some older rules are overridden but still there. Merge before more styling work.
+13. With Read aloud on at 1280x800, one case's transcript is 44% of the witness pane (target 45%); at 1101 px one case's accusation bar still wraps.
