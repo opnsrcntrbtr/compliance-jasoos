@@ -10,7 +10,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 3. **Phone header.** Seen: 341 of 700 px at 320 wide. Done: under 175 px, same information reachable, 44 px targets kept.
 - [x] 4. **Desktop header and score meter.** Seen: meter chips wrap to two rows; strike circles have no visible label. Done: one tidy row at 1280; "accusations left" readable.
 - [x] 5. **Witness pane.** Seen at 1280: three tabs wrap to two rows; chips squeeze the transcript. Done: one tab row; transcript at least 45% of pane height; arrow keys still work.
-- [ ] 6. **Evidence board surface.** Desk surface with lamp glow and grain; board reads as one surface. Done: text contrast unchanged.
+- [?] 6. **Evidence board surface.** Desk surface with lamp glow and grain; board reads as one surface. Done: text contrast unchanged.
 - [ ] 7. **Evidence cards.** Paper texture, clearer pinned state with the word "Pinned", consistent card heights, the empty circle mark on cards either given meaning or removed. Done: pinned state clear in greyscale.
 - [ ] 8. **Pins, string and proof tray.** Seen: at 1280 the proof tray and string end are out of view once cards fill the board. Done: tray and pinned count visible without scrolling the board; string drawn to it.
 - [ ] 9. **Empty and progress states.** Board start state says what to do; a "found N of M" line (never which are proof; check no spoiler). Done: copy states no law; M is already shown at debrief only, so mark `[?]`.
@@ -36,3 +36,4 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 
 ## Needs you
 - Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.
+- Item 6: the board grain and lamp glow are deliberately faint, so that text stays at 4.5:1 or better. Say if you want them stronger (cards would be unaffected; any text placed on the bare board would need its own backing).

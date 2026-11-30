@@ -40,3 +40,10 @@
 - Arrow keys, Home and End move between tabs and keep focus (800 and 320). Newest reply is in view after each question. No tab label clipped on any case. With today's cases the chip cap is not reached at 1280x800.
 - Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-05/`.
 - Found, older than this loop: the case page scrolls 52 px at 1280x800 (added to item 10).
+
+## Pass 6: evidence board surface
+- Static grain (inline SVG `feTurbulence` in a CSS data URI), warm lamp glow from the top, darker edges; proof slot given its own backing.
+- Contrast on the lightest bare-board pixel (sampled with cards hidden, 1280x800): paper 9.18:1, saffron 5.45:1, paper-quiet 4.61:1. A stronger first glow gave paper-quiet 4.44:1 and was reduced.
+- No requests outside the preview server apart from the already-blocked API.
+- Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100; run before the final small glow reduction). Screenshots: `shots/pass-06/`.
+- Marked needs you: texture strength is a taste call.
