@@ -1,0 +1,132 @@
+{
+  "caseId": "avatar-guru",
+  "link": {
+    "parts": [
+      {
+        "id": "tie",
+        "label": "The firm’s link with them, such as money or referrals",
+        "span": "directly or indirectly, including through money, client referrals or linked IT systems"
+      },
+      {
+        "id": "unregistered",
+        "label": "The other side advises without registration or permission",
+        "span": "gives securities advice without SEBI registration or permission"
+      },
+      {
+        "id": "claims",
+        "label": "The other side makes return claims that are not permitted",
+        "span": "makes claims of returns or performance that SEBI has not permitted"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "referral-fee",
+        "answer": "tie",
+        "why": "A payment for each funded account is a money link between the firm and the channel’s company."
+      },
+      {
+        "factId": "no-diligence",
+        "answer": "none",
+        "why": "It shows how the partnership got through: nobody checked. It is not one of these parts of the rule."
+      },
+      {
+        "factId": "not-registered",
+        "answer": "unregistered",
+        "why": "It records that neither the company nor the person behind the avatar is registered."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "check",
+      "text": "Check a partner’s registration and return claims before signing or paying",
+      "fixes": true,
+      "why": "The checklist asked only for tax and bank details. This stops the partnership before it starts."
+    },
+    {
+      "id": "label",
+      "text": "Ask the channel to add “not investment advice” to every video",
+      "fixes": false,
+      "why": "A label changes neither who is being paid nor the claims being made."
+    },
+    {
+      "id": "flat",
+      "text": "Pay the channel a flat monthly fee instead of a fee for each account",
+      "fixes": false,
+      "why": "The firm would still be paying the same channel. Association through money is one of the rule’s examples."
+    },
+    {
+      "id": "stop",
+      "text": "Take no referrals from, and pay nothing to, anyone unregistered or making unpermitted return claims",
+      "fixes": true,
+      "why": "This ends both the payment and the referrals, which are the links the file shows."
+    }
+  ],
+  "recall": [
+    {
+      "id": "avatar-guru-r1",
+      "q": "Under the rule in that case, what can count as associating with such a person?",
+      "options": [
+        {
+          "text": "Only a written partnership agreement",
+          "right": false,
+          "why": "The rule covers direct and indirect association, and gives money, referrals and linked systems as examples."
+        },
+        {
+          "text": "Only paying them directly",
+          "right": false,
+          "why": "Indirect association counts too, and so do referrals and linked IT systems."
+        },
+        {
+          "text": "Money, client referrals or linked IT systems, directly or indirectly",
+          "right": true,
+          "why": "These are the examples in the rule."
+        }
+      ]
+    },
+    {
+      "id": "avatar-guru-r2",
+      "q": "The channel’s presenter was an AI avatar. What did that change about the firm’s duty?",
+      "options": [
+        {
+          "text": "The duty fell on whoever made the avatar",
+          "right": false,
+          "why": "The rule is addressed to people regulated by SEBI and their agents, so the firm’s duty stays."
+        },
+        {
+          "text": "Nothing: the firm still must not associate with whoever is behind the advice or the claims",
+          "right": true,
+          "why": "An avatar does not change who the firm is paying or taking customers from."
+        },
+        {
+          "text": "It removed the duty, because software cannot be registered",
+          "right": false,
+          "why": "The people and company behind the channel give the advice and make the claims."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "avatar-guru-s1",
+    "story": "Pavanjheel Capital, a fictional broker regulated by SEBI, agrees that a group giving stock advice without SEBI registration or permission will send it new customers through a sign-up system linked to Pavanjheel’s own. No money changes hands. This is a private arrangement, not a digital platform that SEBI has specified.",
+    "q": "The group is not paid. Does that put the arrangement outside the rule?",
+    "same": "In both, a regulated firm took customers from someone it must not associate with. The link does not have to be a payment.",
+    "options": [
+      {
+        "text": "Yes, because without a fee there is no association",
+        "right": false,
+        "why": "The rule names client referrals and linked IT systems, not only money."
+      },
+      {
+        "text": "Yes, because the group is not the firm’s agent",
+        "right": false,
+        "why": "The rule is about the regulated firm associating with the group. The group need not be its agent."
+      },
+      {
+        "text": "No: direct or indirect association counts, including referrals and linked IT systems",
+        "right": true,
+        "why": "The arrangement uses both referrals and a linked system."
+      }
+    ]
+  }
+}

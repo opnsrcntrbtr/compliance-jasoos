@@ -7,6 +7,9 @@
 ## Needs you
 (Collected here and in each pass.)
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
+- **Case 1 has no linking step.** Only the chat transcript points to one part of the AI-responsibility rule. The vendor contract fits both "what the tool puts out" and "bought tools count"; the filter and review cards show how it happened, but could also be read as "compliance with the law". Agree, or do you see a fair second card?
+- **Case 2 judgement calls:** the "not registered" card is keyed to "advises without registration or permission" although the card shows only the lack of registration (the advice is shown by other cards); the onboarding-checklist card is keyed to "None of these", though one could argue it concerns the firm's "association"; the video caption was left out because it shows advice, a claim and a referral at once. Fix "take no referrals from, and pay nothing to, anyone unregistered or making unpermitted return claims" again shortens "without registration or permission" and does not mention the digital-platform exception. Both fixes that work are close to each other.
+- New-situation firm names **Dhundhvan Broking** and **Pavanjheel Capital**: one web search each found no company of that name (a result suggested Pavanjheel may also be a place name in Assam; not verified). The SEBI and RBI registers were not queried directly: check before approving.
 - **Plain lines (drafted, unapproved). Each drops detail. Check each against the official text. What each leaves out:**
   - AI responsibility: "machine-learning"; "whatever the scale of use".
   - Unregistered association: the examples (money, client referrals, linked IT systems); "securities advice"; "advisers ... without registration **or permission**" is compressed to "unregistered advisers", which drops the "or permission" limb.
@@ -114,3 +117,10 @@
 - Both check scripts now work on a drafts build that has lines but no practice material for a case; with the sample build they still cover practice and review screens.
 - `validate:learning` passes (0 approved); 333/333; build clean. The new lines are in the drafts build and absent from `dist/`. Paper contrast: 372 elements (real drafts), 448 (sample), 236 (production), none below 4.5:1. Lighthouse unchanged. Protected diff empty; `rules.json` untouched; approvals `{}`.
 - Not checked: the lines against the official source pages; they were checked only against the rule book's own summaries.
+
+## Pass 15: practice for cases 1 and 2 drafted (Task 14)
+- Case 1: fixes, two recall questions, one new situation; no linking (see "Needs you"). Case 2: linking (three cards, three parts), fixes, recall, new situation. Written from each case's facts and its rule's summary.
+- Added `tests/learning-content.test.ts`: every pack passes the checks; the right answer is not kept in one position; the two working fixes are not always in the same places.
+- Reading back changed two things in case 2: an explanation overstated "association through money", and the new situation did not say the group advises without registration or permission, nor rule out the digital-platform exception.
+- 337/337; validate and build clean; draft words absent from `dist/`. Review sheets regenerated in `docs/learning-review/`. Headless play of both cases on the real drafts at 320: right first step, each screen answer matches the pack, all three review steps, no sideways scroll or page errors. Paper contrast on real drafts: 426 elements, none below 4.5:1 (linking screens are covered by the sample run). Lighthouse unchanged. Protected diff empty; approvals `{}`.
+- Not checked: whether any answer is right in law or teaches well. That is the owner's review.

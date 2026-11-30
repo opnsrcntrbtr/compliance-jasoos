@@ -1,0 +1,97 @@
+{
+  "caseId": "guaranteed-return-bot",
+  "link": null,
+  "fixes": [
+    {
+      "id": "banner",
+      "text": "Add a note under the chat window saying AI answers may be wrong",
+      "fixes": false,
+      "why": "The false answer still reaches the investor. The note changes nothing about what the tool says or who checks it."
+    },
+    {
+      "id": "filter",
+      "text": "Keep the filter on return claims switched on for every answer a customer sees",
+      "fixes": true,
+      "why": "The file shows the filter was offered and then turned off. This puts a check on the claim before the investor reads it."
+    },
+    {
+      "id": "contract",
+      "text": "Get the vendor to accept responsibility for the answers in a new contract clause",
+      "fixes": false,
+      "why": "A clause between the two firms leaves the answers and the checks as they were. The rule makes the regulated firm solely responsible for the tool’s output."
+    },
+    {
+      "id": "review",
+      "text": "Have compliance approve sample answers before launch, and keep the logs",
+      "fixes": true,
+      "why": "Compliance never saw sample answers before launch. This puts that check back, with a record of what was said."
+    }
+  ],
+  "recall": [
+    {
+      "id": "guaranteed-return-bot-r1",
+      "q": "A regulated firm buys an AI model and shows its answers to investors. Under the rule in that case, who is responsible for those answers?",
+      "options": [
+        {
+          "text": "The vendor, because it built the model",
+          "right": false,
+          "why": "The rule covers tools bought from a third party and still puts responsibility on the regulated firm."
+        },
+        {
+          "text": "The regulated firm that uses the tool",
+          "right": true,
+          "why": "The rule makes the regulated firm solely responsible for the output of the tools it uses, built or bought."
+        },
+        {
+          "text": "Only the team inside the firm that launched the tool",
+          "right": false,
+          "why": "The rule places responsibility on the regulated person or firm, not on one team inside it."
+        }
+      ]
+    },
+    {
+      "id": "guaranteed-return-bot-r2",
+      "q": "Besides what the tool puts out, what else does that rule make the firm solely responsible for?",
+      "options": [
+        {
+          "text": "Only the data the vendor marks as sensitive",
+          "right": false,
+          "why": "The rule speaks of investor data. It does not leave the vendor to decide what counts."
+        },
+        {
+          "text": "Only problems that affect many investors",
+          "right": false,
+          "why": "The rule applies whatever the scale of use."
+        },
+        {
+          "text": "The privacy and security of investor data, and compliance with the law",
+          "right": true,
+          "why": "These sit beside the tool’s output in the rule."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "guaranteed-return-bot-s1",
+    "story": "Dhundhvan Broking, a fictional stockbroker regulated by SEBI, adds a tool bought from an outside company that writes short research notes for its customers. One note states something about a listed company that is untrue. Dhundhvan says the outside company wrote the tool, so the mistake is theirs.",
+    "q": "What does the case you finished suggest about who answers for that note?",
+    "same": "In both, a regulated firm put a bought tool’s output in front of its customers. Buying the tool did not move the responsibility.",
+    "options": [
+      {
+        "text": "Dhundhvan, because it is the regulated firm using the tool",
+        "right": true,
+        "why": "The rule makes the regulated firm solely responsible for the output of tools it uses, even bought ones."
+      },
+      {
+        "text": "The outside company, because the words came from its tool",
+        "right": false,
+        "why": "The source of the tool does not move the firm’s responsibility under this rule."
+      },
+      {
+        "text": "Nobody, if a customer could have checked the note",
+        "right": false,
+        "why": "The rule places responsibility on the firm. It does not pass it to the customer."
+      }
+    ]
+  }
+}
