@@ -1,3 +1,4 @@
+import { GUIDE_NAME } from '../learning/guide';
 import { exportProgress, loadPrefs, loadProfile, rerollCodename, resetProgress, savePrefs, voiceRate } from '../store';
 import { nanoAvailability } from '../ai/nano';
 import { h, link, announce } from './dom';
@@ -127,6 +128,7 @@ export async function renderSettings(root: HTMLElement, onExit: () => void): Pro
       h('h2', {}, 'Play'),
       toggle('Post best scores automatically', 'Each new personal best goes to the leaderboard under your codename. Off: scores stay on this device until you post them.', prefs.autoPost, (v) => savePrefs({ autoPost: v })),
       toggle('Witnesses voiced by Gemini Nano', avail === 'available' ? 'On-device model is ready.' : 'Needs desktop Chrome 148+ with the model downloaded; written answers are used otherwise.', prefs.useNano, (v) => savePrefs({ useNano: v })),
+      toggle('Guide', `${GUIDE_NAME} gives tips at a few moments and when you tap.`, prefs.guide, (v) => savePrefs({ guide: v })),
       toggle('Animations', 'Stamps, typewriter evidence and string. Also off when your device asks for reduced motion.', prefs.motion, (v) => { savePrefs({ motion: v }); document.body.classList.toggle('no-motion', !v); }),
       h('div', { class: 'setting' }, h('span', {}, h('strong', {}, 'First-case tour'), h('span', { class: 'muted small' }, 'A 60-second walkthrough of asking, pinning and accusing.')), replay),
     ),

@@ -87,6 +87,22 @@ export function badgeSeal(earned: boolean): SVGSVGElement {
       : [s('circle', { cx: 20, cy: 20, r: 17, class: 'seal-ring' }), s('path', { d: star, class: 'seal-mark' })]));
 }
 
+/** The guide: a small monsoon bird holding a magnifying glass. Original flat art; decorative. */
+export function mascot(pose: 'idle' | 'talk' = 'idle', size = 40): SVGSVGElement {
+  return s('svg', { viewBox: '0 0 48 48', width: size, height: size, class: `mascot ${pose}`, 'aria-hidden': 'true', focusable: 'false' },
+    s('path', { d: 'M9 33 L2 38 L11 39 Z', class: 'm-wing' }), // tail
+    s('ellipse', { cx: 22, cy: 29, rx: 15, ry: 14, class: 'm-body' }),
+    s('ellipse', { cx: 25, cy: 34, rx: 9, ry: 8, class: 'm-belly' }),
+    s('path', { d: 'M20 16 Q19 7 27 5 Q25 10 28 16 Z', class: 'm-body' }), // crest, bent by the rain
+    s('path', { d: 'M10 27 Q15 24 20 30 Q15 37 9 33 Z', class: 'm-wing' }),
+    s('circle', { cx: 28, cy: 23, r: 4.2, class: 'm-eye' }),
+    s('circle', { cx: 29, cy: 23.4, r: 2, class: 'm-pupil' }),
+    s('path', { d: pose === 'talk' ? 'M34 24 L42 22 L35 27 Z M35 28 L41 31 L33 30 Z' : 'M34 24 L43 27 L33 30 Z', class: 'm-beak' }),
+    s('circle', { cx: 36, cy: 38, r: 6, class: 'm-glass' }),
+    s('path', { d: 'M40.5 42.5 L46 47', class: 'm-handle' }),
+    s('path', { d: 'M17 43 L17 47 M25 43 L25 47', class: 'm-leg' }));
+}
+
 // ---------- the city map ----------
 // Coined districts of a fictional harbour city, named like old bazaars and bunders
 // (kagaz: paper, laltain: lantern, namak: salt, taamba: copper, siyahi: ink, lehar: wave, peetal: brass, kinara: shore). Positions are in a 800 x 440 viewBox.

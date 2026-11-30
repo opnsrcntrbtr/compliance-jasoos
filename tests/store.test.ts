@@ -53,3 +53,24 @@ describe('hints', () => {
     expect(h2).toContain('CERT-In');
   });
 });
+
+const { loadPrefs, savePrefs } = await import('../src/store');
+
+describe('guide settings', () => {
+  test('the guide is on by default and has seen nothing', () => {
+    expect(loadPrefs().guide).toBe(true);
+    expect(loadPrefs().guideSeen).toEqual([]);
+  });
+  test('only a saved false mutes the guide', () => {
+    mem.set('cd-prefs-v1', JSON.stringify({ guide: 'no' }));
+    expect(loadPrefs().guide).toBe(true);
+    savePrefs({ guide: false });
+    expect(loadPrefs().guide).toBe(false);
+  });
+  test('a damaged seen list loads as empty and keeps only text', () => {
+    mem.set('cd-prefs-v1', JSON.stringify({ guideSeen: 'welcome' }));
+    expect(loadPrefs().guideSeen).toEqual([]);
+    mem.set('cd-prefs-v1', JSON.stringify({ guideSeen: ['wrong', 4] }));
+    expect(loadPrefs().guideSeen).toEqual(['wrong']);
+  });
+});

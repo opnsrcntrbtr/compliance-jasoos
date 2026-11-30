@@ -89,7 +89,7 @@ expect(lineProblems('One. Two. Three.', CASES, RULES)).not.toEqual([]);
 
 **Files:** Modify `src/ui/art.ts`, `src/store.ts` (prefs), `src/ui/settings.ts`, `src/styles.css`; create `src/ui/guide.ts`; modify `tests/store.test.ts`.
 **Consumes:** Task 1.
-- [ ] **Step 0: name check, before drawing.** Web-search `Rimjha` as a person's name and as a brand, and search the SEBI and RBI registers (CLAUDE.md rule 5; *Rimjhim* is the root, so check whether it reads as a common given name). Log what was found and put the result under "Needs you". If it fails, coin another name the same way and log it. `GUIDE_NAME` is the only place the name is written; all copy builds from it.
+- [x] **Step 0: name check, before drawing.** Web-search `Rimjha` as a person's name and as a brand, and search the SEBI and RBI registers (CLAUDE.md rule 5; *Rimjhim* is the root, so check whether it reads as a common given name). Log what was found and put the result under "Needs you". If it fails, coin another name the same way and log it. `GUIDE_NAME` is the only place the name is written; all copy builds from it.
 **Produces:**
 ```ts
 export function mascot(pose?: 'idle' | 'talk', size?: number): SVGSVGElement; // art.ts, uses s(); aria-hidden
@@ -98,11 +98,11 @@ export interface GuideHandle { say(line: string, actions?: GuideAction[], opts?:
 export function mountGuide(host: HTMLElement, screen: GuideScreen, menu: () => GuideAction[]): GuideHandle | null; // null when muted
 // Prefs gains: guide: boolean (default true); guideSeen: string[] (default [])
 ```
-- [ ] **Step 1: failing test** in `tests/store.test.ts`: default prefs have `guide === true` and `guideSeen` equal to `[]`; a saved non-array `guideSeen` loads as `[]`; saved `guide: 'yes'` loads as `true` only when exactly `false` was not saved (`guide` is false only when saved as `false`).
-- [ ] **Step 2:** run → fails. **Step 3:** implement prefs.
-- [ ] **Step 4:** draw Rimjha: original flat 2D bird with a magnifying glass, DESIGN.md colours, readable at 44 px. Bubble: `role="status"`, not a dialog, "Mute guide" and "Close" buttons, Escape closes, tap target at least 44 px, fixed bottom-right of its screen, above the phone tab bar, never over `.ask`, `.accuse-bar` controls or `.pane-tabs`. Focus moves only when `opts.focus`.
-- [ ] **Step 5:** Settings: switch "Guide" with note `${GUIDE_NAME} gives tips at a few moments and when you tap.`
-- [ ] **Step 6:** `npm test`, `npm run build`, screenshots; commit `guide: Rimjha drawing, speech bubble and setting`.
+- [x] **Step 1: failing test** in `tests/store.test.ts`: default prefs have `guide === true` and `guideSeen` equal to `[]`; a saved non-array `guideSeen` loads as `[]`; saved `guide: 'yes'` loads as `true` only when exactly `false` was not saved (`guide` is false only when saved as `false`).
+- [x] **Step 2:** run → fails. **Step 3:** implement prefs.
+- [x] **Step 4:** draw Rimjha: original flat 2D bird with a magnifying glass, DESIGN.md colours, readable at 44 px. Bubble: `role="status"`, not a dialog, "Mute guide" and "Close" buttons, Escape closes, tap target at least 44 px, fixed bottom-right of its screen, above the phone tab bar, never over `.ask`, `.accuse-bar` controls or `.pane-tabs`. Focus moves only when `opts.focus`.
+- [x] **Step 5:** Settings: switch "Guide" with note `${GUIDE_NAME} gives tips at a few moments and when you tap.`
+- [x] **Step 6:** `npm test`, `npm run build`, screenshots; commit `guide: Rimjha drawing, speech bubble and setting`.
 
 ### Task 3: Guide on the case screen, replacing the tour
 

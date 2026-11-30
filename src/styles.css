@@ -695,3 +695,23 @@ a.btn { text-decoration: none; display: inline-block; }
 
 /* Saffron text that sits on grained paper. */
 .case-card .case-no, .case-card .stamp-mini:not(.ok):not(.shut), .debrief .rule-card .kicker { color: var(--saffron-paper); }
+
+/* The guide: a bird button docked in the layout and a speech bubble that pushes content instead of covering it. */
+.mascot { flex: none; }
+.m-body { fill: var(--rain); } .m-wing { fill: #56708a; } .m-belly { fill: var(--manila); }
+.m-eye { fill: #fff; } .m-pupil { fill: var(--desk); } .m-beak { fill: var(--saffron-bright); }
+.m-glass { fill: rgba(233,228,218,.18); stroke: var(--paper); stroke-width: 2; }
+.m-handle { stroke: var(--saffron-bright); stroke-width: 3; stroke-linecap: round; fill: none; }
+.m-leg { stroke: var(--saffron-bright); stroke-width: 2; stroke-linecap: round; }
+.guide-open { position: relative; flex: none; width: 46px; height: 46px; padding: 3px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--desk); cursor: pointer; }
+.guide-open:hover { border-color: var(--saffron-bright); }
+.guide-open.has-tip::after { content: ''; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--teal-bright); border: 2px solid var(--desk); }
+.guide-bubble { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-2) var(--s-4); background: var(--grain-ink), var(--manila); color: var(--ink); border-bottom: 3px solid var(--saffron-bright); }
+.guide-body { min-width: 0; flex: 1; }
+.guide-body p { margin: 2px 0 6px; max-width: 70ch; }
+.guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.guide-actions .btn.ghost { color: var(--ink); border-color: var(--ink-quiet); }
+.guide-actions .btn { min-height: 32px; }
+.guide-quiet { background: none; border: 0; min-height: 32px; padding: 0 var(--s-2); color: var(--ink-quiet); text-decoration: underline; cursor: pointer; font-size: var(--t-s); }
+.guide-bubble :focus-visible { outline-color: var(--saffron-paper); }
+@media (prefers-reduced-motion: no-preference) { body:not(.no-motion) .guide-bubble { animation: count var(--dur-enter) ease-out both; } }

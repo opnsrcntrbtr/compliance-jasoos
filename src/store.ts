@@ -111,12 +111,13 @@ export function rerollCodename(): Profile {
   return next;
 }
 
-export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; tutorialDone: boolean; seenBadges: string[]; readAloud: boolean; googleVoices: boolean; autoRead: boolean; rate: number; voiceName: string }
-const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [], readAloud: false, googleVoices: false, autoRead: false, rate: 1, voiceName: '' };
+export interface Prefs { useNano: boolean; motion: boolean; autoPost: boolean; tutorialDone: boolean; seenBadges: string[]; readAloud: boolean; googleVoices: boolean; autoRead: boolean; rate: number; voiceName: string; guide: boolean; guideSeen: string[] }
+const BASE: Prefs = { useNano: true, motion: true, autoPost: true, tutorialDone: false, seenBadges: [], readAloud: false, googleVoices: false, autoRead: false, rate: 1, voiceName: '', guide: true, guideSeen: [] };
 export const loadPrefs = (): Prefs => {
   const p = { ...BASE, ...read<Partial<Prefs>>(PREFS, {}) };
   // Speech settings are on only when saved as exactly true.
-  return { ...p, readAloud: p.readAloud === true, googleVoices: p.googleVoices === true, autoRead: p.autoRead === true, voiceName: typeof p.voiceName === 'string' ? p.voiceName : '' };
+  return { ...p, readAloud: p.readAloud === true, googleVoices: p.googleVoices === true, autoRead: p.autoRead === true, voiceName: typeof p.voiceName === 'string' ? p.voiceName : '',
+    guide: p.guide !== false, guideSeen: Array.isArray(p.guideSeen) ? p.guideSeen.filter((x): x is string => typeof x === 'string') : [] };
 };
 export const voiceRate = (): number => { const r = loadPrefs().rate; return (RATES as readonly number[]).includes(r) ? r : 1; };
 export const savePrefs = (p: Partial<Prefs>): void => write(PREFS, { ...loadPrefs(), ...p });
