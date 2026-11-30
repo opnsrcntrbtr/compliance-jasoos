@@ -97,3 +97,8 @@
 - Tests first: `tests/coach-place.test.ts`; two off-screen cases were added after the browser showed the card off screen at 800 wide, and failed before that fix. 210/210, build passes.
 - All five steps in headless Chrome: 0% of the panel covered at 1280, 1101 and 1440; at 800 only step 1 (15%); at 320 step 2 (37%, the panel fills the screen), steps 1 and 3 centred because their panel is on another tab. Ring 0 px off wherever shown; card never off screen.
 - Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-14/`.
+
+## Pass 15: results screen hierarchy
+- Order unchanged. Verdict block with a larger stamp and lamp glow; the three proof columns are panels with coloured top edges (each also headed in words); the take-away stands alone and centred; the rule card matches the case-screen paper; the score starts its own section.
+- Checked at 320 with motion on, on the unsolved path: heading takes focus, the file stays hidden until Compare or Skip, focus then moves to "Your proof and the file"; no sideways scroll. Solved path covered by the screenshot script.
+- Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-15/`.

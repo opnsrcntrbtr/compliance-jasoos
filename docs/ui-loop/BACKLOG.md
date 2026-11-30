@@ -23,7 +23,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [x] 14. **Tour card placement.** Seen: at 1280 the step 1 card covers the panel it highlights. Done: card never overlaps the ring when there is room beside it; failing test first for the placement function.
 
 ## Debrief and share
-- [ ] 15. **Debrief hierarchy.** Verdict, lesson, rule and score read in a clear order with section rhythm; the stamp gets its moment. Done: staged flow and focus unchanged.
+- [x] 15. **Debrief hierarchy.** Verdict, lesson, rule and score read in a clear order with section rhythm; the stamp gets its moment. Done: staged flow and focus unchanged.
 - [ ] 16. **Score tally and badges.** Receipt-style tally, badge seals drawn in SVG (replace the star glyph). Done: no new points or badges.
 - [ ] 17. **Share panel.** Calmer layout, slide previews with a placeholder while lazy-loading, post text boxes sized to content. Done: share output unchanged.
 
