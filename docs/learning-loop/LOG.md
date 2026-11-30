@@ -91,3 +91,9 @@
 - Test first for `reviewQuestion`; 333/333 plus both timezone runs; shell test unchanged and passing; build and typecheck clean.
 - Drafts preview: home card and order, two-question flow by keyboard, nothing saved before answering, next-due date, new-situation layout; fixes, linking and leave-mid-load checks re-run and pass (the fixes script needed updating because linking now comes first). Production: no card, review page says nothing is due. Review page accessibility 100 (empty state only). Screenshots `shots/pass-12*`. Protected diff empty; approvals `{}`.
 - Not checked: the three-question limit in a browser (sample material covers only two cases); screen reader.
+
+## Pass 13: paper contrast check (Task 12)
+- `scripts/ui-paper-contrast.mjs`: every text element on paper surfaces, on the production preview or (`--drafts`) the drafts preview, including welcome, tour, practice, review and plain lines. Exits 1 below 4.5:1 or if nothing is measured. `--probe` repaints one label to show it can fail.
+- First version passed its own probe, which was wrong: it ignored the grain painted over a solid colour. Fixed; the probe now reports 4.41:1, the same figure measured by hand during v0.10.
+- It found a real fault in the drafts view: the "Draft, not approved" tag on paper inside a practice panel was 1.44:1. Fixed. Now 236 elements (production) and 448 (drafts), none below 4.5:1, lowest 5.37.
+- All screenshot states on both builds at 320, 768 and 1280: no sideways scroll, no page errors. 333/333; Lighthouse 96 / a11y 100, LCP 2.73 s; desktop 100. Protected diff empty; approvals `{}`.

@@ -236,7 +236,7 @@ Home must load `virtual:learning` with a dynamic `import()` **after** it has ren
 ### Task 12: Paper contrast check and full-state pass
 
 **Files:** Create `scripts/ui-paper-contrast.mjs` (from the UI loop log's method: every text element on paper surfaces against `rgb(230,218,192)` or its own background; exit 1 below 4.5; `--base` selects 4318 or 4319).
-- [ ] Run it on both previews; run every harness shot on both; fix what it finds. Commit `learning: paper contrast check`.
+- [x] Run it on both previews; run every harness shot on both; fix what it finds. Commit `learning: paper contrast check`.
 
 ### Tasks 13–16: Draft the material
 **Files:** `learning/rules-in-short.json`, `learning/cases/<case-id>.json`, one per case.

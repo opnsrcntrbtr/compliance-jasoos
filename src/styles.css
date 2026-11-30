@@ -744,7 +744,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .choice-why { margin: var(--s-2) 0 0; font-size: var(--t-s); }
 .practice-summary { font-weight: 600; }
 .practice .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
-.practice .draft-tag { color: #f2a497; }
+.practice > .draft-tag { color: #f2a497; } /* only the tag on the dark panel; tags on paper keep the dark red */
 .verdict-guide { position: absolute; top: var(--s-2); right: 0; }
 @media (max-width: 480px) { .verdict-guide { position: static; display: flex; justify-content: center; margin-top: var(--s-2); } }
 
