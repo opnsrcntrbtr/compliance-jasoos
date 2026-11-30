@@ -49,3 +49,7 @@ export function focusHeading(root: ParentNode): void {
 /** Label on the evidence board's proof tray. */
 export const proofTrayText = (pinned: number): string =>
   pinned ? `Proof: ${pinned} card${pinned === 1 ? '' : 's'} pinned` : 'Proof: pin the cards that show the breach';
+
+/** Progress line above the evidence cards. Counts all evidence; never says which cards are proof. */
+export const boardStatusText = (found: number, total: number): string =>
+  found < total ? `Evidence found: ${found} of ${total}. Question the witnesses to turn up more.` : `All ${total} pieces of evidence found. Pin the ones that show the breach.`;

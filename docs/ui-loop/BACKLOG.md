@@ -13,7 +13,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [?] 6. **Evidence board surface.** Desk surface with lamp glow and grain; board reads as one surface. Done: text contrast unchanged.
 - [x] 7. **Evidence cards.** Paper texture, clearer pinned state with the word "Pinned", consistent card heights, the empty circle mark on cards either given meaning or removed. Done: pinned state clear in greyscale.
 - [x] 8. **Pins, string and proof tray.** Seen: at 1280 the proof tray and string end are out of view once cards fill the board. Done: tray and pinned count visible without scrolling the board; string drawn to it.
-- [ ] 9. **Empty and progress states.** Board start state says what to do; a "found N of M" line (never which are proof; check no spoiler). Done: copy states no law; M is already shown at debrief only, so mark `[?]`.
+- [?] 9. **Empty and progress states.** Board start state says what to do; a "found N of M" line (never which are proof; check no spoiler). Done: copy states no law; M is already shown at debrief only, so mark `[?]`.
 - [ ] 10. **Accusation bar and verdict moment.** Group the three choices as a charge sheet; clearer disabled Accuse (say what is missing); wrong-accusation feedback stands out. Also fix: at 1280x800 the whole case page scrolls by 52 px, because the panes assume a 150 px header plus accusation bar (seen in pass 5). Done: keyboard flow unchanged; no page scroll at 1280x800.
 - [ ] 11. **Case file and rule book rail.** Folder treatment, readable measure, rule entries as index cards. Done: rule text unchanged byte for byte.
 
@@ -37,3 +37,4 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 ## Needs you
 - Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.
 - Item 6: the board grain and lamp glow are deliberately faint, so that text stays at 4.5:1 or better. Say if you want them stronger (cards would be unaffected; any text placed on the bare board would need its own backing).
+- Item 9: the board now shows "Evidence found: N of M". It never says which cards are proof, but it does tell a player when there is nothing left to find, which they could not know before (the total was shown only on the results screen). In cases 3 and 5 every card is proof. Keep it, or drop the total? Also check the wording.

@@ -11,7 +11,7 @@ import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
 import { loadPrefs, recordFirstTry, saveResult } from '../store';
-import { h, link, announce, tabIndexForKey, proofTrayText } from './dom';
+import { h, link, announce, tabIndexForKey, proofTrayText, boardStatusText } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
 
@@ -98,7 +98,8 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   strings.setAttribute('class', 'strings');
   strings.setAttribute('aria-hidden', 'true');
   const slot = h('div', { class: 'proof-slot' }, proofTrayText(0));
-  const boardInner = h('div', { class: 'board-inner' }, cards, slot);
+  const boardStatus = h('p', { class: 'board-status' });
+  const boardInner = h('div', { class: 'board-inner' }, boardStatus, cards, slot);
   const board = h('section', { class: 'board', 'aria-label': 'Evidence board' }, strings, boardInner);
 
   const drawCards = (fresh: string[] = []) => {
@@ -113,6 +114,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       );
     }));
     slot.textContent = proofTrayText(pinned.size);
+    boardStatus.textContent = boardStatusText(state.found.length, c.facts.length);
     requestAnimationFrame(drawStrings);
   };
   const drawStrings = () => {

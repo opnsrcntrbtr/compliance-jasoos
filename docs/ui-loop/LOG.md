@@ -59,3 +59,9 @@
 - Test first: `tests/proof-tray.test.ts`. 196/196, build passes.
 - Headless Chrome at 1280, 800 and 320, four cards pinned, before and after scrolling: tray in view, string ends 0 px from tray and pins; no page errors.
 - Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-08/` (motion on). Not checked: how smooth redraw feels on a real phone.
+
+## Pass 9: board status line
+- Line above the cards: how many pieces of evidence are found and what to do next. The board is never empty (every case starts with two exhibits), so no separate empty state was needed.
+- Test first: `tests/board-status.test.ts`. 198/198, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-09/`.
+- The line is not a live region; the existing "New evidence found" announcement covers changes.
+- Marked needs you: showing the total is a game-design choice.
