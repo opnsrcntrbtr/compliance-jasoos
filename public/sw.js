@@ -2,7 +2,7 @@
 //  - pages (navigations, index.html) are network-first, so a new release is picked up at once;
 //  - hashed assets and fonts are cache-first (their names change on every release);
 //  - the install step bypasses the HTTP cache so a stale index.html is never stored.
-const CACHE = 'cd-v0.10.0';
+const CACHE = 'cd-v0.11.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/source-serif-4.woff2', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2'];
 
 self.addEventListener('install', (e) => {
