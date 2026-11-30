@@ -1,6 +1,7 @@
 // Screenshot harness for UI work. Drives every screen of a running preview build with system Chrome.
 //   npm run build && npx vite preview --port 4318 --strictPort   (in another shell)
 //   node scripts/ui-shots.mjs <outDir> [--only=home,case] [--widths=320,768,1280] [--motion=on]
+// --sample says the drafts preview was built from the sample material, so review screens exist.
 // --drafts shoots the drafts preview (LEARNING_DRAFTS=1 npm run build:review; npx vite preview --outDir dist-review --port 4319 --strictPort).
 // Ports are fixed: 4318 serves only the production build, 4319 only the drafts build.
 // Every request that is not to the preview server is blocked, so a scripted solve can never
@@ -99,7 +100,7 @@ for (const width of widths) {
   await page.locator('.accuse-bar select').nth(1).selectOption(CASE.solution.rule);
   await page.locator('.accuse').click();
   await page.locator('.debrief').waitFor(); await shot(page, 'debrief-reflect');
-  if (drafts && await page.locator('.practice-stage .practice').count()) {
+  if (drafts && await page.locator('.practice-stage .practice').first().waitFor({ timeout: 4000 }).then(() => true, () => false)) {
     await finishStep(page, shot);
   }
   await page.getByRole('button', { name: 'Skip to the file' }).click();
@@ -109,7 +110,7 @@ for (const width of widths) {
   await ctx.close();
 
   // Reviews (drafts build only): a case finished long ago, so its first review is due.
-  if (drafts) {
+  if (drafts && readdirSync('learning/cases').includes(`${CASE.id}.json`) || args.includes('--sample')) {
     const { ctx, page } = await open({ tutorialDone: true });
     await ctx.addInitScript((id) => { if (!localStorage.getItem('cd-learning-v1')) localStorage.setItem('cd-learning-v1', JSON.stringify({ v: 1, cases: { [id]: { finishedAt: '2026-01-05T10:00:00.000Z', steps: [{ at: '2026-01-07T10:00:00.000Z', questionId: 'seed', choice: 0 }] } } })); }, CASE.id);
     await visit(page, ''); await page.locator('.review-card').waitFor(); await shot(page, 'home-review-due');

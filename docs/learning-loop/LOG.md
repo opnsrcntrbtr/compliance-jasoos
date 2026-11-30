@@ -7,6 +7,16 @@
 ## Needs you
 (Collected here and in each pass.)
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
+- **Plain lines (drafted, unapproved). Each drops detail. Check each against the official text. What each leaves out:**
+  - AI responsibility: "machine-learning"; "whatever the scale of use".
+  - Unregistered association: the examples (money, client referrals, linked IT systems); "securities advice"; "advisers ... without registration **or permission**" is compressed to "unregistered advisers", which drops the "or permission" limb.
+  - CERT-In: lists who is covered only as "Covered organisations" (the rule names service providers, intermediaries, data centres, body corporates); "Annexure I" becomes "listed"; "data breaches"; logs kept "securely" on a "rolling" basis.
+  - DPDP consent: "another lawful basis" is written "other lawful basis"; "data fiduciary" and "training a model" are not named.
+  - RBI lending data: **the one-time camera, microphone and location exception for onboarding or KYC**; the lending service provider's app; the right to withdraw consent and delete data; consent for sharing with third parties. The first omission makes the line read stricter than the rule.
+  - RBI grievance: contact details to be shown prominently; "lending service provider"; "Ombudsman Scheme" becomes "RBI's complaint system"; the NBFC staying responsible.
+  - DPDP breach: the detail is "updated and detailed information"; an extension needs a written request.
+  - Video KYC: AI may be used but the entity stays responsible. **Its citation is under re-check, and case 6 cannot be approved**; this line could only be approved through another case that offers the rule, and none does.
+  - Retail algo: the provider "acts as its agent"; orders are tagged with "the exchange's identifier"; complaints are "related investor complaints".
 - Pass 10, wording: the linking question is the design's exact text, "For each: which part of the rule does this card show?". With one card on screen, "For each:" reads oddly. Suggest "Which part of the rule does this card show?"
 - Pass 7: check the new privacy-page sentence about the practice record and the guide setting. The page says "updated 30 Nov 2026"; set the real date when you publish. It describes records that only start once practice material is approved.
 - Pass 3: a hint taken from the guide shows the case file's hint text in the bubble. Hints name missing evidence (as they did before), so "the guide never gives away answers" holds for its own lines, not for a paid hint. Check this is what you meant.
@@ -97,3 +107,10 @@
 - First version passed its own probe, which was wrong: it ignored the grain painted over a solid colour. Fixed; the probe now reports 4.41:1, the same figure measured by hand during v0.10.
 - It found a real fault in the drafts view: the "Draft, not approved" tag on paper inside a practice panel was 1.44:1. Fixed. Now 236 elements (production) and 448 (drafts), none below 4.5:1, lowest 5.37.
 - All screenshot states on both builds at 320, 768 and 1280: no sideways scroll, no page errors. 333/333; Lighthouse 96 / a11y 100, LCP 2.73 s; desktop 100. Protected diff empty; approvals `{}`.
+
+## Pass 14: plain rule lines drafted (Task 13)
+- Nine lines, 23 to 25 words, in `learning/rules-in-short.json` (the nine rules any case offers). Written only from each rule's current summary and in-force text.
+- The automatic checks passed on the first draft, which still had two faults found by reading back: the unregistered-association exception had lost "digital" (widening it), and the DPDP consent line had lost the notice duty. Both rewritten. What each line still omits is under "Needs you".
+- Both check scripts now work on a drafts build that has lines but no practice material for a case; with the sample build they still cover practice and review screens.
+- `validate:learning` passes (0 approved); 333/333; build clean. The new lines are in the drafts build and absent from `dist/`. Paper contrast: 372 elements (real drafts), 448 (sample), 236 (production), none below 4.5:1. Lighthouse unchanged. Protected diff empty; `rules.json` untouched; approvals `{}`.
+- Not checked: the lines against the official source pages; they were checked only against the rule book's own summaries.

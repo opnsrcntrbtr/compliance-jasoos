@@ -1,1 +1,11 @@
-{}
+{
+  "sebi-ai-responsibility": "Anyone SEBI regulates who uses AI, built or bought, is solely responsible for investor data privacy and security, the AI’s output and following the law.",
+  "sebi-unregistered-association": "SEBI-regulated people and their agents must not associate, even indirectly, with unregistered advisers or anyone claiming unpermitted returns or performance, except through SEBI-specified digital platforms.",
+  "certin-6-hours": "Covered organisations must report listed cyber incidents, like data leaks, to CERT-In within 6 hours of noticing, and keep 180 days’ logs in India.",
+  "dpdp-consent-purpose": "From 13 May 2027, notice states data and purpose; consent covers only data needed. New uses need fresh notice and consent or other lawful basis.",
+  "rbi-dl-consent": "NBFC lending apps may collect only needed data, with prior explicit consent and an audit trail. No access to contacts, files, call logs or telephony.",
+  "rbi-dl-grievance": "NBFC digital lending needs named grievance officers. A borrower rejected, unsatisfied, or unanswered within 30 days can use RBI’s complaint system, as applicable.",
+  "dpdp-breach-72h": "From 13 May 2027, tell affected people and the Data Protection Board of breaches without delay, and give it details within 72 hours unless extended.",
+  "rbi-vcip": "Video KYC needs the firm’s own trained officials, face liveness and spoof checks, varied questions, and a concurrent audit before accounts go live.",
+  "sebi-retail-algo": "From 1 April 2026, the broker is principal for retail API algos: get exchange permission per algo, tag orders, use empanelled providers, handle complaints."
+}

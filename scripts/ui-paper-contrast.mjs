@@ -74,8 +74,11 @@ await scan('pinned');
 await page.locator('.accuse-bar select').nth(0).selectOption(CASE.solution.culprit);
 await page.locator('.accuse-bar select').nth(1).selectOption(CASE.solution.rule);
 await page.locator('.accuse').click(); await page.locator('.debrief').waitFor();
-if (drafts) {
-  await page.locator('.practice input').first().waitFor(); await scan('linking tip');
+// A drafts build may have plain lines before it has any practice material for this case.
+const appears = (selector) => page.locator(selector).first().waitFor({ timeout: 4000 }).then(() => true, () => false);
+const hasPractice = drafts && await appears('.practice input');
+if (hasPractice) {
+  await scan('linking tip');
   while (await page.locator('.practice input[type=radio]').count()) {
     await page.locator('.practice input[type=radio]').first().check(); await page.getByRole('button', { name: 'Check' }).click(); await scan('linking');
     const next = page.getByRole('button', { name: 'Next card' });
@@ -83,7 +86,7 @@ if (drafts) {
   }
 }
 await page.getByRole('button', { name: 'Skip to the file' }).click(); await scan('results');
-if (drafts) {
+if (hasPractice) {
   await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('cd-learning-v1')); for (const c of Object.values(r.cases)) c.finishedAt = '2026-01-05T10:00:00.000Z'; localStorage.setItem('cd-learning-v1', JSON.stringify(r)); });
   await page.goto(BASE); await page.locator('.review-card').waitFor(); await scan('home review');
   await page.goto(`${BASE}#/review`); await page.locator('.review-page input').first().waitFor();
@@ -93,6 +96,7 @@ await browser.close();
 
 results.sort((a, b) => a[0] - b[0]);
 const low = results.filter(([ratio]) => ratio < 4.5);
+if (drafts && !hasPractice) console.log(`No practice material for ${CASE.id} in this build: practice and review screens were not measured.`);
 console.log(`${results.length} text elements on paper (${[...places].join(', ')}); below 4.5:1: ${low.length}; lowest ${results[0]?.[0].toFixed(2)}`);
 if (low.length) { console.log([...new Set(low.map(([r, w]) => `${r.toFixed(2)} ${w}`))].slice(0, 15).join('\n')); process.exit(1); }
 if (!results.length) { console.log('Nothing was measured: the check is broken.'); process.exit(1); }
