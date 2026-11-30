@@ -1,6 +1,6 @@
 # Learning gaps, simpler rules and a guide (v0.11)
 
-Date: 30 Nov 2026. Status: revised, awaiting the owner's approval of this document.
+Date: 30 Nov 2026. Status: approved by the owner on 30 Nov 2026.
 
 ## Intent
 Add four kinds of practice the game lacks (linking evidence to a rule, choosing fixes, recalling earlier cases, using a lesson on new facts), make the rules easier to read, and add a guide who helps a player at the right moments. No claim that players learn more; that has not been tested.
