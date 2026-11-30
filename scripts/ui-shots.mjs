@@ -108,6 +108,16 @@ for (const width of widths) {
   await shot(page, 'debrief-full');
   await ctx.close();
 
+  // Reviews (drafts build only): a case finished long ago, so its first review is due.
+  if (drafts) {
+    const { ctx, page } = await open({ tutorialDone: true });
+    await ctx.addInitScript((id) => { if (!localStorage.getItem('cd-learning-v1')) localStorage.setItem('cd-learning-v1', JSON.stringify({ v: 1, cases: { [id]: { finishedAt: '2026-01-05T10:00:00.000Z', steps: [{ at: '2026-01-07T10:00:00.000Z', questionId: 'seed', choice: 0 }] } } })); }, CASE.id);
+    await visit(page, ''); await page.locator('.review-card').waitFor(); await shot(page, 'home-review-due');
+    await visit(page, '#/review'); await page.locator('.review-page .practice').waitFor();
+    await page.locator('.review-page input[type=radio]').nth(1).check(); await page.getByRole('button', { name: 'Check' }).click(); await shot(page, 'review');
+    await ctx.close();
+  }
+
   // Most desktop Chrome players see the "model can be downloaded" home, with the wake button.
   { const { ctx, page } = await open({ tutorialDone: true, useNano: true });
     await ctx.addInitScript(() => { globalThis.LanguageModel = { availability: async () => 'downloadable' }; });

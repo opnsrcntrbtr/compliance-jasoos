@@ -2,6 +2,7 @@
 // Gaps are calendar days where the player is: 1 after first finishing, then 6 and 14 after the step before.
 // The spacing is a rule of thumb, not a researched optimum for this game.
 import type { LearningRecord } from './record';
+import type { CasePack, Question, Scenario } from './types';
 
 export interface Due { caseId: string; step: 0 | 1 | 2; dueOn: Date }
 export const VISIT_LIMIT = 3;
@@ -29,3 +30,6 @@ export const dueItems = (record: LearningRecord, finished: Record<string, string
 /** The next day something new falls due, or null. */
 export const nextDue = (record: LearningRecord, finished: Record<string, string>, available: ReadonlySet<string>, now: Date): Date | null =>
   upcoming(record, finished, available, now).filter((x) => x.dueOn > now).sort(oldestFirst)[0]?.dueOn ?? null;
+
+/** Step 0 asks the first recall question, step 1 the new situation, step 2 the second recall question. */
+export const reviewQuestion = (pack: CasePack, step: Due['step']): Question | Scenario => (step === 1 ? pack.scenario : pack.recall[step === 0 ? 0 : 1]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueItems, nextDue, VISIT_LIMIT } from '../src/learning/schedule';
+import { dueItems, nextDue, reviewQuestion, VISIT_LIMIT } from '../src/learning/schedule';
 import type { LearningRecord } from '../src/learning/record';
 
 // Local dates only (never "Z" strings): the rules are about calendar days where the player is.
@@ -48,5 +48,13 @@ describe('review schedule', () => {
   });
   it('allows three questions a visit', () => {
     expect(VISIT_LIMIT).toBe(3);
+  });
+});
+
+describe('which question a step asks', () => {
+  const q = (id: string) => ({ id, q: id, options: [] });
+  const pack = { recall: [q('first'), q('second')], scenario: { ...q('new'), story: 's', same: 'x' } } as never;
+  it('asks recall, then the new situation, then recall again', () => {
+    expect([0, 1, 2].map((s) => reviewQuestion(pack, s as 0 | 1 | 2).id)).toEqual(['first', 'new', 'second']);
   });
 });

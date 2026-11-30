@@ -229,9 +229,9 @@ Run these tests in both zones: add `"test:tz": "TZ=UTC vitest run tests/schedule
 Home must load `virtual:learning` with a dynamic `import()` **after** it has rendered, never a static import, or it joins the main chunk and raises the 2.73 s LCP. Check with `npm run build` that pack text is in a separate chunk.
 **Consumes:** `dueItems`, `usablePack`, `plainLine`, `recordStep`, `mountGuide`.
 **Produces:** `export function reviewQuestion(pack: CasePack, step: 0 | 1 | 2): Question | Scenario` in `src/learning/schedule.ts`; `export async function renderReview(root: HTMLElement, onExit: () => void): Promise<void>`.
-- [ ] **Step 1: failing test:** `reviewQuestion(pack, step)` returns `recall[0]`, `scenario`, `recall[1]`.
-- [ ] **Step 2–3:** home card headed `Review due` with the count and a button, placed after the start cards, only when due; the late card must not move the intro (reserve no space above it). Page: one question; scenario shows the story beside the compared case's title and lesson, and after answering `same`; answer explanation, plain line if shown, rule summary, source link, check date; then `Another` (until `VISIT_LIMIT`) or `Done`. Records the first answer. Empty state: says nothing is due and when the next one is. First time: `guide.moment('review')` (home) and screen help.
-- [ ] **Step 4:** add the `home-review-due` and `review` shots on the drafts preview; gates, `tests/shell.test.ts` unchanged and passing; commit `learning: one-question reviews from the home page`.
+- [x] **Step 1: failing test:** `reviewQuestion(pack, step)` returns `recall[0]`, `scenario`, `recall[1]`.
+- [x] **Step 2–3:** home card headed `Review due` with the count and a button, placed after the start cards, only when due; the late card must not move the intro (reserve no space above it). Page: one question; scenario shows the story beside the compared case's title and lesson, and after answering `same`; answer explanation, plain line if shown, rule summary, source link, check date; then `Another` (until `VISIT_LIMIT`) or `Done`. Records the first answer. Empty state: says nothing is due and when the next one is. First time: `guide.moment('review')` (home) and screen help.
+- [x] **Step 4:** add the `home-review-due` and `review` shots on the drafts preview; gates, `tests/shell.test.ts` unchanged and passing; commit `learning: one-question reviews from the home page`.
 
 ### Task 12: Paper contrast check and full-state pass
 

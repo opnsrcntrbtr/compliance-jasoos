@@ -8,6 +8,9 @@ import { MAX_CASE_SCORE } from '../engine/engine';
 import { cityMap } from './art';
 import { downloadNano, nanoAvailability, type Availability } from '../ai/nano';
 import { h, announce } from './dom';
+import { loadPractice } from '../learning/bundle';
+import { reviewsNow } from '../learning/due';
+import { mountGuide } from './guide';
 
 const STATUS: Record<Availability, string> = {
   available: 'Gemini Nano is ready on this device. Witnesses answer in their own words.',
@@ -155,4 +158,18 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       ),
     ),
   );
+  void offerReview(root, hero);
+}
+
+// After the page is drawn: fetch the practice material and, only if something is due, add a card below the start cards.
+async function offerReview(root: HTMLElement, hero: HTMLElement): Promise<void> {
+  const { due } = reviewsNow(await loadPractice());
+  if (!due.length || !hero.isConnected || !root.contains(hero)) return;
+  const guide = mountGuide('home', () => []);
+  hero.after(h('section', { class: 'review-card', 'aria-labelledby': 'review-due-h' },
+    h('div', {}, h('h2', { id: 'review-due-h' }, 'Review due'),
+      h('p', { class: 'muted small' }, `${due.length} question${due.length === 1 ? '' : 's'} on cases you finished, one at a time.`)),
+    h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#/review' }, 'Start a review'), guide?.opener() ?? null)),
+    ...(guide ? [guide.panel] : []));
+  guide?.moment('review');
 }

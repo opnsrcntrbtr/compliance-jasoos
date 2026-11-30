@@ -10,7 +10,6 @@ import { sharePanel } from './share';
 import { listenTo } from './listen';
 import { badgeSeal } from './art';
 import { plainRule } from './plain';
-import { fixesStep, focusStep, linkStep } from './practice';
 import { mountGuide } from './guide';
 import { usablePack } from '../learning/check';
 import { practice } from '../learning/bundle';
@@ -118,7 +117,12 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   const stage = h('div', { class: 'practice-stage' });
   const saveNote = h('p', { class: 'muted small' });
   // Linking first (when the case has a fair one), then the fixes. Returns the first step shown.
-  const startPractice = (host: HTMLElement, done: () => void) => {
+  // The practice screens are loaded only when a case has practice, to keep the first download small.
+  const startPractice = async (host: HTMLElement, done: () => void): Promise<HTMLElement | null> => {
+    let ui: typeof import('./practice');
+    try { ui = await import('./practice'); } catch { done(); return null; } // offline before it was cached: show the file
+    if (!host.isConnected) return null; // the player left while it loaded
+    const { fixesStep, focusStep, linkStep } = ui;
     const before = loadLearning().cases[c.id];
     saveNote.textContent = before?.link || before?.fixes ? 'Not scored. Only your first try is saved, on this device.' : 'Not scored. Your first try is saved on this device only.';
     const showFixes = () => {
@@ -181,7 +185,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   if (pack && solved) {
     const slot = h('div', {});
     stage.append(slot, skipRow);
-    startPractice(slot, () => show(null));
+    void startPractice(slot, () => show(null));
   }
   if (pack && !solved) {
     ask.remove();
@@ -191,7 +195,8 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
     begin.addEventListener('click', () => {
       const slot = h('div', {});
       unsolvedOffer!.replaceChildren(slot);
-      focusStep(startPractice(slot, () => { unsolvedOffer!.replaceChildren(h('p', { class: 'practice-summary', tabindex: -1 }, 'Practice finished.')); (unsolvedOffer!.firstChild as HTMLElement).focus(); }));
+      void startPractice(slot, () => { unsolvedOffer!.replaceChildren(h('p', { class: 'practice-summary', tabindex: -1 }, 'Practice finished.')); (unsolvedOffer!.firstChild as HTMLElement).focus(); })
+        .then(async (step) => { if (step) (await import('./practice')).focusStep(step); });
     });
     unsolvedOffer!.append(begin);
   }
