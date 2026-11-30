@@ -180,3 +180,7 @@ Screen reader; a real phone; live Gemini Nano; the three-reviews-per-visit limit
 - README section added.
 
 - After review (same pass): blocked the on-demand files in the browser to act like a player offline before first use. Before: "Start a review" did nothing (uncaught error); the unsolved results screen said "Practice finished." when nothing had loaded. Now each says it could not load, with a way on. Main script 41.68 KB gzipped; LCP still 2.73 s.
+
+## Close-out (pass 18)
+- Private review page (approval sheets, review list, guide lines, screenshots): https://claude.ai/artifact/5jFEKVDLqd5TyUyzRQxino
+- All 18 tasks done; none blocked. The loop ends here.

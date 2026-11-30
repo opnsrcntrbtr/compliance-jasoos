@@ -246,8 +246,8 @@ Home must load `virtual:learning` with a dynamic `import()` **after** it has ren
 - [x] Run `npm run validate:learning`; then read each pack back against the rule text and log every judgement you are unsure of under "Needs you". Never run approve. Commit `learning: draft practice for cases N (unapproved)`.
 
 ### Task 17: Review sheets and whole-branch check
-- [ ] `npm run learning:review`; full screenshots (approved-only and drafts builds); motion on/off; Lighthouse on home plus accessibility on case, settings, profile, leaderboard, review; paper contrast; keyboard-only run of a case with drafts; confirm the production build with `approvals.json` `{}` contains no draft text and differs on screen only by the guide.
-- [ ] Update README's learning section. Publish a private review page of the sheets and screenshots. Write "Needs you". Commit.
+- [x] `npm run learning:review`; full screenshots (approved-only and drafts builds); motion on/off; Lighthouse on home plus accessibility on case, settings, profile, leaderboard, review; paper contrast; keyboard-only run of a case with drafts; confirm the production build with `approvals.json` `{}` contains no draft text and differs on screen only by the guide.
+- [x] Update README's learning section. Publish a private review page of the sheets and screenshots. Write "Needs you". Commit.
 
 ---
 
