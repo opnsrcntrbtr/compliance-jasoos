@@ -11,7 +11,7 @@ import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
 import { nanoAvailability } from '../ai/nano';
 import { loadPrefs, recordFirstTry, saveResult } from '../store';
-import { h, link, announce, tabIndexForKey } from './dom';
+import { h, link, announce, tabIndexForKey, proofTrayText } from './dom';
 import { renderDebrief } from './debrief';
 import { paperFor, portrait, setMood } from './art';
 
@@ -97,7 +97,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const strings = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   strings.setAttribute('class', 'strings');
   strings.setAttribute('aria-hidden', 'true');
-  const slot = h('div', { class: 'proof-slot' }, 'Proof: pin the cards that show the breach');
+  const slot = h('div', { class: 'proof-slot' }, proofTrayText(0));
   const boardInner = h('div', { class: 'board-inner' }, cards, slot);
   const board = h('section', { class: 'board', 'aria-label': 'Evidence board' }, strings, boardInner);
 
@@ -112,20 +112,23 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
         h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); cards.querySelector<HTMLElement>(`[data-id="${id}"] button`)?.focus(); } }, on ? 'Unpin' : 'Pin as proof'),
       );
     }));
+    slot.textContent = proofTrayText(pinned.size);
     requestAnimationFrame(drawStrings);
   };
   const drawStrings = () => {
     const box = board.getBoundingClientRect();
-    strings.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    const height = Math.max(box.height, boardInner.offsetTop + boardInner.offsetHeight);
+    const dy = board.scrollTop - box.top;
+    strings.setAttribute('viewBox', `0 0 ${box.width} ${height}`);
     strings.setAttribute('width', String(box.width));
-    strings.setAttribute('height', String(box.height));
+    strings.setAttribute('height', String(height));
     const s = slot.getBoundingClientRect();
-    const tx = s.left - box.left + s.width / 2, ty = s.top - box.top;
+    const tx = s.left - box.left + s.width / 2, ty = s.top + dy;
     strings.replaceChildren(...[...pinned].map((id) => {
       const el = cards.querySelector<HTMLElement>(`[data-id="${id}"]`);
       if (!el) return document.createComment('');
       const r = el.getBoundingClientRect();
-      const x = r.left - box.left + r.width / 2, y = r.top - box.top + 10;
+      const x = r.left - box.left + r.width / 2, y = r.top + dy + 10;
       const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       p.setAttribute('d', `M${x} ${y} C ${x} ${(y + ty) / 2}, ${tx} ${(y + ty) / 2}, ${tx} ${ty}`);
       p.setAttribute('class', 'string');
@@ -133,6 +136,12 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     }));
   };
   new ResizeObserver(() => drawStrings()).observe(board);
+  // The tray is sticky, so its end of each string moves while the board (or, on phones, the page) scrolls.
+  let redraw = 0;
+  const onScroll = () => { redraw ||= requestAnimationFrame(() => { redraw = 0; drawStrings(); }); };
+  board.addEventListener('scroll', onScroll, { passive: true });
+  const onPageScroll = () => { if (board.isConnected) onScroll(); else window.removeEventListener('scroll', onPageScroll); };
+  window.addEventListener('scroll', onPageScroll, { passive: true });
 
   // ---------- chat ----------
   const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Interview transcript' });

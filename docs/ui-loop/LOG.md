@@ -52,3 +52,10 @@
 - Paper grain on all four paper styles; square paper corners; rows level with the pin button at the bottom; empty circle mark removed (it was decoration on one style only and read as a radio button).
 - Pinned state: red pin, "Pinned" stamp (hidden from screen readers, which already get the button's pressed state), red edge, filled button. White on stamp red 7.44:1; stamp red on manila 5.89:1 (calculated).
 - Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-07/`.
+
+## Pass 8: proof tray and strings
+- Tray is sticky at the bottom of the board (above the tab bar on phones) and says how many cards are pinned. At 1100 px and below the board no longer acts as its own scroll box, so the tray can stick to the screen.
+- Strings are now measured in the board's scrolled coordinates and redrawn on board and page scroll. Before, their layer was only as tall as the visible board and scrolled with the content.
+- Test first: `tests/proof-tray.test.ts`. 196/196, build passes.
+- Headless Chrome at 1280, 800 and 320, four cards pinned, before and after scrolling: tray in view, string ends 0 px from tray and pins; no page errors.
+- Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-08/` (motion on). Not checked: how smooth redraw feels on a real phone.

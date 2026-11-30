@@ -554,3 +554,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .pin-tag { position: absolute; top: 8px; right: 8px; font: 700 var(--t-xs)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--stamp-red); border: 2px solid currentColor; border-radius: 2px; padding: 3px 5px; transform: rotate(3deg); }
 .card.pinned .pin { background: var(--stamp-red); border-color: var(--stamp-red); color: #fff; font-weight: 600; }
 @media (max-width: 700px) { .card .pin { min-height: 36px; padding-inline: 14px; } }
+
+/* Proof tray stays in view while the cards scroll behind it. */
+.proof-slot { position: sticky; bottom: 0; z-index: 2; background: #121419; box-shadow: 0 -6px 18px rgba(0,0,0,.45); }
+@media (max-width: 1100px) { .board { overflow: visible; max-height: none; } } @media (max-width: 700px) { .proof-slot { bottom: calc(60px + env(safe-area-inset-bottom)); } }

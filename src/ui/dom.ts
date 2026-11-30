@@ -45,3 +45,7 @@ export function focusHeading(root: ParentNode): void {
   h1.setAttribute('tabindex', '-1');
   h1.focus({ preventScroll: true });
 }
+
+/** Label on the evidence board's proof tray. */
+export const proofTrayText = (pinned: number): string =>
+  pinned ? `Proof: ${pinned} card${pinned === 1 ? '' : 's'} pinned` : 'Proof: pin the cards that show the breach';
