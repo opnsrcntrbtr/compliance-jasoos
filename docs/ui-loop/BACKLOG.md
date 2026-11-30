@@ -9,12 +9,12 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [?] 2. **Case renders without waiting for on-device AI.** Seen: `LanguageModel.availability()` stayed pending over 15 s in headless Chrome and the case stayed on "Loading". Not seen in a normal browser. Add a time limit so screens draw with written answers, and a failing test first. The timeout is not cached as the answer: a later "available" still takes effect or is retried. Done: test with a never-resolving fake; case and home render. Then add a normal-Chrome check to "Needs you" and mark `[?]`.
 - [x] 3. **Phone header.** Seen: 341 of 700 px at 320 wide. Done: under 175 px, same information reachable, 44 px targets kept.
 - [x] 4. **Desktop header and score meter.** Seen: meter chips wrap to two rows; strike circles have no visible label. Done: one tidy row at 1280; "accusations left" readable.
-- [ ] 5. **Witness pane.** Seen at 1280: three tabs wrap to two rows; chips squeeze the transcript. Done: one tab row; transcript at least 45% of pane height; arrow keys still work.
+- [x] 5. **Witness pane.** Seen at 1280: three tabs wrap to two rows; chips squeeze the transcript. Done: one tab row; transcript at least 45% of pane height; arrow keys still work.
 - [ ] 6. **Evidence board surface.** Desk surface with lamp glow and grain; board reads as one surface. Done: text contrast unchanged.
 - [ ] 7. **Evidence cards.** Paper texture, clearer pinned state with the word "Pinned", consistent card heights, the empty circle mark on cards either given meaning or removed. Done: pinned state clear in greyscale.
 - [ ] 8. **Pins, string and proof tray.** Seen: at 1280 the proof tray and string end are out of view once cards fill the board. Done: tray and pinned count visible without scrolling the board; string drawn to it.
 - [ ] 9. **Empty and progress states.** Board start state says what to do; a "found N of M" line (never which are proof; check no spoiler). Done: copy states no law; M is already shown at debrief only, so mark `[?]`.
-- [ ] 10. **Accusation bar and verdict moment.** Group the three choices as a charge sheet; clearer disabled Accuse (say what is missing); wrong-accusation feedback stands out. Done: keyboard flow unchanged.
+- [ ] 10. **Accusation bar and verdict moment.** Group the three choices as a charge sheet; clearer disabled Accuse (say what is missing); wrong-accusation feedback stands out. Also fix: at 1280x800 the whole case page scrolls by 52 px, because the panes assume a 150 px header plus accusation bar (seen in pass 5). Done: keyboard flow unchanged; no page scroll at 1280x800.
 - [ ] 11. **Case file and rule book rail.** Folder treatment, readable measure, rule entries as index cards. Done: rule text unchanged byte for byte.
 
 ## Home and tour

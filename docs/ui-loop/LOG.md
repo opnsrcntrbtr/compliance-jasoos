@@ -33,3 +33,10 @@
 - Measured in headless Chrome, all seven cases, with two hints and one wrong accusation (five chips): at 1280 one chip row everywhere, header 129 to 155 px (case 1 title wraps to two lines in that worst case). At 1101, where a first try squeezed titles to three lines and 305 px, now 151 px. At 701 one case wraps to two chip rows. Phone header still 167 px at 320.
 - Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Overflow check clean apart from the known league heading.
 - Screenshots: `shots/pass-04/`. Not checked: screen reader.
+
+## Pass 5: witness pane
+- Tabs on one row (equal widths); smaller witness strip; tighter question chips, capped at 148 px (92 px on short desktops) with their own scroll; transcript minimum 220 px at 701 to 1100 px and 240 px on phones.
+- Transcript share of the pane, lowest case (headless Chrome): 1280x800 39% before, 56% after; with Listen on 32% to 50%; 1280x650 24% to 47%. Phone 120 px to 240 px (43 to 46%). Tablet 800: 120 px to 220 px.
+- Arrow keys, Home and End move between tabs and keep focus (800 and 320). Newest reply is in view after each question. No tab label clipped on any case. With today's cases the chip cap is not reached at 1280x800.
+- Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-05/`.
+- Found, older than this loop: the case page scrolls 52 px at 1280x800 (added to item 10).
