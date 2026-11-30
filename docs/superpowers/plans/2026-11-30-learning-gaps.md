@@ -206,9 +206,9 @@ export const deleteLearning: () => void;
 
 **Files:** Modify `src/ui/practice.ts`, `src/ui/debrief.ts`, `src/styles.css`; test `tests/practice.test.ts`.
 **Produces:** `export function linkResult(cards: LinkCard[], picks: Record<string,string>): { factId: string; picked: string; answer: string; ok: boolean; why: string }[]`; `export function linkStep(c: Case, pack: CasePack, rule: PlainRule, onChecked: (picks: Record<string,string>) => void, onDone: () => void): HTMLElement`.
-- [ ] **Step 1: failing test:** `linkResult` marks ok only on exact id, including `'none'`.
-- [ ] **Step 2–3:** runs before fixes when `pack.link` is set. One card at a time: fact title and text, `For each: which part of the rule does this card show?`, radios for each part label plus `None of these`; "Check" shows the answer, why, and the part's exact words quoted from the summary; "Next card". `recordLink` is called once, after the last card (leaving midway records nothing). Cases 3 and 7 add `Linking uses the main rule.` First time: `guide.moment('linking')`.
-- [ ] **Step 4:** on the fixture drafts preview (4319): add the `link-step` shot; keyboard-only run at 320; leave midway and confirm no record. Gates; commit `learning: link the proof to parts of the rule`.
+- [x] **Step 1: failing test:** `linkResult` marks ok only on exact id, including `'none'`.
+- [x] **Step 2–3:** runs before fixes when `pack.link` is set. One card at a time: fact title and text, `For each: which part of the rule does this card show?`, radios for each part label plus `None of these`; "Check" shows the answer, why, and the part's exact words quoted from the summary; "Next card". `recordLink` is called once, after the last card (leaving midway records nothing). Cases 3 and 7 add `Linking uses the main rule.` First time: `guide.moment('linking')`.
+- [x] **Step 4:** on the fixture drafts preview (4319): add the `link-step` shot; keyboard-only run at 320; leave midway and confirm no record. Gates; commit `learning: link the proof to parts of the rule`.
 
 ### Task 10: Schedule
 

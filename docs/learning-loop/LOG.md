@@ -7,6 +7,7 @@
 ## Needs you
 (Collected here and in each pass.)
 - Pass 2, mascot name: keep "Rimjha"? Web searches found no person or business with that spelling. Its root, Rimjhim, is a given name in real use (public figures came up). If that is too close for CLAUDE.md rule 5, rename `GUIDE_NAME` (one line). The SEBI and RBI registers were not queried directly.
+- Pass 10, wording: the linking question is the design's exact text, "For each: which part of the rule does this card show?". With one card on screen, "For each:" reads oddly. Suggest "Which part of the rule does this card show?"
 - Pass 7: check the new privacy-page sentence about the practice record and the guide setting. The page says "updated 30 Nov 2026"; set the real date when you publish. It describes records that only start once practice material is approved.
 - Pass 3: a hint taken from the guide shows the case file's hint text in the bubble. Hints name missing evidence (as they did before), so "the guide never gives away answers" holds for its own lines, not for a paid hint. Check this is what you meant.
 - Pass 2, layout: the design's picture showed a bird floating in a corner. A floating bird would cover the question box or Accuse while scrolling, so the bird is docked in the layout and its bubble pushes content down.
@@ -71,3 +72,9 @@
 - Test first, 320/320; build and typecheck clean.
 - Drafts preview at 320: solved flow by keyboard only; Check enabled only with exactly two; focus moves to the summary, then to the file heading; unsolved shows the file first, then practice; replay keeps the first picks; no sideways scroll, no page errors. Two failures during checking were mistakes in the check script, not the game.
 - Production: results screen shows the old question and saves nothing; the only difference is the guide's bird. Lighthouse unchanged. Sample words absent from `dist/`. Protected diff empty; approvals `{}`. Screenshots `shots/pass-09*`. Not checked: screen reader.
+
+## Pass 10: linking step (Task 9)
+- "Link the proof" runs before the fixes when a pack has linking: the rule's short name, one card at a time, 2 or 3 parts plus "None of these"; each answer explained at once with the rule's exact words quoted; cases with a partial-credit rule say linking uses the main rule. The record is written once, after the last card. The guide's linking tip shows first time.
+- Test first, 322/322; build and typecheck clean.
+- Drafts preview at 320 by keyboard: a wrong pick shows the accepted answer and marks both rows; leaving after one card records nothing and leaves no guide; picks saved after the last card; focus moves to the fixes heading; case 3 shows the main-rule note; no sideways scroll, no page errors.
+- Lighthouse unchanged; production results screen unchanged; sample words absent from `dist/`. Protected diff empty; approvals `{}`. Screenshots `shots/pass-10*`. Not checked: screen reader.

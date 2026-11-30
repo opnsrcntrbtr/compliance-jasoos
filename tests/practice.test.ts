@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CASES } from '../src/content';
-import { fixesResult, usablePack } from '../src/learning/check';
+import { fixesResult, linkResult, usablePack } from '../src/learning/check';
 import type { CasePack, LearningBundle } from '../src/learning/types';
 
 const c = CASES[0];
@@ -32,5 +32,17 @@ describe('choosing fixes', () => {
   it('says, for every option, whether it was picked, whether it fixes the cause, and why', () => {
     const { fixes } = sample();
     expect(fixesResult(fixes, ['a', 'c'])).toEqual(fixes.map((f) => ({ id: f.id, picked: f.id === 'a' || f.id === 'c', fixes: f.fixes, why: f.why })));
+  });
+});
+
+describe('linking the proof to the rule', () => {
+  const cards = sample().link!.cards; // chat-log → output, vendor-contract → bought, no-review → none
+  it('marks a card right only when the pick is exactly the accepted one, including "none"', () => {
+    const r = linkResult(cards, { 'chat-log': 'output', 'vendor-contract': 'output', 'no-review': 'none' });
+    expect(r.map((x) => x.ok)).toEqual([true, false, true]);
+    expect(r[1]).toEqual({ factId: 'vendor-contract', picked: 'output', answer: 'bought', ok: false, why: cards[1].why });
+  });
+  it('treats a card with no pick as not matched', () => {
+    expect(linkResult(cards, {}).every((x) => !x.ok && x.picked === '')).toBe(true);
   });
 });

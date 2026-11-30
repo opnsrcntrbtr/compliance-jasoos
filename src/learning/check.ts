@@ -1,7 +1,7 @@
 // Checks on practice material. Type imports only: the build script runs this file with Node's type stripping.
 // These checks catch broken references and invented specifics. They cannot tell whether an answer is right.
 import type { Case } from '../engine/types';
-import type { CasePack, FixOption, LearningBundle, PlainRule, Question } from './types';
+import type { CasePack, FixOption, LearningBundle, LinkCard, PlainRule, Question } from './types';
 
 const LINE_WORDS = 25, LABEL_WORDS = 12;
 const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
@@ -115,4 +115,8 @@ export function usablePack(c: Case, bundle: LearningBundle): (CasePack & { draft
 
 export function fixesResult(fixes: FixOption[], picked: string[]): { id: string; picked: boolean; fixes: boolean; why: string }[] {
   return fixes.map((f) => ({ id: f.id, picked: picked.includes(f.id), fixes: f.fixes, why: f.why }));
+}
+
+export function linkResult(cards: LinkCard[], picks: Record<string, string>): { factId: string; picked: string; answer: string; ok: boolean; why: string }[] {
+  return cards.map((x) => ({ factId: x.factId, picked: picks[x.factId] ?? '', answer: x.answer, ok: picks[x.factId] === x.answer, why: x.why }));
 }

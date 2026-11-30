@@ -747,3 +747,12 @@ a.btn { text-decoration: none; display: inline-block; }
 .practice .draft-tag { color: #f2a497; }
 .verdict-guide { position: absolute; top: var(--s-2); right: 0; }
 @media (max-width: 480px) { .verdict-guide { position: static; display: flex; justify-content: center; margin-top: var(--s-2); } }
+
+.practice fieldset { border: 0; padding: 0; margin: var(--s-3) 0 0; min-width: 0; }
+.practice legend { font-weight: 600; padding: 0; }
+.practice-card { padding: var(--s-3) var(--s-4); background: var(--grain-ink), var(--manila); color: var(--ink); border-radius: var(--r-paper); box-shadow: var(--lift-paper); }
+.practice-card h3 { margin: 0 0 var(--s-1); font-size: var(--t-m); }
+.practice-card .evidence { margin: 0; }
+.practice-rule { margin: var(--s-1) 0 var(--s-2); }
+.rule-words { margin: var(--s-1) 0 0; font: 500 var(--t-s)/1.5 var(--mono); font-weight: 500; }
+.choice-why-text { font-weight: 400; }

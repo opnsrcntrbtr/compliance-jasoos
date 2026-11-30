@@ -10,11 +10,11 @@ import { sharePanel } from './share';
 import { listenTo } from './listen';
 import { badgeSeal } from './art';
 import { plainRule } from './plain';
-import { fixesStep, focusStep } from './practice';
+import { fixesStep, focusStep, linkStep } from './practice';
 import { mountGuide } from './guide';
 import { usablePack } from '../learning/check';
 import { practice } from '../learning/bundle';
-import { loadLearning, markFinished, recordFixes } from '../learning/record';
+import { loadLearning, markFinished, recordFixes, recordLink } from '../learning/record';
 import { compareProof } from '../engine/feedback';
 
 export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
@@ -117,13 +117,21 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   // With a pack, practice takes the place of the pick-one question. Answers are explained as they are given.
   const stage = h('div', { class: 'practice-stage' });
   const saveNote = h('p', { class: 'muted small' });
+  // Linking first (when the case has a fair one), then the fixes. Returns the first step shown.
   const startPractice = (host: HTMLElement, done: () => void) => {
-    const already = Boolean(loadLearning().cases[c.id]?.fixes);
-    saveNote.textContent = already ? 'Not scored. Only your first try is saved, on this device.' : 'Not scored. Your first try is saved on this device only.';
-    const step = fixesStep(pack!, (picked) => { recordFixes(c.id, picked, new Date()); }, done);
-    host.replaceChildren(step, saveNote);
-    guide?.moment('fixes');
-    return step;
+    const before = loadLearning().cases[c.id];
+    saveNote.textContent = before?.link || before?.fixes ? 'Not scored. Only your first try is saved, on this device.' : 'Not scored. Your first try is saved on this device only.';
+    const showFixes = () => {
+      const step = fixesStep(pack!, (picked) => { recordFixes(c.id, picked, new Date()); }, done);
+      host.replaceChildren(step, saveNote);
+      guide?.moment('fixes');
+      return step;
+    };
+    if (!pack!.link) return showFixes();
+    const linking = linkStep(c, pack!, r, (picks) => { recordLink(c.id, picks, new Date()); }, () => focusStep(showFixes()));
+    host.replaceChildren(linking, saveNote);
+    guide?.moment('linking');
+    return linking;
   };
 
   // ---------- stage 2: your pins beside the answer, one take-away, the explanation, then the score ----------

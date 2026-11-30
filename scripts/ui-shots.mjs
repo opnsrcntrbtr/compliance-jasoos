@@ -28,6 +28,14 @@ const problems = [];
 
 // Works through whatever practice steps the drafts build offers, shooting each after it is checked.
 async function finishStep(page, shot) {
+  let first = true;
+  while (await page.locator('.practice input[type=radio]').count()) {
+    await page.locator('.practice input[type=radio]').first().check();
+    await page.getByRole('button', { name: 'Check' }).click();
+    if (first) { await shot(page, 'link-step'); first = false; }
+    const next = page.getByRole('button', { name: 'Next card' });
+    if (await next.count()) await next.click(); else { await page.getByRole('button', { name: 'Continue' }).click(); break; }
+  }
   const boxes = page.locator('.practice input[type=checkbox]');
   if (await boxes.count()) {
     await boxes.nth(0).check(); await boxes.nth(2).check();
