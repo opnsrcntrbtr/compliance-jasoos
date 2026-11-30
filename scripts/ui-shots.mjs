@@ -1,6 +1,8 @@
 // Screenshot harness for UI work. Drives every screen of a running preview build with system Chrome.
 //   npm run build && npx vite preview --port 4318 --strictPort   (in another shell)
 //   node scripts/ui-shots.mjs <outDir> [--only=home,case] [--widths=320,768,1280] [--motion=on]
+// --drafts shoots the drafts preview (LEARNING_DRAFTS=1 npm run build:review; npx vite preview --outDir dist-review --port 4319 --strictPort).
+// Ports are fixed: 4318 serves only the production build, 4319 only the drafts build.
 // Every request that is not to the preview server is blocked, so a scripted solve can never
 // post to the real leaderboard. On-device AI is absent in headless Chrome, so witnesses use the script.
 import { chromium } from 'playwright-core';
@@ -9,7 +11,8 @@ import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) ?? 'ui-shots';
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
-const BASE = opt('base', 'http://localhost:4318/');
+const drafts = args.includes('--drafts');
+const BASE = opt('base', drafts ? 'http://localhost:4319/' : 'http://localhost:4318/');
 const widths = opt('widths', '320,768,1280').split(',').map(Number);
 const motion = opt('motion', 'off') === 'on' ? 'no-preference' : 'reduce';
 const only = opt('only', '')?.split(',').filter(Boolean);
@@ -57,6 +60,10 @@ for (const width of widths) {
 
   // Play case 1: ask every written question, pin the proof, accuse.
   await visit(page, `#/case/${CASE.id}`); await page.locator('.case-screen').waitFor(); await shot(page, 'case-start');
+  // The rule book with its first rule open (where a plain line appears when a case has them all).
+  if (phone) await page.locator('.pane-tabs button', { hasText: 'Case file' }).click();
+  await page.locator('.rail .rule summary').first().click(); await shot(page, 'rule-plain');
+  if (phone) await page.locator('.pane-tabs button', { hasText: 'Witnesses' }).click();
   const pane = async (label) => { if (phone) await page.locator('.pane-tabs button', { hasText: label }).click(); };
   await pane('Witnesses');
   for (let w = 0; w < CASE.witnesses.length; w++) {

@@ -1,0 +1,107 @@
+{
+  "caseId": "consent-shortcut",
+  "link": {
+    "parts": [
+      {
+        "id": "noaccess",
+        "label": "Sample part: phone resources",
+        "span": "must not access phone resources"
+      },
+      {
+        "id": "audit",
+        "label": "Sample part: consent and a trail",
+        "span": "prior and explicit consent and an audit trail"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "permission-screen",
+        "answer": "noaccess",
+        "why": "Sample reason for this card."
+      },
+      {
+        "factId": "no-audit",
+        "answer": "audit",
+        "why": "Sample reason for this card."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "a",
+      "text": "Sample fix that deals with the cause",
+      "fixes": true,
+      "why": "Sample reason: it changes what went wrong."
+    },
+    {
+      "id": "b",
+      "text": "Second sample fix that deals with the cause, written long enough to wrap on a phone",
+      "fixes": true,
+      "why": "Sample reason: it changes what went wrong."
+    },
+    {
+      "id": "c",
+      "text": "Sample change that sounds careful",
+      "fixes": false,
+      "why": "Sample reason: the cause stays."
+    },
+    {
+      "id": "d",
+      "text": "Another sample change that sounds careful",
+      "fixes": false,
+      "why": "Sample reason: the cause stays."
+    }
+  ],
+  "recall": [
+    {
+      "id": "consent-shortcut-r1",
+      "q": "Sample recall question, first?",
+      "options": [
+        {
+          "text": "Sample right answer",
+          "right": true,
+          "why": "Sample reason for the right option."
+        },
+        {
+          "text": "Sample other answer",
+          "right": false,
+          "why": "Sample reason for the other option."
+        }
+      ]
+    },
+    {
+      "id": "consent-shortcut-r2",
+      "q": "Sample recall question, second?",
+      "options": [
+        {
+          "text": "Sample right answer",
+          "right": true,
+          "why": "Sample reason for the right option."
+        },
+        {
+          "text": "Sample other answer",
+          "right": false,
+          "why": "Sample reason for the other option."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "consent-shortcut-s1",
+    "q": "Sample question about the new situation?",
+    "options": [
+      {
+        "text": "Sample right answer",
+        "right": true,
+        "why": "Sample reason for the right option."
+      },
+      {
+        "text": "Sample other answer",
+        "right": false,
+        "why": "Sample reason for the other option."
+      }
+    ],
+    "story": "Another sample new situation used only to test the layout.",
+    "same": "Sample note on what the new situation shares with the case."
+  }
+}

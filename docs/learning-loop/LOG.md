@@ -44,3 +44,9 @@
 - The build first failed its type check: tests now use Node file functions and the project had no Node types. Added dev dependency `@types/node` 22.15.0.
 - 281/281, build and typecheck (0 errors). Lighthouse unchanged; guide menu screenshots OK. `docs/learning-review/guide.md` written. Protected diff empty; `approvals.json` is `{}`.
 - Not checked: the approve command end to end.
+
+## Pass 6: bundle, fixtures and drafts preview (Task 5b)
+- `scripts/vite-learning.ts` provides `virtual:learning`: approved packs only, or all drafts with `LEARNING_DRAFTS=1`; `LEARNING_DIR` picks the folder. Sample material for cases 1 and 3 in `tests/fixtures/learning/` (placeholder words that state no law). `dev:review`, `build:review` (to `dist-review/`, ignored). Harness `--drafts` uses port 4319; new `rule-plain` shot.
+- Test first (module missing). 289/289; build and typecheck pass. A test shows draft words are absent from a normal bundle and present in a drafts one. The built normal game has no sample text, but nothing imports the bundle yet, so that grep only becomes meaningful from Task 7.
+- Previews confirmed: 4318 serves `dist/`, 4319 serves `dist-review/`. Lighthouse on 4318 unchanged. Protected diff empty; approvals `{}`.
+- Sample build: `LEARNING_DIR=tests/fixtures/learning npm run build:review`.
