@@ -27,3 +27,9 @@
 - Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Overflow check clean apart from the known league heading.
 - Screenshots: `shots/pass-03/`. Seen: witness tabs still wrap to two rows on phones (item 5).
 - Not checked: a real phone, screen reader.
+
+## Pass 4: desktop header and score meter
+- 1280 px and wider: score box is no longer capped at 430 px, chips stay on one row. 701 to 1279 px: the score takes its own slim one-line row. Visible "Accusations left" label above the strike dots (hidden at 700 and below, where the dots keep their accessible name; the dots now have `role="img"` so that name is announced).
+- Measured in headless Chrome, all seven cases, with two hints and one wrong accusation (five chips): at 1280 one chip row everywhere, header 129 to 155 px (case 1 title wraps to two lines in that worst case). At 1101, where a first try squeezed titles to three lines and 305 px, now 151 px. At 701 one case wraps to two chip rows. Phone header still 167 px at 320.
+- Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Overflow check clean apart from the known league heading.
+- Screenshots: `shots/pass-04/`. Not checked: screen reader.

@@ -8,7 +8,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 ## Case screen
 - [?] 2. **Case renders without waiting for on-device AI.** Seen: `LanguageModel.availability()` stayed pending over 15 s in headless Chrome and the case stayed on "Loading". Not seen in a normal browser. Add a time limit so screens draw with written answers, and a failing test first. The timeout is not cached as the answer: a later "available" still takes effect or is retried. Done: test with a never-resolving fake; case and home render. Then add a normal-Chrome check to "Needs you" and mark `[?]`.
 - [x] 3. **Phone header.** Seen: 341 of 700 px at 320 wide. Done: under 175 px, same information reachable, 44 px targets kept.
-- [ ] 4. **Desktop header and score meter.** Seen: meter chips wrap to two rows; strike circles have no visible label. Done: one tidy row at 1280; "accusations left" readable.
+- [x] 4. **Desktop header and score meter.** Seen: meter chips wrap to two rows; strike circles have no visible label. Done: one tidy row at 1280; "accusations left" readable.
 - [ ] 5. **Witness pane.** Seen at 1280: three tabs wrap to two rows; chips squeeze the transcript. Done: one tab row; transcript at least 45% of pane height; arrow keys still work.
 - [ ] 6. **Evidence board surface.** Desk surface with lamp glow and grain; board reads as one surface. Done: text contrast unchanged.
 - [ ] 7. **Evidence cards.** Paper texture, clearer pinned state with the word "Pinned", consistent card heights, the empty circle mark on cards either given meaning or removed. Done: pinned state clear in greyscale.

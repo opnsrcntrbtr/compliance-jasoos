@@ -488,5 +488,22 @@ a.btn { text-decoration: none; display: inline-block; }
   .case-head > .meter { grid-area: meter; order: 0; padding: 3px 10px; row-gap: 2px; }
   .case-head .meter-val { grid-row: 1; font-size: 1.5rem; }
   .case-head .meter-parts { grid-column: 1 / -1; }
-  .case-head > .strikes { grid-area: meter; justify-self: end; align-self: start; margin: 10px 10px 0 0; }
+  .case-head > .strikes-box { grid-area: meter; justify-self: end; align-self: start; margin: 10px 10px 0 0; }
+  .strikes-label { display: none; }
+}
+
+/* Case header score and strikes. */
+.strikes-box { display: grid; justify-items: end; gap: 4px; flex: none; }
+.strikes-label { font: 600 var(--t-xs)/1.2 var(--sans); color: var(--paper-quiet); white-space: nowrap; }
+.meter-val { font-variant-numeric: tabular-nums; }
+@media (min-width: 1280px) {
+  .meter { flex: 0 0 auto; max-width: none; }
+  .meter-parts { flex-wrap: nowrap; }
+}
+/* Between phone and wide desktop the score takes a slim row of its own, so the title keeps its width. */
+@media (min-width: 701px) and (max-width: 1279px) {
+  .case-head { flex-wrap: wrap; row-gap: 8px; }
+  .case-head > .meter { order: 5; flex: 1 1 100%; max-width: none; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; }
+  .case-head .meter-val { grid-row: 1; font-size: 1.5rem; }
+  .case-head .meter-parts { grid-column: 3; grid-row: 1; }
 }

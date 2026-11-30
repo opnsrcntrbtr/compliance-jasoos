@@ -31,7 +31,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const live = prefs.useNano && avail === 'available';
 
   // ---------- header ----------
-  const strikes = h('span', { class: 'strikes', 'aria-label': '' });
+  const strikes = h('span', { class: 'strikes', role: 'img', 'aria-label': '' });
   const drawStrikes = () => {
     strikes.replaceChildren(...Array.from({ length: MAX_STRIKES }, (_, i) => h('span', { class: `strike ${i < state.strikes ? 'used' : ''}`, 'aria-hidden': 'true' })));
     strikes.setAttribute('aria-label', `${MAX_STRIKES - state.strikes} of ${MAX_STRIKES} accusations left`);
@@ -286,7 +286,8 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       h('header', { class: 'case-head' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => { speaker?.stop(); voices.forEach((x) => x.destroy()); onExit(); } }, h('span', { 'aria-hidden': 'true' }, '← '), h('span', { class: 'back-label' }, 'Case files')),
         h('div', { class: 'case-heading' }, h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`), h('h1', {}, c.title), h('span', { class: 'muted small' }, `${c.firm} · ${c.date}`)),
-        meter, mode, strikes,
+        meter, mode,
+        h('div', { class: 'strikes-box' }, h('span', { class: 'strikes-label', 'aria-hidden': 'true' }, 'Accusations left'), strikes),
       ),
       h('div', { class: 'case-grid' }, rail, board, chat),
       accuseBar,
