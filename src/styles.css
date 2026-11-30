@@ -616,3 +616,15 @@ a.btn { text-decoration: none; display: inline-block; }
 }
 .profile .profile-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--s-2); }
 .profile .profile-actions .btn { white-space: nowrap; }
+
+/* Case folders: a tab, level rows and a stamp that says where the case stands. */
+.case-list { row-gap: var(--s-6); margin-top: var(--s-6); }
+.case-list li { display: flex; }
+.case-card { grid-template-rows: auto auto 1fr auto; align-content: stretch; background: var(--grain-ink), var(--manila); border-radius: 0 var(--r-paper) var(--r-paper) var(--r-paper); box-shadow: var(--lift-paper); }
+.case-card::before { content: ''; position: absolute; left: -1px; bottom: 100%; width: 38%; height: 11px; background: var(--manila); border: 1px solid var(--manila-edge); border-bottom: 0; border-radius: 6px 14px 0 0; }
+.case-card .stamp-mini { align-self: end; font-size: var(--t-xs); border-width: 2px; transform: rotate(-2deg); color: var(--saffron); }
+.case-card .stamp-mini.ok { color: var(--teal-ink); }
+.case-card .stamp-mini.shut { color: var(--stamp-red); }
+.map-details { margin-top: var(--s-6); }
+.map-details summary { cursor: pointer; font: 600 var(--t-l) var(--serif); min-height: 32px; }
+.map-details .map-wrap { margin-top: var(--s-2); }

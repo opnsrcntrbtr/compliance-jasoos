@@ -19,7 +19,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 
 ## Home and tour
 - [?] 12. **Home hero and order.** Seen: AI status box and profile sit between the player and the cases. Done: start action and case files higher; `tests/shell.test.ts` and `index.html` static header stay in step; mobile LCP not worse.
-- [ ] 13. **Case folders and map.** Folder tabs and status stamps; reduce the repeat between the map and the card grid. Done: every case reachable by keyboard.
+- [?] 13. **Case folders and map.** Folder tabs and status stamps; reduce the repeat between the map and the card grid. Done: every case reachable by keyboard.
 - [ ] 14. **Tour card placement.** Seen: at 1280 the step 1 card covers the panel it highlights. Done: card never overlaps the ring when there is room beside it; failing test first for the placement function.
 
 ## Debrief and share
@@ -40,3 +40,4 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - Item 9: the board now shows "Evidence found: N of M". It never says which cards are proof, but it does tell a player when there is nothing left to find, which they could not know before (the total was shown only on the results screen). In cases 3 and 5 every card is proof. Keep it, or drop the total? Also check the wording.
 - Item 10: check the new wording (step labels, "Choose a name…", "To accuse: …"). With Read aloud on at 1280x800, the transcript is 38 to 50% of the witness pane, under the 45% target set in item 5, because the case now fits the window instead of overflowing it.
 - Item 12: the profile card (rank, codename, progress, New codename, LinkedIn sign-in) is now below the case list; Leaderboard, Profile and Settings moved to a row under the intro. This makes sign-in and rank less visible. Keep, or move the card back up?
+- Item 13: the city map now sits below the case folders in a "Cases on the city map" section, open on desktop and closed on phones. Check that you are happy for the map to be less prominent.

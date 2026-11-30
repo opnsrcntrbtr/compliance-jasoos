@@ -84,3 +84,9 @@
 - "Case files" heading, distance from top (headless Chrome): 1280 wide 909 to 675 px (964 to 727 with the AI download button); 390 wide 1454 to 1079; 320 wide 1708 to 1281. Start button: 562 to 535 at 1280, 885 to 798 at 320. First case card: 1532 to 1298 at 1280 (the map still sits above the cards, item 13).
 - Tests 201/201, build passes. Lighthouse unchanged: mobile 96, LCP 2.73 s, CLS 0.000 (measured before a final profile button wrapping fix). Screenshots: `shots/pass-12/`.
 - Marked needs you: rank and sign-in are less prominent.
+
+## Pass 13: case folders and map
+- Cards are folders with a tab, level within each row, with a status stamp: Open (saffron), Solved with points (teal), Closed unsolved (red); each state is also in words. The city map moved below the cards into a native `<details>`: open above 700 px, closed on phones.
+- First case folder from the top: 1280 wide 1298 to 818 px; 320 wide 1737 to 1459.
+- Keyboard (Tab only): all 7 folders at 1280 and 320; all 7 map spots at 1280; on phones the map opens with Enter. No page errors.
+- Tests 201/201, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-13/`. Not checked: screen reader.

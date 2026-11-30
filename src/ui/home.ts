@@ -132,7 +132,6 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
       legacyNote,
       h('section', { 'aria-labelledby': 'cases-h' },
         h('div', { class: 'row-between' }, h('h2', { id: 'cases-h' }, 'Case files'), h('p', { class: 'muted' }, `${solved} of ${CASES.length} solved · ${total} points`)),
-        h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open, cow.id)),
         h('ol', { class: 'case-list' }, ...CASES.map((c) => {
           const p = progress[c.id];
           return h('li', {},
@@ -140,9 +139,14 @@ export async function renderHome(root: HTMLElement, open: (caseId: string) => vo
               h('span', { class: 'case-no' }, `Case ${String(c.number).padStart(2, '0')}`, c.id === cow.id ? h('span', { class: 'cow-tag' }, ' ★ this week') : null),
               h('span', { class: 'case-title' }, c.title),
               h('span', { class: 'case-tag' }, c.tagline),
-              h('span', { class: `stamp-mini ${p?.solved ? 'ok' : ''}` }, p ? (p.solved ? `Solved · ${p.score} pts` : 'Closed unsolved') : 'Open'),
+              h('span', { class: `stamp-mini ${p ? (p.solved ? 'ok' : 'shut') : ''}` }, p ? (p.solved ? `Solved · ${p.score} pts` : 'Closed unsolved') : 'Open'),
             ));
         })),
+        // The map shows the same cases as the folders, so it folds away; it starts closed on phones, where it can only scroll sideways.
+        h('details', { class: 'map-details', ...(window.matchMedia('(min-width: 701px)').matches ? { open: true } : {}) },
+          h('summary', {}, 'Cases on the city map'),
+          h('div', { class: 'map-wrap' }, cityMap(CASES, progress, open, cow.id)),
+        ),
       ),
       profileCard,
       h('footer', { class: 'home-foot' },
