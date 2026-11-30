@@ -10,3 +10,7 @@ research_notes/
 
 # loop working files stay local
 .ralph/
+
+# UI loop screenshots (kept locally)
+docs/ui-loop/baseline/
+docs/ui-loop/shots/
