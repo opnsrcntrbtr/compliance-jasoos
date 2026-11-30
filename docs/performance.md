@@ -10,6 +10,17 @@ Measured 30 Nov 2026 on a local production preview. Throttled phone: 150 ms roun
 | Downloaded before home is usable | 77 KB | 52 KB |
 | Lighthouse mobile: score, LCP | 96, 2.73 s | 96 to 97, 2.56 s |
 
+## Live site (play.ainpm.in), before and after v0.11.1
+| | v0.11 | v0.11.1 |
+|---|---|---|
+| Home usable | 1212 ms | 874 ms |
+| Home usable, AI check takes 1.5 s | 2718 ms | 895 ms |
+| Case link usable | 1405 ms | 1290 ms |
+| Case link usable, AI check takes 1.5 s | 2741 ms | 1300 ms |
+| Downloaded before home is usable | 78 KB | 52 KB |
+| Lighthouse mobile: score, LCP | 97, 2.51 s | 98, 2.36 s |
+| Lighthouse desktop: score, LCP | 100, 0.61 s | 100, 0.59 s |
+
 ## What changed
 1. Home, the case desk and Settings are drawn without waiting for Chrome to say whether its AI is ready. `availability()` could hold the first render for up to 2 s. Until it answers, an interview counts as AI-voiced.
 2. Each screen is downloaded when first needed. The rest are fetched once the page is idle. A loading screen shows only if an in-app screen takes over 150 ms.

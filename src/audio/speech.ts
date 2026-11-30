@@ -6,6 +6,7 @@
 // as `generated`, which is only ever read by an on-device voice, or not at all.
 // This controls which voice is asked for. It cannot observe what the browser or the operating system then do.
 import { CASES, ruleById } from '../content';
+import { MOMENT_LINES, SCREEN_LINES } from '../learning/guide';
 
 export interface VoiceLike { name: string; lang: string; localService: boolean; default: boolean; voiceURI: string }
 export interface Utterance {
@@ -32,13 +33,25 @@ export type SpeechRef =
   | { kind: 'debrief'; caseId: string; part: 'summary' | 'wrong' | 'fixes' | 'lesson' }
   | { kind: 'rule'; ruleId: string }
   | { kind: 'ui'; id: keyof typeof UI_TEXT }
+  /** The guide's written lines. Only the welcome and screen help may reach a network voice (guideMayGoOnline). */
+  | { kind: 'guide'; group: 'moment' | 'screen'; id: string }
   /** AI-written, typed, or built from the player's play. Never sent to a network voice. */
   | { kind: 'generated'; text: string };
+
+/**
+ * An allow-list, so a new guide line stays on the device unless someone adds it here. Every other moment appears
+ * because of something the player did, so having Google read it would say how they played.
+ */
+const guideMayGoOnline = (ref: { group: 'moment' | 'screen'; id: string }): boolean => ref.group === 'screen' || ref.id === 'welcome';
 
 /** The authored text behind a reference, or null if there is no such text. */
 export function resolveRef(ref: SpeechRef): string | null {
   if (ref.kind === 'generated') return ref.text.trim() || null;
   if (ref.kind === 'ui') return UI_TEXT[ref.id] ?? null;
+  if (ref.kind === 'guide') {
+    const table: Record<string, string> = ref.group === 'moment' ? MOMENT_LINES : SCREEN_LINES;
+    return Object.hasOwn(table, ref.id) ? table[ref.id] : null;
+  }
   if (ref.kind === 'rule') {
     const r = ruleById(ref.ruleId);
     return r ? [r.title, r.summary, r.inForce, r.notice].filter(Boolean).map((x) => x!.replace(/[.\s]*$/, '.')).join(' ') : null;
@@ -118,6 +131,8 @@ export interface SpeakOptions {
 }
 export interface SpeakerConfig extends PlatformSignals {
   enabled: () => boolean; google: () => boolean; rate: () => number;
+  /** True only if Google voices were switched on under the notice that names the guide's lines. Unstated is no. */
+  googleGuide?: () => boolean;
   /** The voice name the player picked, or '' for the best available. Used only where the rules allow that voice. */
   voiceChoice?: () => string;
 }
@@ -183,7 +198,8 @@ export class Speaker {
   voiceFor(ref: SpeechRef, opts: SpeakOptions = {}, localOnly = false): VoiceLike | null {
     if (this.android) return null; // checked here so every chunk, including a resumed one, passes through it
     const witnessLocal = ref.kind === 'witness' && opts.interview !== 'written';
-    const google = !localOnly && !witnessLocal && ref.kind !== 'generated' && this.config.google() ? this.englishGoogle() : [];
+    const guideLocal = ref.kind === 'guide' && !(guideMayGoOnline(ref) && this.config.googleGuide?.() === true);
+    const google = !localOnly && !witnessLocal && !guideLocal && ref.kind !== 'generated' && this.config.google() ? this.englishGoogle() : [];
     const local = this.naturalLocal();
     const allowed = [...google, ...local];
     if (opts.voiceName !== undefined) return allowed.find((v) => v.name === opts.voiceName) ?? null;

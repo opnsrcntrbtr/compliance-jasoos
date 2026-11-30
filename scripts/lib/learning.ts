@@ -7,6 +7,7 @@ import type { Case } from '../../src/engine/types.ts';
 import type { CasePack, PlainRule, Question } from '../../src/learning/types.ts';
 import { inShortProblems, packProblems } from '../../src/learning/check.ts';
 import { GUIDE_NAME, MENU_LINES, MOMENT_LINES, NEXT_LINES, SCREEN_LINES, welcomeActions } from '../../src/learning/guide.ts';
+import { AI_NOTE, HOW_TO_PLAY } from '../../src/learning/how-to-play.ts';
 
 export interface Approvals { [caseId: string]: { on: string; fingerprint: string } }
 type Lines = Record<string, string>;
@@ -107,5 +108,8 @@ export function guideSheet(): string {
   const list = (title: string, o: Record<string, string>) => [`## ${title}`, '', ...Object.entries(o).map(([k, v]) => `- \`${k}\`: ${v}`), ''];
   return [`# Review: what ${GUIDE_NAME} says`, '', 'The guide needs no approval step, so check this wording before publishing.', '',
     ...list('Moments', MOMENT_LINES), ...list('What do I do now?', NEXT_LINES), ...list('What is this screen?', SCREEN_LINES), ...list('Menu', MENU_LINES),
+    ...list('Optional AI help: what the model is told, and the written lines shown instead (`only` is also the refusal)', HOW_TO_PLAY),
+    `Label on AI answers: ${AI_NOTE}`, '',
+    'The model also gets the screen line, the next-step lines and the answering rules in `src/ai/guide-nano.ts`. It gets no case, suspect or rule text.', '',
     `Welcome buttons: ${welcomeActions(() => {}, () => {}).map((a) => a.label).join(' / ')}`, ''].join('\n');
 }

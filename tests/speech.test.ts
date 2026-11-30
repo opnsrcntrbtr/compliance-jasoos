@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, ruleById } from '../src/content';
+import { MOMENT_LINES, SCREEN_LINES } from '../src/learning/guide';
 import { GOOGLE_VOICE_NAMES, RATES, Speaker, bindStops, chunkText, resolveRef, type SpeechPort, type SpeechRef, type Utterance, type VoiceLike } from '../src/audio/speech';
 
 const voice = (name: string, lang: string, localService: boolean, def = false): VoiceLike => ({ name, lang, localService, default: def, voiceURI: name });
@@ -384,5 +385,28 @@ describe('one natural voice by default (the unreal second witness)', () => {
     const { port, speaker } = choose([G_UK, G_US, ...MAC], { google: true });
     speaker.speak(brief);
     expect(port.last().voice.name).toBe('Google US English');
+  });
+});
+
+describe('the guide’s lines', () => {
+  const welcome: SpeechRef = { kind: 'guide', group: 'moment', id: 'welcome' };
+  it('resolve to the written line, and nothing else', () => {
+    expect(resolveRef(welcome)).toBe(MOMENT_LINES.welcome);
+    expect(resolveRef({ kind: 'guide', group: 'screen', id: 'case' })).toBe(SCREEN_LINES.case);
+    expect(resolveRef({ kind: 'guide', group: 'moment', id: 'nope' })).toBeNull();
+    expect(resolveRef({ kind: 'guide', group: 'screen', id: 'toString' })).toBeNull();
+  });
+  const speakerFor = (guideConsent: boolean | undefined) => new Speaker(new Fake(), { userAgent: 'Mozilla/5.0 (Macintosh) Chrome/157', enabled: () => true, google: () => true, rate: () => 1, ...(guideConsent === undefined ? {} : { googleGuide: () => guideConsent }) });
+  const screens = ['case', 'results', 'review', 'home'].map((id): SpeechRef => ({ kind: 'guide', group: 'screen', id }));
+  it('may use a Google voice for the welcome and screen lines, once the notice naming the guide was accepted', () => {
+    for (const ref of [welcome, ...screens]) expect(speakerFor(true).voiceFor(ref)?.name).toBe('Google US English');
+    expect(speakerFor(true).voiceFor({ kind: 'generated', text: 'An AI answer.' })?.localService).toBe(true);
+  });
+  it('stay on the device for players who accepted the older notice', () => {
+    for (const consent of [false, undefined]) for (const ref of [welcome, ...screens]) expect(speakerFor(consent).voiceFor(ref)?.localService).toBe(true);
+    expect(speakerFor(false).voiceFor(brief)?.name).toBe('Google US English'); // what they did agree to still works
+  });
+  it.each(Object.keys(MOMENT_LINES).filter((id) => id !== 'welcome'))('keeps the “%s” line on the device, because when it appears says how the player played', (id) => {
+    expect(speakerFor(true).voiceFor({ kind: 'guide', group: 'moment', id })?.localService).toBe(true);
   });
 });

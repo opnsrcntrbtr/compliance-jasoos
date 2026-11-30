@@ -21,6 +21,14 @@ describe('voice settings', () => {
     mem.set('cd-prefs-v1', JSON.stringify({ motion: false }));
     expect(loadPrefs()).toMatchObject({ readAloud: false, googleVoices: false });
   });
+  it('let Google read the guide only after consent was given under the notice that names it', () => {
+    mem.set('cd-prefs-v1', JSON.stringify({ googleVoices: true }));
+    expect(loadPrefs()).toMatchObject({ googleVoices: true, googleGuide: false });
+    mem.set('cd-prefs-v1', JSON.stringify({ googleVoices: true, googleGuide: 'yes' }));
+    expect(loadPrefs().googleGuide).toBe(false);
+    savePrefs({ googleGuide: true });
+    expect(loadPrefs().googleGuide).toBe(true);
+  });
   it('only treat a real true as consent and only accept the offered rates', () => {
     mem.set('cd-prefs-v1', JSON.stringify({ googleVoices: 'yes', readAloud: 1, autoRead: 'true', rate: 9 }));
     expect(loadPrefs()).toMatchObject({ readAloud: false, googleVoices: false, autoRead: false });
@@ -42,11 +50,15 @@ describe('what the game says about Google voices', () => {
   it('says what goes to Google, that cookies may be logged, and that sent text cannot be recalled', () => {
     for (const part of [/Google's servers/, /IP address/, /cookies/, /never sends what you type or any AI-generated text/, /does not delete anything already sent/]) expect(text).toMatch(part);
   });
+  it('names the guide’s lines among the text that can go to Google, in the notice and on the privacy page', () => {
+    expect(text).toMatch(/guide’s welcome and screen help/);
+    expect(privacy).toMatch(/guide’s welcome and screen help/);
+  });
   it('does not claim the voices are free, private or anonymous, or that nothing is stored', () => {
     expect(text).not.toMatch(/\bfree\b|\bprivate\b|anonymous|nothing is stored|no cookies|processor/i);
   });
   it('keeps the typed-questions promise on the privacy page', () => {
-    expect(privacy).toContain('<td>Questions you type to witnesses</td><td>Your device only (on-device AI)</td><td>To voice the witnesses. Never sent to a server.</td>');
+    expect(privacy).toContain('<td>Questions you type to witnesses or the guide</td><td>Your device only (on-device AI)</td><td>To voice the witnesses and answer questions about how to play. Never sent to a server, and not saved.</td>');
   });
   it('states the Google exception on the privacy page, in the README and in the project rule', () => {
     for (const doc of [privacy, readme, rules]) expect(doc).toMatch(/Google (online )?voices/);

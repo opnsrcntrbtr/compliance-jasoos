@@ -9,6 +9,7 @@ export const speaker = port ? new Speaker(port, {
   maxTouchPoints: navigator.maxTouchPoints,
   enabled: () => loadPrefs().readAloud,
   google: () => loadPrefs().googleVoices,
+  googleGuide: () => loadPrefs().googleGuide,
   rate: voiceRate,
   voiceChoice: () => loadPrefs().voiceName,
 }) : null;

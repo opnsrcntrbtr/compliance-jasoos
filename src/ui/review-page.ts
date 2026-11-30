@@ -87,7 +87,7 @@ export async function renderReview(root: HTMLElement, onExit: () => void): Promi
 
   next();
   root.replaceChildren(h('main', { class: 'debrief review-page' },
-    h('div', { class: 'review-top' }, h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files'), guide?.opener() ?? null),
+    h('div', { class: 'review-top' }, guide?.opener() ?? null, h('button', { class: 'btn ghost', type: 'button', onclick: onExit }, '← Case files')),
     guide?.panel ?? null,
     h('p', { class: 'kicker' }, 'Review'),
     h('h1', {}, 'One question at a time'),

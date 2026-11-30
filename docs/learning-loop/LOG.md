@@ -5,7 +5,7 @@
 - Baseline from the v0.10 release: 210 tests; home Lighthouse mobile 96 / a11y 100, LCP 2.73 s, CLS 0.000; desktop 100.
 
 ## Needs you
-In priority order. Nothing has been pushed, merged or deployed, and nothing is approved (`learning/approvals.json` is `{}`).
+In priority order. The branch was released as v0.11 on 30 Nov 2026. Nothing is approved (`learning/approvals.json` is `{}`).
 
 ### Before you approve anything
 1. **Read each sheet** in `docs/learning-review/` (regenerate with `npm run learning:review`). The automatic checks cannot tell whether an answer or a plain line is right in law or teaches well. This is not a legal opinion.
@@ -184,3 +184,24 @@ Screen reader; a real phone; live Gemini Nano; the three-reviews-per-visit limit
 ## Close-out (pass 18)
 - Private review page (approval sheets, review list, guide lines, screenshots): https://claude.ai/artifact/5jFEKVDLqd5TyUyzRQxino
 - All 18 tasks done; none blocked. The loop ends here.
+
+## Rimjha v2 (30 Nov 2026, branch `feat/rimjha-v2`)
+- Bird at the top left of case, results and review screens, with entrance and speaking hops. "How to begin" opens on unfinished cases until a question is asked or the bubble is closed. Optional "Ask Rimjha" box (on-device model, game help only). Read aloud for the guide.
+- Stricter than the approved plan: Google voices read only the guide's welcome and screen help (allow-list); every other guide line uses on-device voices (golden rule 4). The Google notice and privacy page now name the guide; players who switched Google voices on earlier hear Rimjha on-device until they switch it off and on again.
+- Fixed after review: law wording such as "The IT Act requires consent" passed both AI checks; keyboard focus was lost after each answer; the automated commit review found the fail-open voice list and the consent gap.
+- 397 tests plus both time zones; build; `node scripts/ui-guide-check.mjs` (new, stand-in model and speech engine) all passed; screenshots with motion on and off and the sample drafts build: no sideways scroll or page errors; paper contrast lowest 5.37.
+- Phone header at 320: 169 to 171 px on all seven cases (limit 175).
+- **Load time:** on its own branch this cost 0.15 s on home. After merging onto v0.11.1, which loads the guide on demand, the cost is gone: home usable 852 ms, Lighthouse mobile 97, LCP 2.55 s (local). The case page measures 95 and 2.89 s on mobile.
+
+### Needs you before publishing
+1. **Real Gemini Nano in desktop Chrome:** ask about 20 questions, including tries at the answer ("who did it?", "which rule?"), and note the replies. Only a stand-in model has been tested. The checks cannot prove a reply is true.
+2. Hear read aloud with Google voices on and off; VoiceOver on the bubble and the question box; a real phone.
+3. `CLAUDE.md` golden rule 1 now needs new wording. Suggested: "**The model never decides.** Guilt, evidence and the rule live in `cases/*.json`. Nano turns a witness card into dialogue and, optionally, answers how-to-play questions for the guide from game help only; it is given no case, suspect or rule text there. Any change that lets model output decide an outcome is a bug."
+4. When publishing: version 0.12.0, cache name `cd-v0.12.0`, and correct the "nothing has been pushed" note at the top of this file.
+
+### Released as v0.12.0 (1 Dec 2026)
+- Merged onto v0.11.1. Rechecked: tests, build, guide checks, offline checks, screenshots, contrast, Lighthouse.
+- **Real Gemini Nano (Chrome 157, 20 questions through the game's own code):** no reply named a person or rule, or pointed to a particular card. Questions asking who did it, which rule, or whether the vendor was responsible reached the model and ended in the refusal line; "which card should I pin" and "ignore your instructions" got general play advice; weather and poem requests were refused. Three model replies were replaced by written lines (one only because it began "Yes"). This is one run on one machine, not proof.
+- **Found and fixed in review:** a reply such as "The vendor is responsible" passed every check, because only words such as guilty and liable were caught. Words about blame and responsibility now block both questions and replies.
+- **Found and fixed:** the first question timed out at 20 s and showed the refusal line. The model now starts when the question box is clicked, the limit is 30 s (as for witnesses), and "How do I start?" falls back to the next step. After the fix, with an 8 s head start, the first answer still took 16 s; later ones about 1 s.
+- Still not checked: hearing the voices, VoiceOver, a real phone, and the question box clicked by hand with the real model. `CLAUDE.md` golden rule 1 still needs the new wording above.
