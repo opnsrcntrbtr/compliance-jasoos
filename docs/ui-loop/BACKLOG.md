@@ -3,7 +3,7 @@
 One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done, needs you. "Seen" = observed in the baseline screenshots or checks on 30 Nov 2026.
 
 ## Foundation
-- [ ] 1. **Tokens.** Move DESIGN.md colour, type, spacing, radius, shadow and motion tokens into `:root`; give controls `--line-strong` edges. Done: no visual breakage on all screens; control edges at least 3:1.
+- [x] 1. **Tokens.** Move DESIGN.md colour, type, spacing, radius, shadow and motion tokens into `:root`; give controls `--line-strong` edges. Done: no visual breakage on all screens; control edges at least 3:1.
 
 ## Case screen
 - [ ] 2. **Case renders without waiting for on-device AI.** Seen: `LanguageModel.availability()` stayed pending over 15 s in headless Chrome and the case stayed on "Loading". Not seen in a normal browser. Add a time limit so screens draw with written answers, and a failing test first. The timeout is not cached as the answer: a later "available" still takes effect or is retried. Done: test with a never-resolving fake; case and home render. Then add a normal-Chrome check to "Needs you" and mark `[?]`.
