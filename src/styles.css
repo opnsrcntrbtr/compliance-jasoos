@@ -275,9 +275,6 @@ body.no-motion *, body.no-motion *::before { animation: none !important; transit
 .badges-new, .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 14px 0; }
 .badge { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--desk-line); background: var(--desk-raised); }
 .badge > div { display: grid; }
-.badge-seal { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 1.1rem; background: var(--desk-line); color: var(--paper-quiet); }
-.badge.earned .badge-seal { background: radial-gradient(circle at 30% 30%, #ffd28f, var(--saffron-bright) 60%, var(--saffron)); color: var(--desk); }
-.badge.locked { opacity: .6; }
 
 /* share */
 .share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin: 28px 0; padding: 18px; border: 1px solid var(--desk-line); border-radius: var(--r); background: var(--desk-raised); }
@@ -643,3 +640,20 @@ a.btn { text-decoration: none; display: inline-block; }
 .debrief .rule-card { background: var(--grain-ink), var(--manila); border-radius: var(--r-paper); border-top: 5px solid var(--stamp-red); box-shadow: var(--lift-paper); }
 .debrief .two { margin-top: var(--s-8); }
 .score-title { margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--desk-line); }
+
+/* Badge seals, drawn in SVG. Locked badges differ by shape, not by fading the text. */
+.badge-seal { width: 40px; height: 40px; flex: none; }
+.seal-wax { fill: var(--saffron-bright); }
+.badge-seal.on .seal-ring { fill: none; stroke: var(--saffron); stroke-width: 1.5; }
+.badge-seal.on .seal-mark { fill: var(--desk); }
+.badge-seal.off .seal-ring { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 4 4; }
+.badge-seal.off .seal-mark { fill: none; stroke: var(--paper-quiet); stroke-width: 1.2; }
+.badge.locked { background: transparent; border-style: dashed; }
+/* Score breakdown as a paper receipt. */
+.score-box .tally { padding: var(--s-3) var(--s-4) var(--s-6); background: var(--grain-ink), var(--manila); color: var(--ink); border-radius: var(--r-paper) var(--r-paper) 0 0;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 100%; }
+.score-box .tally li { border-bottom-color: #b9a97f; }
+.score-box .tally .neg { color: var(--stamp-red); }
+.score-box .tally .pos { color: var(--teal-ink); }
+.score-box .tally li.sum { border-top-color: var(--ink); color: var(--ink); }
+.score-box .tally li.sum span { color: var(--ink); }

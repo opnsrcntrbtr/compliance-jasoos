@@ -8,6 +8,7 @@ import { rankFor } from '../engine/codename';
 import { BADGES, cleanStreak, earnedBadges } from '../engine/badges';
 import { sharePanel } from './share';
 import { listenTo } from './listen';
+import { badgeSeal } from './art';
 import { compareProof } from '../engine/feedback';
 
 export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
@@ -75,7 +76,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
   ) : null;
 
   const badgeBox = fresh.length ? h('section', { class: 'badges-new', 'aria-label': 'Badges earned' },
-    ...fresh.map((x) => h('div', { class: 'badge earned' }, h('span', { class: 'badge-seal', 'aria-hidden': 'true' }, '★'), h('div', {}, h('strong', {}, x.title), h('span', { class: 'muted small' }, x.how))))) : null;
+    ...fresh.map((x) => h('div', { class: 'badge earned' }, badgeSeal(true), h('div', {}, h('strong', {}, x.title), h('span', { class: 'muted small' }, x.how))))) : null;
 
   // ---------- stage 1: commit to a change before reading (skippable, ungraded, never stored or sent) ----------
   const cmp = compareProof(c, lastProof);

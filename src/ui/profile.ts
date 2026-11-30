@@ -5,7 +5,7 @@ import { rankFor, RANKS, rankInitials } from '../engine/codename';
 import { MAX_CASE_SCORE } from '../engine/engine';
 import { BADGES, bestStreak, cleanStreak, earnedBadges } from '../engine/badges';
 import { h } from './dom';
-import { s } from './art';
+import { badgeSeal, s } from './art';
 
 /** Your detective profile: rank, stats, badges, per-case results and rank history. */
 export async function renderProfile(root: HTMLElement, onExit: () => void, openCase: (id: string) => void, onBoard: () => void): Promise<void> {
@@ -100,7 +100,7 @@ export async function renderProfile(root: HTMLElement, onExit: () => void, openC
     ),
     skills,
     h('section', {}, h('h2', {}, 'Badges'), h('div', { class: 'badge-grid' }, ...BADGES.map((b) =>
-      h('div', { class: `badge ${earned.has(b.id) ? 'earned' : 'locked'}` }, h('span', { class: 'badge-seal', 'aria-hidden': 'true' }, earned.has(b.id) ? '★' : '☆'), h('div', {}, h('strong', {}, b.title), h('span', { class: 'muted small' }, b.how)))))),
+      h('div', { class: `badge ${earned.has(b.id) ? 'earned' : 'locked'}` }, badgeSeal(earned.has(b.id)), h('div', {}, h('strong', {}, b.title), h('span', { class: 'muted small' }, b.how), earned.has(b.id) ? null : h('span', { class: 'visually-hidden' }, 'Not earned yet')))))),
     h('section', {}, h('h2', {}, 'Cases'), h('div', { class: 'tbl-wrap' }, caseTable)),
   ));
 

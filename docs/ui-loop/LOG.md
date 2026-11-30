@@ -102,3 +102,9 @@
 - Order unchanged. Verdict block with a larger stamp and lamp glow; the three proof columns are panels with coloured top edges (each also headed in words); the take-away stands alone and centred; the rule card matches the case-screen paper; the score starts its own section.
 - Checked at 320 with motion on, on the unsolved path: heading takes focus, the file stays hidden until Compare or Skip, focus then moves to "Your proof and the file"; no sideways scroll. Solved path covered by the screenshot script.
 - Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-15/`.
+
+## Pass 16: score receipt and badge seals
+- Score breakdown is a manila receipt with a torn lower edge; plus and minus keep their signs as well as colour.
+- `badgeSeal()` in `art.ts` draws a filled scalloped seal when earned and a dashed ring with an outline star when locked, replacing the star characters on the results and profile screens. Locked badges are no longer faded to 60%; they have a dashed border and a hidden "Not earned yet" for screen readers. No new points or badges.
+- Played case 1 at 320 with a hint and one wrong accusation: receipt shows 100, -25, -10, +5, +5, 75 of 110; 1 earned and 5 locked seals on the profile; no page errors.
+- Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-16/`.

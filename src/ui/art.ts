@@ -74,6 +74,19 @@ export function paperFor(title: string): string {
   return 'paper-card';
 }
 
+/** A drawn wax seal for a badge: scalloped and filled when earned, a plain dashed ring when still locked. */
+export function badgeSeal(earned: boolean): SVGSVGElement {
+  const scallop = Array.from({ length: 32 }, (_, i) => {
+    const r = i % 2 ? 16.5 : 19, a = (i / 32) * Math.PI * 2;
+    return `${(20 + r * Math.cos(a)).toFixed(1)},${(20 + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  const star = 'M20 11 L22.4 16.8 L28.6 17.2 L23.8 21.2 L25.3 27.3 L20 24 L14.7 27.3 L16.2 21.2 L11.4 17.2 L17.6 16.8 Z';
+  return s('svg', { viewBox: '0 0 40 40', class: `badge-seal ${earned ? 'on' : 'off'}`, 'aria-hidden': 'true', focusable: 'false' },
+    ...(earned
+      ? [s('polygon', { points: scallop, class: 'seal-wax' }), s('circle', { cx: 20, cy: 20, r: 13, class: 'seal-ring' }), s('path', { d: star, class: 'seal-mark' })]
+      : [s('circle', { cx: 20, cy: 20, r: 17, class: 'seal-ring' }), s('path', { d: star, class: 'seal-mark' })]));
+}
+
 // ---------- the city map ----------
 // Coined districts of a fictional harbour city, named like old bazaars and bunders
 // (kagaz: paper, laltain: lantern, namak: salt, taamba: copper, siyahi: ink, lehar: wave, peetal: brass, kinara: shore). Positions are in a 800 x 440 viewBox.
