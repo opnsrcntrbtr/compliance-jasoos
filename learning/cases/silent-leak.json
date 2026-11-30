@@ -1,0 +1,132 @@
+{
+  "caseId": "silent-leak",
+  "link": {
+    "parts": [
+      {
+        "id": "leaks",
+        "label": "Data leaks are among the incidents to report",
+        "span": "which include data breaches and data leaks"
+      },
+      {
+        "id": "clock",
+        "label": "Report within the time limit, counted from noticing",
+        "span": "within 6 hours of noticing them"
+      },
+      {
+        "id": "logs",
+        "label": "How long logs are kept, and where",
+        "span": "keep logs securely for a rolling 180 days within India"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "scope",
+        "answer": "leaks",
+        "why": "It shows other customers’ details were exposed, which is what makes this a data leak."
+      },
+      {
+        "factId": "status-note",
+        "answer": "clock",
+        "why": "The team planned to report days after the bug was noticed."
+      },
+      {
+        "factId": "log-retention",
+        "answer": "logs",
+        "why": "The logs are kept for a shorter time than the rule asks, and outside India."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "clock",
+      "text": "Start the reporting clock the moment anyone notices, and report what is known within it",
+      "fixes": true,
+      "why": "This removes the wait for a complete picture, which is what delayed the report."
+    },
+    {
+      "id": "final",
+      "text": "Report once the number of affected customers is final, so the report is accurate",
+      "fixes": false,
+      "why": "This is the team’s own plan. A more complete report later does not recover the time."
+    },
+    {
+      "id": "logs",
+      "text": "Keep the chatbot logs securely in India for a rolling 180 days",
+      "fixes": true,
+      "why": "This fixes both gaps in the log card: how long they are kept and where."
+    },
+    {
+      "id": "prompt",
+      "text": "Block the exact wording that exposed the details, and close the ticket",
+      "fixes": false,
+      "why": "Blocking one phrase leaves the reporting delay and the log gaps as they were."
+    }
+  ],
+  "recall": [
+    {
+      "id": "silent-leak-r1",
+      "q": "In that case’s rule, from what moment is the reporting time counted?",
+      "options": [
+        {
+          "text": "From when the full impact is known",
+          "right": false,
+          "why": "The rule does not wait for the impact to be measured."
+        },
+        {
+          "text": "From when the bug is fixed",
+          "right": false,
+          "why": "Fixing the bug does not start or restart the time."
+        },
+        {
+          "text": "From noticing the incident",
+          "right": true,
+          "why": "The rule counts from noticing it."
+        }
+      ]
+    },
+    {
+      "id": "silent-leak-r2",
+      "q": "What does the same rule require for logs?",
+      "options": [
+        {
+          "text": "Keep them securely for a rolling 180 days within India",
+          "right": true,
+          "why": "This is the rule’s log requirement."
+        },
+        {
+          "text": "Keep them for as long as the company finds useful",
+          "right": false,
+          "why": "The rule sets the period itself."
+        },
+        {
+          "text": "Keep them anywhere, provided they are encrypted",
+          "right": false,
+          "why": "The rule asks for them to be kept within India."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "silent-leak-s1",
+    "story": "At Pahadjheel Pay, a fictional payments company, an engineer notices that people outside the company have downloaded a file of customers’ phone numbers. A manager wants to wait for an outside firm to finish investigating before anything is reported.",
+    "q": "Using the rule from your finished case, what should happen about reporting?",
+    "same": "In both, the time runs from noticing, not from knowing everything.",
+    "options": [
+      {
+        "text": "Wait for the investigation, so that CERT-In gets confirmed facts",
+        "right": false,
+        "why": "The rule’s time is counted from noticing, not from the end of an investigation."
+      },
+      {
+        "text": "Report to CERT-In within 6 hours of noticing, without waiting for the investigation to end",
+        "right": true,
+        "why": "A data leak is among the incidents to report, and the time runs from noticing."
+      },
+      {
+        "text": "Report only if a customer complains",
+        "right": false,
+        "why": "The duty does not depend on a complaint."
+      }
+    ]
+  }
+}

@@ -240,7 +240,7 @@ Home must load `virtual:learning` with a dynamic `import()` **after** it has ren
 
 ### Tasks 13–16: Draft the material
 **Files:** `learning/rules-in-short.json`, `learning/cases/<case-id>.json`, one per case.
-**Progress:** 13 done (pass 14); 14 done (pass 15).
+**Progress:** 13 done (pass 14); 14 done (pass 15); 15 done (pass 16).
 - 13: plain lines for all 9 offered rules. 14: cases 1 and 2. 15: cases 3 and 4. 16: cases 5, 6 and 7 (6 stays unapprovable).
 - [ ] For each: write only from the rule's `summary` and that case's facts. Where a card could fairly fit two parts, leave it out; if fewer than 2 cards or 2 parts remain, set `link: null` and log why. Non-fixes must be tempting and clearly explained. Scenarios use new coined names (CLAUDE.md rule 5); web-search each and log the result.
 - [ ] Run `npm run validate:learning`; then read each pack back against the rule text and log every judgement you are unsure of under "Needs you". Never run approve. Commit `learning: draft practice for cases N (unapproved)`.

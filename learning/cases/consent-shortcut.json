@@ -1,0 +1,127 @@
+{
+  "caseId": "consent-shortcut",
+  "link": {
+    "parts": [
+      {
+        "id": "noaccess",
+        "label": "No access to the phone’s contacts, files or call records",
+        "span": "These apps must not access phone resources such as files and media, contact lists, call logs or telephony"
+      },
+      {
+        "id": "audit",
+        "label": "There must be a trail showing what was consented to",
+        "span": "an audit trail"
+      }
+    ],
+    "cards": [
+      {
+        "factId": "permission-screen",
+        "answer": "noaccess",
+        "why": "The screen asks for access to contacts and photos, which the app must not access."
+      },
+      {
+        "factId": "no-audit",
+        "answer": "audit",
+        "why": "Only the fact of a permission is logged. There is no record of what the borrower was told or when."
+      },
+      {
+        "factId": "no-gro",
+        "answer": "none",
+        "why": "A missing grievance officer concerns a different digital lending duty, not either of these parts."
+      }
+    ]
+  },
+  "fixes": [
+    {
+      "id": "wording",
+      "text": "Rewrite the permission screen in friendlier, clearer words",
+      "fixes": false,
+      "why": "Clearer words still ask for the same access, with no way to say no."
+    },
+    {
+      "id": "later",
+      "text": "Keep reading contacts, but delete them once the loan is decided",
+      "fixes": false,
+      "why": "The app must not access contact lists at all. Deleting them afterwards does not change that."
+    },
+    {
+      "id": "stop",
+      "text": "Stop the app reading contacts and photos, and remove those inputs from the scorer",
+      "fixes": true,
+      "why": "This ends the access the rule bars. The file shows these inputs added very little."
+    },
+    {
+      "id": "record",
+      "text": "Record what each borrower was told and agreed to, and let them withdraw consent in the app",
+      "fixes": true,
+      "why": "This gives the missing trail and lets a borrower take consent back."
+    }
+  ],
+  "recall": [
+    {
+      "id": "consent-shortcut-r1",
+      "q": "Under the rule in that case, may the lending app read a borrower’s contact list if the borrower agrees?",
+      "options": [
+        {
+          "text": "Yes, if the borrower’s consent is prior and explicit",
+          "right": false,
+          "why": "The ban on reaching into contact lists is separate from the consent requirement."
+        },
+        {
+          "text": "Yes, if the contacts make the credit score more accurate",
+          "right": false,
+          "why": "Being useful to the model does not lift the ban."
+        },
+        {
+          "text": "No: these apps must not access contact lists",
+          "right": true,
+          "why": "The rule names contact lists among the phone resources the app must not access."
+        }
+      ]
+    },
+    {
+      "id": "consent-shortcut-r2",
+      "q": "What kind of phone access can that rule allow, with explicit consent?",
+      "options": [
+        {
+          "text": "One-time access to something like the camera, microphone or location, needed only for onboarding or KYC",
+          "right": true,
+          "why": "The rule allows this narrow, one-time access with explicit consent."
+        },
+        {
+          "text": "Ongoing access to call logs for fraud checks",
+          "right": false,
+          "why": "Call logs are among the resources the app must not access."
+        },
+        {
+          "text": "Any access the borrower accepts on the first screen",
+          "right": false,
+          "why": "Consent does not open every kind of access."
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "id": "consent-shortcut-s1",
+    "story": "Tarangpul Finance, a fictional non-bank lender, has a lending app. At sign-up it asks, with explicit consent, to use the camera once for the borrower’s identity check. It also asks to read call logs, to judge how settled the borrower’s life is.",
+    "q": "Which of these requests does the rule from your finished case rule out?",
+    "same": "In both, a lender wanted extra phone data for scoring. What a model could learn from it does not make the access allowed.",
+    "options": [
+      {
+        "text": "Both, because a lending app may never use anything on the phone",
+        "right": false,
+        "why": "The rule can allow one-time access needed only for onboarding or KYC, with explicit consent."
+      },
+      {
+        "text": "Reading the call logs; the one-time camera use for the identity check can be allowed",
+        "right": true,
+        "why": "Call logs are barred. One-time access needed only for onboarding or KYC can be allowed with explicit consent."
+      },
+      {
+        "text": "Neither, as long as the borrower agrees to both",
+        "right": false,
+        "why": "Agreement does not allow access to call logs."
+      }
+    ]
+  }
+}
