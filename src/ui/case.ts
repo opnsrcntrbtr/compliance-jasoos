@@ -108,7 +108,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
     cards.replaceChildren(...state.found.map((id) => {
       const f = factById(c, id)!;
       const on = pinned.has(id);
-      return h('article', { class: `card ${paperFor(f.title)} ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
+      return h('div', { class: `card ${paperFor(f.title)} ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
         on ? h('span', { class: 'pin-tag', 'aria-hidden': 'true' }, 'Pinned') : null,
         h('h3', {}, f.title),
         h('p', { class: 'evidence' }, f.text),

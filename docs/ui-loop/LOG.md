@@ -127,3 +127,12 @@
 - Failing check before the change: the screenshot script reported "no heading" for the league page. After it, the script reports no problems on any screen at 320 and 1280.
 - Tests 210/210, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-19-before/`, `shots/pass-19/`.
 - Not seen: signed-in account, joined league, populated leaderboard (production server is blocked by the script on purpose).
+
+## Pass 20: whole-game pass
+- Accusation bar: status wraps beside Accuse; at 1280 the button stays on one row on all seven cases (one case still wraps at 1101). Transcript share at 1280x800 now 50 to 60%; with Listen on 44 to 54% (one case 1 point under the 45% target).
+- Accessibility audit of inner pages found the case screen at 99 on desktop (older than this loop: `article` with `role="listitem"`); evidence cards are now `div`. Lighthouse accessibility, mobile and desktop, in each page's starting state: case, settings, profile, leaderboard 100.
+- Motion: no running animations or transitions with reduced motion or with the in-game switch off, sampled through tour, case, results and settings; they run when allowed.
+- Full screenshot run at 320, 768 and 1280: every screen rendered, no sideways scroll, no page errors.
+- Final: 210/210 tests (190 before the loop), build passes. Home page Lighthouse, median of 3: mobile 96 / 100 / 100 / 100, LCP 2.73 s, CLS 0.000; desktop 100 all four. Same as baseline; mobile LCP is still above 2.5 s.
+- No changes under `rules/`, `cases/`, `src/engine/`, `server/`, `evals/`, `public/` or `index.html`. Nothing pushed or deployed. Service-worker cache not bumped (release step).
+- Not checked: real phone, screen reader, live on-device AI, forced-colours mode, signed-in LinkedIn and league views.

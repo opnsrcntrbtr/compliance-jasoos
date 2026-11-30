@@ -685,3 +685,9 @@ a.btn { text-decoration: none; display: inline-block; }
 .profile-page > h2 + * { margin-top: 0; }
 .leaderboard .feedback.bad { margin-bottom: var(--s-3); }
 .profile-page .rank-list li, .league-list li, .ledger li { border-radius: var(--r); }
+/* Wide screens: the status wraps beside Accuse instead of pushing the button onto a second row. */
+@media (min-width: 1101px) {
+  .charge-go { flex: 1 1 220px; min-width: 0; justify-content: flex-end; margin-left: 0; }
+  .accuse-status { min-width: 0; text-align: right; }
+  .accuse-bar .btn.accuse { flex: none; }
+}

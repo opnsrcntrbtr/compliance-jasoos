@@ -32,7 +32,7 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - [?] 19. **Profile, leaderboard, account, league.** One panel and table style; offline and error states with a heading and a way back. Seen: league page shows no heading when the server cannot be reached. Done: harness reports no missing heading.
 
 ## Finish
-- [ ] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
+- [x] 20. **Whole-game pass.** Also: at 1280 with nothing chosen, the long "To accuse" status pushes the Accuse button onto a second row (seen in pass 14). Compare all screenshots with `baseline/`, fix inconsistencies, check reduced motion and the in-game motion switch, bump the service-worker cache if the repo does that on release, write the "Needs you" list.
 
 ## Needs you
 - Item 2: open the game in normal desktop Chrome, with and without Gemini Nano downloaded. Check witnesses are live when it is ready. On a first screen where the check takes over 2 s, that case uses written answers; the next screen picks up the late answer. The new home line "Chrome has not yet said…" is new copy; check the wording. Home does not update that line by itself if the answer arrives while you stay on it.
@@ -42,3 +42,6 @@ One item per pass, top to bottom. Status: `[ ]` open · `[x]` done · `[?]` done
 - Item 12: the profile card (rank, codename, progress, New codename, LinkedIn sign-in) is now below the case list; Leaderboard, Profile and Settings moved to a row under the intro. This makes sign-in and rank less visible. Keep, or move the card back up?
 - Item 13: the city map now sits below the case folders in a "Cases on the city map" section, open on desktop and closed on phones. Check that you are happy for the map to be less prominent.
 - Item 19: check the new league error wording. Left as it was: when the server cannot be reached, the account page says LinkedIn sign-in "is being switched on", and error messages show browser text such as "Failed to fetch". The signed-in and joined-league views were not seen (they need the live server).
+- Before publishing: bump the service-worker cache name in `public/sw.js` with the release version, as earlier releases did. The loop did not release anything.
+- Play one case end to end on a real phone and in desktop Chrome, and once with a screen reader. None of these was done.
+- `src/styles.css`: most passes added an override block at the end, so some older rules are now overridden and not removed. Worth merging before more styling work.
