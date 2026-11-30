@@ -106,6 +106,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       const f = factById(c, id)!;
       const on = pinned.has(id);
       return h('article', { class: `card ${paperFor(f.title)} ${on ? 'pinned' : ''} ${fresh.includes(id) ? 'fresh' : ''}`, role: 'listitem', 'data-id': id },
+        on ? h('span', { class: 'pin-tag', 'aria-hidden': 'true' }, 'Pinned') : null,
         h('h3', {}, f.title),
         h('p', { class: 'evidence' }, f.text),
         h('button', { class: 'pin', type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: () => { on ? pinned.delete(id) : pinned.add(id); drawCards(); drawAccuse(); cards.querySelector<HTMLElement>(`[data-id="${id}"] button`)?.focus(); } }, on ? 'Unpin' : 'Pin as proof'),

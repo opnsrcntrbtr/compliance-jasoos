@@ -47,3 +47,8 @@
 - No requests outside the preview server apart from the already-blocked API.
 - Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100; run before the final small glow reduction). Screenshots: `shots/pass-06/`.
 - Marked needs you: texture strength is a taste call.
+
+## Pass 7: evidence cards
+- Paper grain on all four paper styles; square paper corners; rows level with the pin button at the bottom; empty circle mark removed (it was decoration on one style only and read as a radio button).
+- Pinned state: red pin, "Pinned" stamp (hidden from screen readers, which already get the button's pressed state), red edge, filled button. White on stamp red 7.44:1; stamp red on manila 5.89:1 (calculated).
+- Tests 194/194, build passes. Lighthouse unchanged (96 / 100; a11y 100). Screenshots: `shots/pass-07/`.

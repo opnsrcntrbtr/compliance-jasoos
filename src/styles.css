@@ -205,7 +205,6 @@ button, select, input { font: inherit; }
 .card.paper-tape { background: #efeadf; border-top: 6px dotted #c9bfa9; border-bottom: 6px dotted #c9bfa9; }
 .card.paper-tape .evidence { font-family: var(--mono); font-size: .86rem; }
 .card.paper-card { background: var(--manila); }
-.card.paper-card::after { content: ''; position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border: 2px solid rgba(154,77,6,.35); border-radius: 50%; transform: rotate(-12deg); }
 
 /* score + ledger */
 .score-box { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; margin: 18px 0; padding: 16px 20px; border: 1px solid var(--desk-line); border-radius: var(--r); background: var(--desk-raised); }
@@ -538,3 +537,20 @@ a.btn { text-decoration: none; display: inline-block; }
   box-shadow: inset 0 10px 24px rgba(0,0,0,.35), inset 0 -10px 24px rgba(0,0,0,.25);
 }
 .proof-slot { background: rgba(16,18,22,.82); }
+
+/* Evidence cards: paper grain, level rows, and a pinned state that reads without colour. */
+:root { --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+.cards { align-items: stretch; }
+.card { display: flex; flex-direction: column; border-radius: var(--r-paper); box-shadow: var(--lift-paper); }
+.card .pin { align-self: flex-start; margin-top: auto; min-height: 28px; }
+.card, .card.paper-card { background: var(--grain-ink), var(--manila); }
+.card.paper-chat { background: var(--grain-ink), #f4f1ea; }
+.card.paper-tape { background: var(--grain-ink), #efeadf; }
+.card.paper-memo { background: var(--grain-ink), repeating-linear-gradient(var(--manila) 0 22px, #e3d5b3 22px 23px); }
+.card::before { width: 14px; height: 14px; margin-left: -7px; top: -7px; background: radial-gradient(circle at 35% 30%, #d6d3d1, #78716c 70%); }
+.card.pinned { box-shadow: 0 0 0 2px var(--stamp-red), var(--lift-paper); }
+.card.pinned::before { background: radial-gradient(circle at 35% 30%, #e0705f, var(--stamp-red) 70%); }
+.card.pinned h3 { padding-right: 64px; }
+.pin-tag { position: absolute; top: 8px; right: 8px; font: 700 var(--t-xs)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--stamp-red); border: 2px solid currentColor; border-radius: 2px; padding: 3px 5px; transform: rotate(3deg); }
+.card.pinned .pin { background: var(--stamp-red); border-color: var(--stamp-red); color: #fff; font-weight: 600; }
+@media (max-width: 700px) { .card .pin { min-height: 36px; padding-inline: 14px; } }
