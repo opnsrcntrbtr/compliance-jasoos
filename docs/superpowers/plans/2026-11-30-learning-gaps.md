@@ -61,7 +61,7 @@ export function whatNow(s: CaseSnapshot): keyof typeof NEXT_LINES;
 export function shouldSpeak(m: Moment, prefs: { guide: boolean; guideSeen: string[]; tutorialDone: boolean }, shownThisVisit: Set<Moment>): boolean;
 export function lineProblems(line: string, cases: Case[], rules: Rule[]): string[];
 ```
-- [ ] **Step 1: failing tests.**
+- [x] **Step 1: failing tests.**
 ```ts
 const s = (o: Partial<CaseSnapshot> = {}) => ({ asked: 0, pinned: 0, culprit: false, rule: false, ...o });
 expect(whatNow(s())).toBe('ask');
@@ -81,9 +81,9 @@ expect(lineProblems('The SEBI one fits.', CASES, RULES)).not.toEqual([]);
 expect(lineProblems('You have 3 tries.', CASES, RULES)).not.toEqual([]);
 expect(lineProblems('One. Two. Three.', CASES, RULES)).not.toEqual([]);
 ```
-- [ ] **Step 2:** `npx vitest run tests/guide.test.ts` → fails, module missing.
-- [ ] **Step 3:** implement. `lineProblems` flags, case-insensitively: any suspect name, rule `short` or id, fact title; regulator names and `section|regulation|para <n>`, `Act`; any digit other than `10` (the hint cost); more than 2 sentences. Lines say what to do, never which person, rule or card.
-- [ ] **Step 4:** tests pass. **Step 5:** commit `guide: lines, next-step logic and a line safety check`.
+- [x] **Step 2:** `npx vitest run tests/guide.test.ts` → fails, module missing.
+- [x] **Step 3:** implement. `lineProblems` flags, case-insensitively: any suspect name, rule `short` or id, fact title; regulator names and `section|regulation|para <n>`, `Act`; any digit other than `10` (the hint cost); more than 2 sentences. Lines say what to do, never which person, rule or card.
+- [x] **Step 4:** tests pass. **Step 5:** commit `guide: lines, next-step logic and a line safety check`.
 
 ### Task 2: Mascot and bubble
 
