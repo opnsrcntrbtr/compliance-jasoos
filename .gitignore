@@ -14,3 +14,7 @@ research_notes/
 # UI loop screenshots (kept locally)
 docs/ui-loop/baseline/
 docs/ui-loop/shots/
+
+# learning loop screenshots and drafts preview
+docs/learning-loop/shots/
+dist-review/
