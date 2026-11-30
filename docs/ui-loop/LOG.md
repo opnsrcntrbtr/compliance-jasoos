@@ -78,3 +78,9 @@
 - Rule text unchanged: `rules/rules.json` checksum same before and after; no changes under `rules/` or `cases/`.
 - Lowest computed text contrast across the folder and open rule cards on all seven cases (225 elements, against a darkened paper to allow for grain): 5.51:1.
 - Tests 201/201, build passes. Lighthouse unchanged (96 / 100; a11y 100). Fit check from pass 10: nothing clipped. Screenshots: `shots/pass-11/`.
+
+## Pass 12: home order
+- Order is now intro, start/case of the week, case files, profile card, footer. Leaderboard, Profile and Settings are a nav row under the intro. AI status is a quiet line instead of a box. Less top space. The static header text in `index.html` is unchanged; its shared classes get the same new styles.
+- "Case files" heading, distance from top (headless Chrome): 1280 wide 909 to 675 px (964 to 727 with the AI download button); 390 wide 1454 to 1079; 320 wide 1708 to 1281. Start button: 562 to 535 at 1280, 885 to 798 at 320. First case card: 1532 to 1298 at 1280 (the map still sits above the cards, item 13).
+- Tests 201/201, build passes. Lighthouse unchanged: mobile 96, LCP 2.73 s, CLS 0.000 (measured before a final profile button wrapping fix). Screenshots: `shots/pass-12/`.
+- Marked needs you: rank and sign-in are less prominent.

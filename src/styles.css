@@ -600,3 +600,19 @@ a.btn { text-decoration: none; display: inline-block; }
 .rail .folder .listen-voice, .rail .rule .listen-voice { color: var(--ink-quiet); }
 .rail .folder :focus-visible, .rail .rule :focus-visible { outline-color: var(--saffron); }
 @media (max-width: 1100px) { .rail .folder, .rail .rule, .rail .hint-btn { max-width: 70ch; } }
+
+/* Home: the way into a case comes early. These header classes also style the static shell in index.html. */
+.home { padding-top: var(--s-8); }
+.home-head .lede { margin-bottom: var(--s-2); }
+.nano-status { margin: var(--s-2) 0; padding: 0; border: 0; background: none; color: var(--paper-quiet); font-size: var(--t-s); }
+.home-nav { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+.home-nav .btn { min-height: 32px; }
+.hero-grid { margin-top: var(--s-4); }
+.row-between { margin-top: var(--s-6); }
+.profile { margin-top: var(--s-8); }
+@media (max-width: 700px) {
+  .home { padding-top: var(--s-6); }
+  .home-nav .btn { min-height: 40px; flex: 1 1 0; }
+}
+.profile .profile-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--s-2); }
+.profile .profile-actions .btn { white-space: nowrap; }
