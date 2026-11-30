@@ -9,6 +9,7 @@ import { BADGES, cleanStreak, earnedBadges } from '../engine/badges';
 import { sharePanel } from './share';
 import { listenTo } from './listen';
 import { badgeSeal } from './art';
+import { plainRule } from './plain';
 import { compareProof } from '../engine/feedback';
 
 export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solved: boolean, note: string | undefined, onExit: () => void, onNext: (() => void) | null, best = false, onBoard?: () => void, mainRule = true, firstPlay = false): void {
@@ -124,6 +125,7 @@ export function renderDebrief(root: HTMLElement, c: Case, state: CaseState, solv
       h('p', { class: 'kicker' }, 'The real rule'),
       h('h2', {}, r.title),
       r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
+      plainRule(c, r.id),
       listenTo('debrief-rule', 'the real rule', { kind: 'rule', ruleId: r.id }),
       h('p', {}, r.summary),
       h('p', { class: 'muted small' }, `${r.inForce} · checked ${r.checkedOn}`),

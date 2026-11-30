@@ -8,6 +8,8 @@ import type { SpeechRef } from '../audio/speech';
 import { canListen, listen, listenControl, listenTo } from './listen';
 import { startTutorial } from './tutorial';
 import { mountGuide } from './guide';
+import { plainRule } from './plain';
+import { loadPractice } from '../learning/bundle';
 import { MENU_LINES, NEXT_LINES, welcomeActions, whatNow } from '../learning/guide';
 import { ruleById } from '../content';
 import { WitnessVoice } from '../ai/voice';
@@ -29,7 +31,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const voices = new Map<string, WitnessVoice>();
   const prefs = loadPrefs();
   let current: Witness = c.witnesses[0];
-  const avail = await nanoAvailability(true);
+  const [avail] = await Promise.all([nanoAvailability(true), loadPractice()]);
   const live = prefs.useNano && avail === 'available';
 
   // ---------- header ----------
@@ -86,6 +88,7 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
       const r = ruleById(id)!;
       return h('details', { class: 'rule' },
         h('summary', {}, r.short),
+        plainRule(c, id),
         h('p', { class: 'rule-title' }, r.title),
         r.notice ? h('p', { class: 'rule-notice' }, r.notice) : null,
         listenTo(`rule-${id}`, `the rule: ${r.short}`, { kind: 'rule', ruleId: id }),

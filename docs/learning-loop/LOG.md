@@ -58,3 +58,10 @@
 - The first build failed its type check (a mistake in the profile page edit), and the first browser check therefore ran against the old build; fixed and re-run. Browser at 320: with practice data and no first tries, Export and Delete appear and Delete clears the record.
 - Found and fixed, present in the released version: the privacy page scrolled sideways 36 px at 320.
 - Build and typecheck clean; Lighthouse unchanged; profile screenshots OK. Protected diff empty; approvals `{}`.
+
+## Pass 8: plain rule lines (Task 7)
+- `plainLine()` shows a line only when every rule the case offers has one; `src/ui/plain.ts` renders "In short:" first with the note that the fuller summary and source follow, in the rule book and on the results rule card; drafts say "Draft, not approved". No Listen button for it. Rule text itself unchanged.
+- The material is loaded on demand (`src/learning/bundle.ts`) and builds as a separate chunk, so it does not join the first download. `content.ts` needed no change.
+- Test first (4 cases), 311/311; build and typecheck clean.
+- Production preview: no plain lines on any of the 7 cases. Sample drafts preview: cases 1 to 3 show lines on all four rules (every rule they offer has a sample line), cases 4 to 7 show none; results card shows it with the draft label. Sample words absent from `dist/`, present in `dist-review/`.
+- Lighthouse unchanged; screenshots `shots/pass-08*`. Protected diff empty; approvals `{}`. Paper contrast script comes in Task 12; the box uses colour pairs already measured on paper.

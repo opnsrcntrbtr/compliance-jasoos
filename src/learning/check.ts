@@ -90,3 +90,14 @@ export function inShortProblems(lines: Record<string, string>, rules: PlainRule[
     return invented.length ? [...out, `${id}: has ${invented.join(', ')}, which the rule does not`] : out;
   });
 }
+
+/**
+ * The plain line to show for a rule in a case, or null. A case shows lines only when every rule it
+ * offers has one, so that a line never singles out the answer. `draftLines` is empty in normal builds.
+ */
+export function plainLine(c: Case, ruleId: string, rules: PlainRule[], draftLines: Record<string, string>): { line: string; draft: boolean } | null {
+  const of = (id: string) => draftLines[id] ?? rules.find((r) => r.id === id)?.inShort;
+  if (!c.rules.includes(ruleId) || c.rules.some((id) => !of(id))) return null;
+  const line = of(ruleId)!;
+  return { line, draft: line !== rules.find((r) => r.id === ruleId)?.inShort };
+}

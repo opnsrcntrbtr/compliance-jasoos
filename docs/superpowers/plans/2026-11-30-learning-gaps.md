@@ -191,8 +191,8 @@ export const deleteLearning: () => void;
 
 **Files:** Modify `src/content.ts`, `src/ui/case.ts` (rule book), `src/ui/debrief.ts` (rule card), `src/styles.css`; test `tests/learning-check.test.ts`.
 **Produces:** `export function plainLine(c: Case, ruleId: string, rules: PlainRule[], draftLines: Record<string,string>): string | null` in `src/learning/check.ts`.
-- [ ] **Step 1: failing tests:** null when any of `c.rules` lacks a line; the line when all have one; a draft line counts only when supplied in `draftLines`.
-- [ ] **Step 2–4:** look at it on the fixture drafts preview (port 4319) and at the production build (4318, unchanged). Render `In short: <line>` first, then `Simplified. The fuller summary and source follow.`; drafts also show `Draft, not approved`. No Listen button for it. `rules.json` text is untouched. Check paper contrast. Commit `learning: plain one-line rules when a whole case has them`.
+- [x] **Step 1: failing tests:** null when any of `c.rules` lacks a line; the line when all have one; a draft line counts only when supplied in `draftLines`.
+- [x] **Step 2–4:** look at it on the fixture drafts preview (port 4319) and at the production build (4318, unchanged). Render `In short: <line>` first, then `Simplified. The fuller summary and source follow.`; drafts also show `Draft, not approved`. No Listen button for it. `rules.json` text is untouched. Check paper contrast. Commit `learning: plain one-line rules when a whole case has them`.
 
 ### Task 8: Fixes step
 

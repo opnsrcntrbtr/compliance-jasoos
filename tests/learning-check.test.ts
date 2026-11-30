@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CASES, RULES } from '../src/content';
-import { inShortProblems, inventedSpecifics, packProblems } from '../src/learning/check';
+import { inShortProblems, inventedSpecifics, packProblems, plainLine } from '../src/learning/check';
 import type { CasePack } from '../src/learning/types';
 
 const c = CASES[0]; // proof: chat-log, no-guardrail, vendor-contract, no-review
@@ -82,5 +82,27 @@ describe('plain one-line rules', () => {
     ['an empty line', { [id]: ' ' }],
   ])('rejects %s', (_n, lines) => {
     expect(inShortProblems(lines, RULES).length).toBeGreaterThan(0);
+  });
+});
+
+describe('when a plain line shows', () => {
+  const all = Object.fromEntries(c.rules.map((id) => [id, `Line for ${id}`]));
+  const withLines = (ids: string[]) => RULES.map((r) => (ids.includes(r.id) ? { ...r, inShort: `Approved ${r.id}` } : r));
+  const id = c.rules[1];
+  it('shows nothing unless every rule the case offers has a line', () => {
+    expect(plainLine(c, id, RULES, {})).toBeNull();
+    expect(plainLine(c, id, withLines(c.rules.slice(1)), {})).toBeNull();
+    const partial = { ...all }; delete partial[c.rules[3]];
+    expect(plainLine(c, id, RULES, partial)).toBeNull();
+  });
+  it('shows the approved line when all have one', () => {
+    expect(plainLine(c, id, withLines(c.rules), {})).toEqual({ line: `Approved ${id}`, draft: false });
+  });
+  it('shows drafts only when they are supplied, and says they are drafts', () => {
+    expect(plainLine(c, id, RULES, all)).toEqual({ line: `Line for ${id}`, draft: true });
+    expect(plainLine(c, id, withLines(c.rules.slice(0, 2)), all)).toEqual({ line: `Line for ${id}`, draft: true });
+  });
+  it('shows nothing for a rule the case does not offer', () => {
+    expect(plainLine(c, 'rbi-vcip', withLines(RULES.map((r) => r.id)), {})).toBeNull();
   });
 });
