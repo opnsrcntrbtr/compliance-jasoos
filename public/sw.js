@@ -3,7 +3,7 @@
 //  - hashed assets and fonts are cache-first (their names change on every release);
 //  - the install step bypasses the HTTP cache so a stale index.html is never stored;
 //  - every built script and style is stored too (the build fills in ASSETS), so screens loaded on demand open offline.
-const CACHE = 'cd-v0.12.0';
+const CACHE = 'cd-v0.12.1';
 const ASSETS = [];
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/source-serif-4.woff2', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2'];
 

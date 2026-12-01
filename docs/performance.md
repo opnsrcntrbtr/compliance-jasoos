@@ -38,3 +38,6 @@ Measured 30 Nov 2026 on a local production preview. Throttled phone: 150 ms roun
 - Longer browser caching: GitHub Pages sends `max-age=600` for every file. The service worker covers repeat visits.
 - Splitting the case text from the case list (about 23 KB compressed before home is usable). It is the next largest item, and a bigger change.
 - Matched fallback font metrics, so that preloads could be dropped without text moving: possibly 100 to 250 ms; needs checking on each platform's fallback fonts.
+
+## v0.12.1: the case desk no longer moves when the score font arrives
+JetBrains Mono is not preloaded. A stand-in font made the score box 1 px wider or its parts a pixel taller, which could wrap the case heading and move the desk (24 to 26 px on desktop; the guide's bird left the header less room). Each score part is now sized from its length with a fixed line height. On wide screens the score box also stops at 470 px, so strikes and hints wrap inside it; before, at 1280 px they could stretch the header from 129 to 305 px. `node scripts/ui-shift.mjs` compares all seven cases at nine widths with and without the font. The text fonts, which are preloaded, can still move text if they arrive very late.

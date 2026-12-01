@@ -49,7 +49,8 @@ export async function renderCase(root: HTMLElement, c: Case, onExit: () => void,
   const drawMeter = () => {
     const b = breakdown(c, state, [...pinned]);
     meterVal.textContent = `${b.total}`;
-    const chip = (t: string, cls: string) => h('span', { class: `mchip ${cls}` }, t);
+    // --n sizes the chip from its length, so it is the same size before and after the score font arrives (styles.css).
+    const chip = (t: string, cls: string) => h('span', { class: `mchip ${cls}`, style: `--n:${t.length}` }, t);
     meterParts.replaceChildren(...[
       chip(`${SCORE.base} base`, ''),
       state.strikes ? chip(`${b.strikes} strikes`, 'neg') : null,

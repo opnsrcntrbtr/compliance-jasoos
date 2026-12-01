@@ -262,7 +262,9 @@ body.no-motion *, body.no-motion *::before { animation: none !important; transit
 .meter-val { grid-row: 1 / span 2; grid-column: 1; font: 700 1.9rem/1 var(--serif); color: var(--saffron-bright); order: -1; }
 .meter-label { grid-column: 2; grid-row: 1; }
 .meter-parts { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; gap: 4px; }
-.mchip { font: 600 .68rem var(--mono); padding: 1px 6px; border-radius: 4px; background: var(--desk-line); color: var(--paper); white-space: nowrap; }
+/* The score font may arrive late. Each chip is sized from its length (JetBrains Mono is 0.6em a character) with a
+   fixed line height, so nothing in the header moves when it does. scripts/ui-shift.mjs checks this. */
+.mchip { flex: none; box-sizing: content-box; width: calc(var(--n) * .408rem); font: 600 .68rem/.9rem var(--mono); padding: 1px 6px; border-radius: 4px; background: var(--desk-line); color: var(--paper); white-space: nowrap; }
 .mchip.neg { background: #3a1f1c; color: #f2a497; } .mchip.pos { background: #133a36; color: var(--teal-bright); } .mchip.ghost { background: transparent; border: 1px dashed var(--desk-line); color: var(--paper-quiet); }
 .hint-btn { margin: 4px 0 8px; width: 100%; text-align: left; }
 .hints .hint { border-left: 3px solid var(--teal-bright); background: #13201f; padding: 8px 10px; font-size: .9rem; border-radius: 0 6px 6px 0; }
@@ -502,9 +504,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .strikes-box { display: grid; justify-items: end; gap: 4px; flex: none; }
 .strikes-label { font: 600 var(--t-xs)/1.2 var(--sans); color: var(--paper-quiet); white-space: nowrap; }
 .meter-val { font-variant-numeric: tabular-nums; }
+/* Wide desktop: the score box takes its own width, up to a limit. Extra parts (strikes, hints) wrap inside it
+   instead of stretching it and squeezing the title. */
 @media (min-width: 1280px) {
-  .meter { flex: 0 0 auto; max-width: none; }
-  .meter-parts { flex-wrap: nowrap; }
+  .meter { flex: 0 0 auto; max-width: 470px; }
 }
 /* Between phone and wide desktop the score takes a slim row of its own, so the title keeps its width. */
 @media (min-width: 701px) and (max-width: 1279px) {
